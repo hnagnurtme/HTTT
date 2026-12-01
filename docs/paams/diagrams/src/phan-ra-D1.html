@@ -1,0 +1,68 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Phân rã chức năng D1: Quản lý Quỹ đất công ích 5%</title>
+<link rel="stylesheet" href="../aws-ds.css"><style>
+.canvas{padding:36px 48px 28px}
+.tree{position:relative;margin-top:6px}
+.rootrow{display:flex;justify-content:center;margin-bottom:46px}
+.rootrow .node.root{min-width:520px;text-align:center}
+.cols{display:flex;gap:16px;align-items:flex-start}
+.col{flex:1;min-width:0}
+.col .node.group-head{padding:10px 12px;height:68px;overflow:hidden}
+.col .node.group-head.core{border-top-color:var(--orange)}
+.col .node.group-head.ext{border-top-style:dashed;border-top-color:var(--ink-3)}
+.leaves{margin-left:22px;margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.leaf{padding:7px 10px 8px}
+.leaf .nm{font-size:13px;line-height:1.3}
+.leaf .tags{margin-top:5px;display:flex;flex-wrap:wrap;gap:4px}
+.band{margin-top:30px;border:2px dashed var(--ink-3);background:#FAFAFA;padding:14px 16px 14px}
+.band h3{font-size:14px;font-weight:700;margin-bottom:10px}
+.life{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.life .st{border:1.5px solid var(--ink);background:#fff;padding:7px 14px;font-size:13px;font-weight:700}
+.life .st.alt{border-style:dashed;font-weight:400;color:var(--ink-2)}
+.life .ar{font-size:18px;font-weight:700}
+.life .sep{width:18px}
+.notes{display:flex;gap:14px;margin-top:12px}
+.nt{flex:1;font-size:13px;line-height:1.4;border-left:4px solid var(--orange);background:#fff;padding:8px 12px}
+.ai{display:flex;gap:14px}
+.ai .ok,.ai .no{flex:1;background:#fff;padding:8px 12px;font-size:13px;line-height:1.4}
+.ai .ok{border-left:4px solid #1D8102}.ai .no{border-left:4px solid var(--security)}
+.ai h4{font-size:13px;margin-bottom:4px}.ai ul{padding-left:18px}
+.ai .rule{flex:1.1}
+.badge{font-size:13px}
+</style></head><body>
+<div class="canvas" style="width:1800px">
+<div class="header"><div><div class="title">Phân rã chức năng D1: Quản lý Quỹ đất công ích 5%</div><div class="subtitle">Mục tiêu: nắm chắc từng thửa đất, không bỏ sót hợp đồng thuê sắp hết hạn hoặc quá hạn. Tác nhân chính: Cán bộ địa chính. 4 nhóm, 20 chức năng lá.</div></div><span class="badge">Hình 1 · Phân rã chức năng</span></div>
+<div class="tree" id="tree"><svg class="wires"></svg>
+<div class="rootrow"><div class="node root" id="root"><span class="code">D1</span>Quản lý Quỹ đất công ích 5%</div></div>
+<div class="cols"><div class="col" data-g><div class="node group-head" data-head><span class="code">D1.1</span>Hồ sơ thửa đất</div><div class="leaves"><div class="node leaf" data-leaf><div class="nm"><span class="code">D1.1.1</span>Thêm thửa đất</div><div class="tags"><span class="tag t-actor">Cán bộ địa chính</span></div></div><div class="node leaf" data-leaf><div class="nm"><span class="code">D1.1.2</span>Cập nhật thửa đất</div><div class="tags"><span class="tag t-actor">Cán bộ địa chính</span></div></div><div class="node leaf" data-leaf><div class="nm"><span class="code">D1.1.3</span>Tra cứu danh sách thửa đất</div><div class="tags"><span class="tag t-actor">Cán bộ địa chính</span><span class="tag t-actor">Lãnh đạo</span></div></div><div class="node leaf" data-leaf><div class="nm"><span class="code">D1.1.4</span>Xem hồ sơ thửa đất</div><div class="tags"><span class="tag t-actor">Cán bộ địa chính</span><span class="tag t-actor">Lãnh đạo</span></div></div></div></div><div class="col" data-g><div class="node group-head" data-head><span class="code">D1.2</span>Biến động hiện trạng đất</div><div class="leaves"><div class="node leaf" data-leaf><div class="nm"><span class="code">D1.2.1</span>Ghi nhận biến động hiện trạng</div><div class="tags"><span class="tag t-actor">Cán bộ địa chính</span></div></div><div class="node leaf" data-leaf><div class="nm"><span class="code">D1.2.2</span>Xem lịch sử biến động</div><div class="tags"><span class="tag t-actor">Cán bộ địa chính</span><span class="tag t-actor">Lãnh đạo</span></div></div><div class="node leaf" data-leaf><div class="nm"><span class="code">D1.2.3</span>Thống kê hiện trạng quỹ đất</div><div class="tags"><span class="tag t-actor">Cán bộ địa chính</span><span class="tag t-actor">Lãnh đạo</span></div></div></div></div><div class="col" data-g><div class="node group-head" data-head><span class="code">D1.3</span>Hợp đồng cho thuê đất</div><div class="leaves"><div class="node leaf" data-leaf><div class="nm"><span class="code">D1.3.1</span>Lập dự thảo hợp đồng</div><div class="tags"><span class="tag t-actor">Cán bộ địa chính</span></div></div><div class="node leaf" data-leaf><div class="nm"><span class="code">D1.3.2</span>Ký và kích hoạt hợp đồng</div><div class="tags"><span class="tag t-actor">Cán bộ địa chính</span></div></div><div class="node leaf" data-leaf><div class="nm"><span class="code">D1.3.3</span>Tra cứu hợp đồng</div><div class="tags"><span class="tag t-actor">Cán bộ địa chính</span><span class="tag t-actor">Lãnh đạo</span></div></div><div class="node leaf" data-leaf><div class="nm"><span class="code">D1.3.4</span>Theo dõi tiền thuê</div><div class="tags"><span class="tag t-actor">Cán bộ địa chính</span></div></div><div class="node leaf" data-leaf><div class="nm"><span class="code">D1.3.5</span>Thanh lý hợp đồng trước hạn</div><div class="tags"><span class="tag t-actor">Cán bộ địa chính</span><span class="tag t-actor">Lãnh đạo duyệt</span></div></div><div class="node leaf" data-leaf><div class="nm"><span class="code">D1.3.6</span>Kết thúc hợp đồng hết hạn</div><div class="tags"><span class="tag t-actor">Cán bộ địa chính</span></div></div><div class="node leaf" data-leaf><div class="nm"><span class="code">D1.3.7</span>Lập hợp đồng chu kỳ mới</div><div class="tags"><span class="tag t-actor">Cán bộ địa chính</span></div></div></div></div><div class="col" data-g><div class="node group-head core" data-head><span class="code">D1.4</span>Rà soát hạn hợp đồng <span class="star">★</span></div><div class="leaves"><div class="node leaf core" data-leaf><div class="nm"><span class="code">D1.4.1</span>Quét hạn hợp đồng hằng ngày</div><div class="tags"><span class="tag t-sys">Hệ thống</span></div></div><div class="node leaf core" data-leaf><div class="nm"><span class="code">D1.4.2</span>Phân loại mức cảnh báo</div><div class="tags"><span class="tag t-sys">Hệ thống</span></div></div><div class="node leaf core" data-leaf><div class="nm"><span class="code">D1.4.3</span>Tạo việc rà soát</div><div class="tags"><span class="tag t-sys">Hệ thống</span></div></div><div class="node leaf core" data-leaf><div class="nm"><span class="code">D1.4.4</span>Báo quá hạn lên lãnh đạo</div><div class="tags"><span class="tag t-sys">Hệ thống</span></div></div><div class="node leaf core" data-leaf><div class="nm"><span class="code">D1.4.5</span>Xử lý việc rà soát</div><div class="tags"><span class="tag t-actor">Cán bộ địa chính</span></div></div><div class="node leaf core" data-leaf><div class="nm"><span class="code">D1.4.6</span>Tự đóng việc khi hợp đồng kết thúc</div><div class="tags"><span class="tag t-sys">Hệ thống</span></div></div></div></div></div></div>
+<div class="band"><h3>Vòng đời hợp đồng và quy tắc then chốt</h3><div class="life"><span class="st">Dự thảo</span><span class="ar">→</span><span class="st">Hiệu lực</span><span class="ar">→</span><span class="st">Hết hạn / Thanh lý</span><span class="ar">→</span><span class="st">Lưu trữ</span></div>
+ <div class="notes"><div class="nt"><b>Mốc 90/60/30 ngày không phải trạng thái hợp đồng.</b> Đây là kết quả rà soát của D1.4: còn ≤ 90 ngày thông báo, ≤ 60 cảnh báo, ≤ 30 khẩn cấp, qua hạn là quá hạn.</div>
+ <div class="nt"><b>Ràng buộc.</b> Rà soát tự động không tự gia hạn, tự thanh lý hay tự chuyển hợp đồng sang hết hạn. Chỉ cán bộ có thẩm quyền làm được.</div>
+ <div class="nt"><b>Mỗi hợp đồng, mỗi mức chỉ một việc rà soát</b>, dù hệ thống quét nhiều lần. Một thửa chỉ có một hợp đồng hiệu lực.</div></div></div>
+<div class="legend"><span><i class="sw" style="background:var(--ink)"></i>Phân hệ (gốc)</span>
+<span><i class="sw" style="border-top:5px solid var(--compute)"></i>Nhóm chức năng</span>
+<span><i class="sw" style="border-color:var(--orange);background:#FFF7E8"></i><span class="star">★</span> Chức năng cốt lõi (nhóm rà soát)</span>
+<span><i class="sw" style="border-style:dashed;background:#FAFAFA"></i>Mở rộng, ngoài yêu cầu bắt buộc</span>
+<span><span class="tag t-actor">Cán bộ / Lãnh đạo / Quản trị</span> tác nhân người</span>
+<span><span class="tag t-sys">Hệ thống</span> tự động</span>
+<span><span class="tag t-ai">AI Agent</span></span></div>
+<div class="footer">Nguồn: require/README.md, mục 3 (D1). Mã và tên chức năng giữ nguyên theo đề bài. Cảnh báo là kết quả rà soát, không phải trạng thái của đối tượng.</div>
+</div>
+<script>
+window.drawWires=()=>{
+ const tree=document.getElementById('tree'),svg=tree.querySelector('svg'),T=tree.getBoundingClientRect();
+ const R=e=>{const r=e.getBoundingClientRect();return{l:r.left-T.left,r:r.right-T.left,t:r.top-T.top,b:r.bottom-T.top,cx:(r.left+r.right)/2-T.left,cy:(r.top+r.bottom)/2-T.top}};
+ let s='';const P=(d,c)=>s+='<path d="'+d+'"'+(c?' class="'+c+'"':'')+'/>';
+ const root=R(document.getElementById('root'));const heads=[...document.querySelectorAll('[data-head]')];
+ const hy=R(heads[0]).t, bus=(root.b+hy)/2;
+ P(`M${root.cx} ${root.b}V${bus}`);
+ const xs=heads.map(h=>R(h).cx);
+ P(`M${Math.min(...xs)} ${bus}H${Math.max(...xs)}`);
+ heads.forEach(h=>{const r=R(h);P(`M${r.cx} ${bus}V${r.t}`,h.classList.contains('ext')?'async':'')});
+ document.querySelectorAll('[data-g]').forEach(g=>{
+  const h=R(g.querySelector('[data-head]')),lv=[...g.querySelectorAll('[data-leaf]')].map(R);
+  const x=h.l+12,last=lv[lv.length-1];const ext=g.querySelector('[data-head]').classList.contains('ext');
+  P(`M${x} ${h.b}V${last.cy}`,ext?'async':'');
+  lv.forEach(l=>P(`M${x} ${l.cy}H${l.l}`,ext?'async':''));
+ });
+ svg.innerHTML=s;};
+</script><script src="../measure.js"></script></body></html>

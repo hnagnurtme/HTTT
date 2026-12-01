@@ -1,0 +1,67 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Phân rã chức năng D3: Chức năng dùng chung</title>
+<link rel="stylesheet" href="../aws-ds.css"><style>
+.canvas{padding:36px 48px 28px}
+.tree{position:relative;margin-top:6px}
+.rootrow{display:flex;justify-content:center;margin-bottom:46px}
+.rootrow .node.root{min-width:520px;text-align:center}
+.cols{display:flex;gap:16px;align-items:flex-start}
+.col{flex:1;min-width:0}
+.col .node.group-head{padding:10px 12px;height:68px;overflow:hidden}
+.col .node.group-head.core{border-top-color:var(--orange)}
+.col .node.group-head.ext{border-top-style:dashed;border-top-color:var(--ink-3)}
+.leaves{margin-left:22px;margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.leaf{padding:7px 10px 8px}
+.leaf .nm{font-size:13px;line-height:1.3}
+.leaf .tags{margin-top:5px;display:flex;flex-wrap:wrap;gap:4px}
+.band{margin-top:30px;border:2px dashed var(--ink-3);background:#FAFAFA;padding:14px 16px 14px}
+.band h3{font-size:14px;font-weight:700;margin-bottom:10px}
+.life{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.life .st{border:1.5px solid var(--ink);background:#fff;padding:7px 14px;font-size:13px;font-weight:700}
+.life .st.alt{border-style:dashed;font-weight:400;color:var(--ink-2)}
+.life .ar{font-size:18px;font-weight:700}
+.life .sep{width:18px}
+.notes{display:flex;gap:14px;margin-top:12px}
+.nt{flex:1;font-size:13px;line-height:1.4;border-left:4px solid var(--orange);background:#fff;padding:8px 12px}
+.ai{display:flex;gap:14px}
+.ai .ok,.ai .no{flex:1;background:#fff;padding:8px 12px;font-size:13px;line-height:1.4}
+.ai .ok{border-left:4px solid #1D8102}.ai .no{border-left:4px solid var(--security)}
+.ai h4{font-size:13px;margin-bottom:4px}.ai ul{padding-left:18px}
+.ai .rule{flex:1.1}
+.badge{font-size:13px}
+</style></head><body>
+<div class="canvas" style="width:2100px">
+<div class="header"><div><div class="title">Phân rã chức năng D3: Chức năng dùng chung</div><div class="subtitle">Phục vụ cả D1 và D2 nên không thuộc riêng domain nào. Chứa D3.1 (rà soát định kỳ ★) và D3.2 (AI Agent). 7 nhóm, 31 chức năng lá.</div></div><span class="badge">Hình 3 · Phân rã chức năng</span></div>
+<div class="tree" id="tree"><svg class="wires"></svg>
+<div class="rootrow"><div class="node root" id="root"><span class="code">D3</span>Chức năng dùng chung</div></div>
+<div class="cols"><div class="col" data-g><div class="node group-head core" data-head><span class="code">D3.1</span>Rà soát tài sản định kỳ <span class="star">★</span></div><div class="leaves"><div class="node leaf core" data-leaf><div class="nm"><span class="code">D3.1.1</span>Cấu hình chu kỳ rà soát</div><div class="tags"><span class="tag t-actor">Quản trị viên</span></div></div><div class="node leaf core" data-leaf><div class="nm"><span class="code">D3.1.2</span>Tự động lập đợt rà soát</div><div class="tags"><span class="tag t-sys">Hệ thống</span></div></div><div class="node leaf core" data-leaf><div class="nm"><span class="code">D3.1.3</span>Tổng hợp danh mục cần rà soát</div><div class="tags"><span class="tag t-sys">Hệ thống</span></div></div><div class="node leaf core" data-leaf><div class="nm"><span class="code">D3.1.4</span>Gửi nhắc cán bộ địa chính</div><div class="tags"><span class="tag t-sys">Hệ thống</span></div></div><div class="node leaf core" data-leaf><div class="nm"><span class="code">D3.1.5</span>Ghi nhận kết quả rà soát</div><div class="tags"><span class="tag t-actor">Cán bộ địa chính</span></div></div><div class="node leaf core" data-leaf><div class="nm"><span class="code">D3.1.6</span>Báo cáo kết quả đợt rà soát</div><div class="tags"><span class="tag t-actor">Cán bộ địa chính</span><span class="tag t-actor">Lãnh đạo</span></div></div></div></div><div class="col" data-g><div class="node group-head" data-head><span class="code">D3.2</span>AI Agent nhắc việc</div><div class="leaves"><div class="node leaf" data-leaf><div class="nm"><span class="code">D3.2.1</span>Gom việc theo cán bộ</div><div class="tags"><span class="tag t-ai">AI Agent</span></div></div><div class="node leaf" data-leaf><div class="nm"><span class="code">D3.2.2</span>Xếp ưu tiên</div><div class="tags"><span class="tag t-ai">AI Agent</span></div></div><div class="node leaf" data-leaf><div class="nm"><span class="code">D3.2.3</span>Soạn nội dung nhắc việc</div><div class="tags"><span class="tag t-ai">AI Agent</span></div></div><div class="node leaf" data-leaf><div class="nm"><span class="code">D3.2.4</span>Gửi bằng mẫu cố định khi AI lỗi</div><div class="tags"><span class="tag t-sys">Hệ thống</span></div></div></div></div><div class="col" data-g><div class="node group-head" data-head><span class="code">D3.3</span>Hộp thư và việc cần xử lý</div><div class="leaves"><div class="node leaf" data-leaf><div class="nm"><span class="code">D3.3.1</span>Xem hộp thư nhắc việc</div><div class="tags"><span class="tag t-actor">Mọi cán bộ</span></div></div><div class="node leaf" data-leaf><div class="nm"><span class="code">D3.3.2</span>Đánh dấu đã đọc</div><div class="tags"><span class="tag t-actor">Mọi cán bộ</span></div></div><div class="node leaf" data-leaf><div class="nm"><span class="code">D3.3.3</span>Danh sách việc cần xử lý</div><div class="tags"><span class="tag t-actor">Mọi cán bộ</span></div></div><div class="node leaf" data-leaf><div class="nm"><span class="code">D3.3.4</span>Cập nhật trạng thái việc</div><div class="tags"><span class="tag t-actor">Mọi cán bộ</span></div></div><div class="node leaf" data-leaf><div class="nm"><span class="code">D3.3.5</span>Đi thẳng tới hồ sơ</div><div class="tags"><span class="tag t-actor">Mọi cán bộ</span></div></div></div></div><div class="col" data-g><div class="node group-head" data-head><span class="code">D3.4</span>Tài liệu số hóa</div><div class="leaves"><div class="node leaf" data-leaf><div class="nm"><span class="code">D3.4.1</span>Tải lên tài liệu</div><div class="tags"><span class="tag t-actor">Cán bộ</span></div></div><div class="node leaf" data-leaf><div class="nm"><span class="code">D3.4.2</span>Gắn tài liệu với hồ sơ</div><div class="tags"><span class="tag t-actor">Cán bộ</span></div></div><div class="node leaf" data-leaf><div class="nm"><span class="code">D3.4.3</span>Kiểm tra toàn vẹn</div><div class="tags"><span class="tag t-sys">Hệ thống</span></div></div><div class="node leaf" data-leaf><div class="nm"><span class="code">D3.4.4</span>Xem và tải tài liệu</div><div class="tags"><span class="tag t-actor">Cán bộ</span><span class="tag t-actor">Lãnh đạo</span></div></div></div></div><div class="col" data-g><div class="node group-head" data-head><span class="code">D3.5</span>Theo dõi và phê duyệt của lãnh đạo</div><div class="leaves"><div class="node leaf" data-leaf><div class="nm"><span class="code">D3.5.1</span>Bảng tổng quan tài sản</div><div class="tags"><span class="tag t-actor">Lãnh đạo</span></div></div><div class="node leaf" data-leaf><div class="nm"><span class="code">D3.5.2</span>Tình hình hợp đồng</div><div class="tags"><span class="tag t-actor">Lãnh đạo</span></div></div><div class="node leaf" data-leaf><div class="nm"><span class="code">D3.5.3</span>Tình hình bảo trì</div><div class="tags"><span class="tag t-actor">Lãnh đạo</span></div></div><div class="node leaf" data-leaf><div class="nm"><span class="code">D3.5.4</span>Kết quả rà soát định kỳ</div><div class="tags"><span class="tag t-actor">Lãnh đạo</span></div></div><div class="node leaf" data-leaf><div class="nm"><span class="code">D3.5.5</span>Phê duyệt</div><div class="tags"><span class="tag t-actor">Lãnh đạo</span></div></div></div></div><div class="col" data-g><div class="node group-head" data-head><span class="code">D3.6</span>Quản trị hệ thống</div><div class="leaves"><div class="node leaf" data-leaf><div class="nm"><span class="code">D3.6.1</span>Đăng nhập, đăng xuất</div><div class="tags"><span class="tag t-actor">Mọi người dùng</span></div></div><div class="node leaf" data-leaf><div class="nm"><span class="code">D3.6.2</span>Quản lý tài khoản</div><div class="tags"><span class="tag t-actor">Quản trị viên</span></div></div><div class="node leaf" data-leaf><div class="nm"><span class="code">D3.6.3</span>Phân quyền</div><div class="tags"><span class="tag t-actor">Quản trị viên</span></div></div><div class="node leaf" data-leaf><div class="nm"><span class="code">D3.6.4</span>Cấu hình tham số</div><div class="tags"><span class="tag t-actor">Quản trị viên</span></div></div><div class="node leaf" data-leaf><div class="nm"><span class="code">D3.6.5</span>Nhật ký kiểm toán</div><div class="tags"><span class="tag t-actor">Quản trị viên</span></div></div></div></div><div class="col" data-g><div class="node group-head ext" data-head><span class="code">D3.7</span>Tra cứu hồ sơ hỏi đáp (mở rộng)</div><div class="leaves"><div class="node leaf ext" data-leaf><div class="nm"><span class="code">D3.7.1</span>Hỏi đáp bằng tiếng Việt</div><div class="tags"><span class="tag t-actor">Lãnh đạo</span><span class="tag t-actor">Cán bộ</span></div></div><div class="node leaf ext" data-leaf><div class="nm"><span class="code">D3.7.2</span>Từ chối khi không có căn cứ</div><div class="tags"><span class="tag t-sys">Hệ thống</span></div></div></div></div></div></div>
+<div class="band"><h3>Ranh giới của AI Agent (D3.2) và quy tắc then chốt</h3><div class="ai"><div class="ok"><h4>AI Agent được làm</h4><ul><li>Đọc hồ sơ trong địa bàn được phép</li><li>Gom, xếp ưu tiên, soạn nội dung nhắc</li><li>Đề xuất hành động cho cán bộ</li></ul></div>
+ <div class="no"><h4>AI Agent không được làm</h4><ul><li>Quyết định mốc hạn, hoặc bỏ qua một việc rà soát</li><li>Gia hạn, thanh lý, đổi trạng thái hợp đồng</li><li>Sửa hồ sơ đất, công trình, thiết bị</li></ul></div>
+ <div class="nt rule"><b>Quyết định nhắc gì</b> do quy tắc cố định ở D1.4, D2.4, D3.1. AI chỉ lo <b>nhắc thế nào</b>. AI lỗi hoặc chậm thì D3.2.4 gửi bằng mẫu cố định: việc nhắc không bao giờ phụ thuộc AI.</div></div></div>
+<div class="legend"><span><i class="sw" style="background:var(--ink)"></i>Phân hệ (gốc)</span>
+<span><i class="sw" style="border-top:5px solid var(--compute)"></i>Nhóm chức năng</span>
+<span><i class="sw" style="border-color:var(--orange);background:#FFF7E8"></i><span class="star">★</span> Chức năng cốt lõi (nhóm rà soát)</span>
+<span><i class="sw" style="border-style:dashed;background:#FAFAFA"></i>Mở rộng, ngoài yêu cầu bắt buộc</span>
+<span><span class="tag t-actor">Cán bộ / Lãnh đạo / Quản trị</span> tác nhân người</span>
+<span><span class="tag t-sys">Hệ thống</span> tự động</span>
+<span><span class="tag t-ai">AI Agent</span></span></div>
+<div class="footer">Nguồn: require/README.md, mục 5 (D3). Mã và tên chức năng giữ nguyên theo đề bài. Cảnh báo là kết quả rà soát, không phải trạng thái của đối tượng.</div>
+</div>
+<script>
+window.drawWires=()=>{
+ const tree=document.getElementById('tree'),svg=tree.querySelector('svg'),T=tree.getBoundingClientRect();
+ const R=e=>{const r=e.getBoundingClientRect();return{l:r.left-T.left,r:r.right-T.left,t:r.top-T.top,b:r.bottom-T.top,cx:(r.left+r.right)/2-T.left,cy:(r.top+r.bottom)/2-T.top}};
+ let s='';const P=(d,c)=>s+='<path d="'+d+'"'+(c?' class="'+c+'"':'')+'/>';
+ const root=R(document.getElementById('root'));const heads=[...document.querySelectorAll('[data-head]')];
+ const hy=R(heads[0]).t, bus=(root.b+hy)/2;
+ P(`M${root.cx} ${root.b}V${bus}`);
+ const xs=heads.map(h=>R(h).cx);
+ P(`M${Math.min(...xs)} ${bus}H${Math.max(...xs)}`);
+ heads.forEach(h=>{const r=R(h);P(`M${r.cx} ${bus}V${r.t}`,h.classList.contains('ext')?'async':'')});
+ document.querySelectorAll('[data-g]').forEach(g=>{
+  const h=R(g.querySelector('[data-head]')),lv=[...g.querySelectorAll('[data-leaf]')].map(R);
+  const x=h.l+12,last=lv[lv.length-1];const ext=g.querySelector('[data-head]').classList.contains('ext');
+  P(`M${x} ${h.b}V${last.cy}`,ext?'async':'');
+  lv.forEach(l=>P(`M${x} ${l.cy}H${l.l}`,ext?'async':''));
+ });
+ svg.innerHTML=s;};
+</script><script src="../measure.js"></script></body></html>

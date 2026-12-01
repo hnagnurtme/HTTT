@@ -1,0 +1,58 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Hình 4b</title>
+<link rel="stylesheet" href="../aws-ds.css"><style>
+.canvas{width:1920px;height:1080px;padding:48px 64px;display:flex;flex-direction:column}
+.title{font-size:42px} .subtitle{font-size:22px;color:var(--ink)}
+.header{margin-bottom:22px} .badge{font-size:16px;padding:6px 12px}
+.bar{display:flex;height:44px;margin-bottom:18px}
+.seg{display:grid;place-items:center;color:#fff;font-weight:700;font-size:18px;border-right:2px solid #fff}
+.colhead{display:grid;grid-template-columns:420px 1fr 50px 1fr 300px;gap:16px;font-size:16px;font-weight:700;color:var(--ink-2);text-transform:uppercase;letter-spacing:.5px;padding:0 20px 8px}
+.rows{flex:1;display:flex;flex-direction:column;gap:10px}
+.row{display:grid;grid-template-columns:420px 1fr 50px 1fr 300px;gap:16px;align-items:center;height:162px;padding:0 20px;border:1.5px solid #D5DBDB;border-left:8px solid var(--ink);background:#fff}
+.row.core{border-left-color:var(--orange);background:#FFF7E8;border-color:var(--orange)}
+.grp .c{font-weight:700;font-size:20px;color:var(--ink-2);margin-right:8px} .grp .star{color:var(--orange);font-size:22px}
+.grp .g{font-size:25px;font-weight:700;margin-top:2px}
+.chip,.chip-new{display:inline-block;font-size:19px;padding:5px 12px;margin:4px 8px 4px 0;border-radius:3px;font-family:"SF Mono",Menlo,monospace}
+.chip{background:#EEF1F4;border:1px solid #C6CDD5}
+.chip-new{background:#fff;border:2px solid var(--security);color:#B0122B;font-weight:700;font-family:Arial,sans-serif}
+.none{font-size:19px;color:var(--ink-3);font-style:italic}
+.arrow{font-size:30px;color:var(--ink-3);text-align:center}
+.lvl .fit{font-size:18px;padding:6px 12px;margin:3px 6px 3px 0}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-size:17px;color:var(--ink-2)}
+.foot .note{max-width:1150px} .foot .lg span.fit{font-size:14px;margin-left:6px}
+.src{font-size:13px;color:var(--ink-3);margin-top:8px}
+</style></head><body><div class="canvas">
+<div class="header"><div><div class="title">Gap D1 · Quỹ đất công ích 5% với ERPNext</div><div class="subtitle">ERPNext không có nghiệp vụ đất. Xây DocType mới trên nền Frappe, tận dụng Workflow, Scheduler, File.</div></div><span class="badge">Hình 4b</span></div>
+<div class="bar"><div class="seg fit-extend" style="flex:2">2 Mở rộng</div><div class="seg fit-build" style="flex:2">2 Xây mới</div></div>
+<div class="colhead"><div>Nhóm chức năng (4)</div><div>ERPNext / Frappe có sẵn</div><div></div><div>Phải làm mới (app paams)</div><div>Mức đáp ứng</div></div>
+<div class="rows">
+      <div class="row">
+        <div class="grp"><span class="c">D1.1</span><div class="g">Hồ sơ thửa đất</div></div>
+        <div class="have"><span class="chip">Location</span><span class="chip">File</span><span class="chip">Version</span></div>
+        <div class="arrow">→</div>
+        <div class="new"><span class="chip-new">PAAMS Land Parcel</span></div>
+        <div class="lvl"><span class="fit fit-build">Xây mới</span></div>
+      </div>
+      <div class="row">
+        <div class="grp"><span class="c">D1.2</span><div class="g">Biến động hiện trạng</div></div>
+        <div class="have"><span class="chip">Version</span></div>
+        <div class="arrow">→</div>
+        <div class="new"><span class="chip-new">PAAMS Land Status Change</span></div>
+        <div class="lvl"><span class="fit fit-extend">Mở rộng</span></div>
+      </div>
+      <div class="row">
+        <div class="grp"><span class="c">D1.3</span><div class="g">Hợp đồng cho thuê</div></div>
+        <div class="have"><span class="chip">Workflow</span><span class="chip">Print Format</span></div>
+        <div class="arrow">→</div>
+        <div class="new"><span class="chip-new">PAAMS Land Lease</span><span class="chip-new">Rent Schedule</span></div>
+        <div class="lvl"><span class="fit fit-build">Xây mới</span></div>
+      </div>
+      <div class="row core">
+        <div class="grp"><span class="c">D1.4</span><span class="star">★</span><div class="g">Rà soát hạn hợp đồng</div></div>
+        <div class="have"><span class="chip">Scheduler</span><span class="chip">ToDo</span><span class="chip">Notification Log</span></div>
+        <div class="arrow">→</div>
+        <div class="new"><span class="chip-new">PAAMS Review Task</span><span class="chip-new">job quét 90/60/30</span></div>
+        <div class="lvl"><span class="fit fit-extend">Mở rộng</span></div>
+      </div></div>
+<div class="foot"><div class="note">Không dùng <b>Contract</b> của ERPNext: job hằng ngày tự đổi trạng thái hợp đồng, trái quy tắc rà soát.</div><div class="lg"><span class="star" style="color:var(--orange)">★</span> cốt lõi<span class="fit fit-fit">Dùng ngay</span><span class="fit fit-config">Cấu hình</span><span class="fit fit-extend">Mở rộng</span><span class="fit fit-build">Xây mới</span></div></div>
+<div class="src">Bản rút gọn cho slide. Chi tiết: docs/paams/04-gap-D1-erpnext.md · Frappe/ERPNext version-15</div>
+</div><script src="../measure.js"></script></body></html>
