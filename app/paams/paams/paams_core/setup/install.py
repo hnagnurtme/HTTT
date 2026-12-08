@@ -374,6 +374,16 @@ def ensure_audit_immutability_trigger():
         EXECUTE FUNCTION paams_prevent_audit_mutation();
         """
     )
+    if frappe.db.exists("DocType", "PAAMS AI Footprint"):
+        frappe.db.sql(
+            """
+            DROP TRIGGER IF EXISTS trg_paams_ai_footprint_immutable ON "tabPAAMS AI Footprint";
+            CREATE TRIGGER trg_paams_ai_footprint_immutable
+            BEFORE UPDATE OR DELETE ON "tabPAAMS AI Footprint"
+            FOR EACH ROW
+            EXECUTE FUNCTION paams_prevent_audit_mutation();
+            """
+        )
 
 
 def ensure_default_legal_policies():

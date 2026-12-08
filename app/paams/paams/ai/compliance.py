@@ -1,5 +1,7 @@
+import time
 import frappe
 from frappe.utils import getdate, nowdate
+from paams.ai.footprint import record_footprint
 from paams.paams_core.policy import get_value
 
 URBAN_DOUBLE_GROUPS = {"Lan_Chiem_D13", "Sai_Muc_Dich_D8_10"}
@@ -8,6 +10,7 @@ URBAN_DOUBLE_GROUPS = {"Lan_Chiem_D13", "Sai_Muc_Dich_D8_10"}
 @frappe.whitelist()
 def run_precheck(doctype: str, name: str) -> dict:
     """DOC.md 4.3 #6: Tiền kiểm pháp lý 6 chốt chặn trước khi trình Chủ tịch UBND xã ký."""
+    start = time.monotonic()
     if doctype not in ("PAAMS Land Auction", "PAAMS Land Violation"):
         frappe.throw("Tiền kiểm pháp lý chỉ áp dụng cho PAAMS Land Auction hoặc PAAMS Land Violation.")
 
@@ -101,9 +104,22 @@ def run_precheck(doctype: str, name: str) -> dict:
         )
 
     all_passed = all(c["passed"] for c in checks)
-    return {
+    result = {
         "doctype": doctype,
         "name": name,
         "all_passed": all_passed,
         "checks": checks,
     }
+    record_footprint(
+        operation_type="Compliance_Precheck",
+        status="Success" if all_passed else "Refused",
+        source="Rule_Engine",
+        target_doctype=doctype,
+        target_name=name,
+        model="paams-compliance-6-gates-v1",
+        latency_ms=int((time.monotonic() - start) * 1000),
+        masked_input={"doctype": doctype, "name": name},
+        output=result,
+        summary=f"Tiền kiểm {doctype} {name}: {'Đạt' if all_passed else 'Chặn'} ({len(checks)} chốt).",
+    )
+    return result

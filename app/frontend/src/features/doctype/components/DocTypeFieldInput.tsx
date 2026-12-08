@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { Controller, type Control } from 'react-hook-form';
 import { Checkbox } from '@/components/ui/checkbox';
+import { FileAttachControl } from '@/components/file-attach-control';
 import { useLinkSearch } from '@/features/doctype/hooks/useDocType';
 import { parseSelectOptions, toPrimitiveString } from '@/features/doctype/lib/schema-helpers';
 import { Badge, Field, Input, Select, Textarea } from '@/shared/ui';
@@ -115,6 +116,20 @@ export function DocTypeFieldInput({
                 options={options}
                 disabled={disabled}
                 placeholder={`Chọn ${labelText}`}
+              />
+            </Field>
+          );
+        }
+
+        if (field.fieldtype === 'Attach' || field.fieldtype === 'Attach Image') {
+          return (
+            <Field label={labelNode} hint={field.description} error={errorMsg}>
+              <FileAttachControl
+                value={stringVal}
+                onChange={rhf.onChange}
+                isImage={field.fieldtype === 'Attach Image'}
+                disabled={disabled}
+                fieldname={field.fieldname}
               />
             </Field>
           );

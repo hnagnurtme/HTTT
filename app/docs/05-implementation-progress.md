@@ -90,3 +90,19 @@
 - [x] **P3.5 Frontend Phase 3, Full Test Suite & Commit**
   - [x] Nối thêm các màn hình `/incidents`, `/land-recovery`, `/legal-policies` trong `AppRoutes.tsx` & `nav-items.ts`.
   - [x] Bộ test đầy đủ (`test_phase3_extensions.py`, tổng **22/22 backend tests OK**; frontend **0 lint errors, 16/16 files, 210/210 tests passed**).
+
+---
+
+## Phase 4 — Upload Ảnh/Tệp Hợp đồng & AI Footprint (`Observability & Traceability`) — HOÀN THÀNH
+
+- [x] **P4.1 Ảnh & Bản scan Hợp đồng + Upload Private File trên React UI**
+  - [x] Bổ sung trường `anh_hop_dong` (`Attach Image`, `allow_on_submit=1`) và `ban_scan_hop_dong` (`Attach`, `allow_on_submit=1`) trên `PAAMS Land Lease`.
+  - [x] Bổ sung `doctypeApi.uploadFile` (`POST /api/method/upload_file`, `is_private=1`) và component `FileAttachControl` kèm xem trước `<img>` trong `DocTypeFieldInput.tsx` (dùng chung cho mọi DocType có `Attach` / `Attach Image`).
+- [x] **P4.2 DocType `PAAMS AI Footprint` & Trigger bất biến PostgreSQL**
+  - [x] Tạo DocType `PAAMS AI Footprint` (`AIFP-.YYYY.-.######`) lưu vết mọi tương tác AI (`operation_type`, `actor`, `target_doctype`, `target_name`, `source`, `model`, `prompt_version`, `gateway_request_id`, `latency_ms`, `pii_masked_count`, `input_hash`, `output_hash`, `status`, `summary`).
+  - [x] Cài đặt trigger PostgreSQL `trg_paams_ai_footprint_immutable` chặn `UPDATE`/`DELETE`.
+- [x] **P4.3 Tự động ghi nhận AI Footprint cho toàn bộ 3 tác vụ AI**
+  - [x] Gắn `paams.ai.footprint.record_footprint(...)` vào `paams.ai.digest.generate_digest_for_user`, `paams.ai.compliance.run_precheck`, và `paams.ai.rag.search_chunks`, kèm API thống kê `paams.ai.footprint.get_footprint_stats`.
+- [x] **P4.4 Giao diện `/ai-footprint`, Kiểm thử & Push PR #2**
+  - [x] Nối `/ai-footprint` trong `AppRoutes.tsx` & `nav-items.ts`.
+  - [x] Unit test `test_paams_ai_footprint.py` (tổng **24/24 backend tests OK**; frontend **0 lint errors, 16/16 files, 210/210 tests passed**) và push lên PR #2.
