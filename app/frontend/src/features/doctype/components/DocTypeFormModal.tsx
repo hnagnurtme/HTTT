@@ -167,14 +167,22 @@ export function DocTypeFormModal({
               <div key={section.title} className="flex flex-col gap-3 border-b pb-4 last:border-b-0 last:pb-0">
                 <h3 className="m-0 text-subheading text-foreground">{section.title}</h3>
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  {visibleFields.map((field) => (
-                    <DocTypeFieldInput
-                      key={field.fieldname}
-                      field={field}
-                      control={form.control}
-                      disabled={isFieldDisabled(field, mode, docstatus)}
-                    />
-                  ))}
+                  {visibleFields.map((field) => {
+                    const hasAreaField = meta?.fields.some((f) => f.fieldname === 'dien_tich');
+                    return (
+                      <DocTypeFieldInput
+                        key={field.fieldname}
+                        field={field}
+                        control={form.control}
+                        disabled={isFieldDisabled(field, mode, docstatus)}
+                        onApplyGeoArea={
+                          field.fieldtype === 'Geolocation' && hasAreaField
+                            ? (areaM2) => form.setValue('dien_tich', areaM2, { shouldDirty: true })
+                            : undefined
+                        }
+                      />
+                    );
+                  })}
                 </div>
               </div>
             );

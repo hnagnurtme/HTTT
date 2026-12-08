@@ -121,6 +121,7 @@ export const NAV_GROUPS: NavGroup[] = [
     isPinned: true,
     allowedRoles: ['PAAMS Admin', 'System Manager'],
     items: [
+      { key: '/locations', icon: Location, label: 'Danh mục Địa bàn' },
       { key: '/settings', icon: Settings, label: 'Tham số & Chính sách' },
       { key: '/legal-policies', icon: Rule, label: 'Chính sách pháp lý' },
       { key: '/audit-logs', icon: Security, label: 'Nhật ký kiểm toán' },

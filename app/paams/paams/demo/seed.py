@@ -7,6 +7,7 @@ Run inside backend container:
 """
 
 import io
+import json
 import frappe
 from frappe.utils import add_days, nowdate
 from PIL import Image, ImageDraw
@@ -29,6 +30,71 @@ LOCATIONS = [
     ("Thon 3", 0, "UBND Xa A"),
     ("Thon 4", 0, "UBND Xa A"),
 ]
+
+# Base anchor (Hòa Vang, Đà Nẵng) for demo cadastral polygons (WGS84 lon, lat)
+_BASE_LON = 108.1280
+_BASE_LAT = 16.0160
+
+
+def _make_rect_geojson(lon_min: float, lat_min: float, lon_max: float, lat_max: float, props: dict | None = None) -> str:
+    ring = [
+        [round(lon_min, 6), round(lat_min, 6)],
+        [round(lon_max, 6), round(lat_min, 6)],
+        [round(lon_max, 6), round(lat_max, 6)],
+        [round(lon_min, 6), round(lat_max, 6)],
+        [round(lon_min, 6), round(lat_min, 6)],
+    ]
+    return json.dumps(
+        {
+            "type": "FeatureCollection",
+            "features": [
+                {
+                    "type": "Feature",
+                    "properties": props or {},
+                    "geometry": {"type": "Polygon", "coordinates": [ring]},
+                }
+            ],
+        },
+        ensure_ascii=False,
+    )
+
+
+def _location_geo_spec(name: str) -> tuple[float, float, str]:
+    quadrants = {
+        "UBND Xa A": (0.0, 0.0, 0.0120, 0.0080),
+        "Thon 1": (0.0004, 0.0042, 0.0058, 0.0076),
+        "Thon 2": (0.0062, 0.0042, 0.0116, 0.0076),
+        "Thon 3": (0.0004, 0.0004, 0.0058, 0.0038),
+        "Thon 4": (0.0062, 0.0004, 0.0116, 0.0038),
+    }
+    dx0, dy0, dx1, dy1 = quadrants.get(name, (0.0, 0.0, 0.004, 0.004))
+    lon0, lat0 = _BASE_LON + dx0, _BASE_LAT + dy0
+    lon1, lat1 = _BASE_LON + dx1, _BASE_LAT + dy1
+    return (
+        round((lat0 + lat1) / 2, 6),
+        round((lon0 + lon1) / 2, 6),
+        _make_rect_geojson(lon0, lat0, lon1, lat1, {"location": name}),
+    )
+
+
+def _parcel_geojson(loc: str, slot_in_loc: int, to_bd: str, so_thua: str) -> str:
+    origins = {
+        "Thon 1": (_BASE_LON + 0.0007, _BASE_LAT + 0.0045),
+        "Thon 2": (_BASE_LON + 0.0065, _BASE_LAT + 0.0045),
+        "Thon 3": (_BASE_LON + 0.0007, _BASE_LAT + 0.0007),
+        "Thon 4": (_BASE_LON + 0.0065, _BASE_LAT + 0.0007),
+    }
+    ox, oy = origins.get(loc, (_BASE_LON + 0.001, _BASE_LAT + 0.001))
+    col = slot_in_loc % 5
+    row = slot_in_loc // 5
+    cell_w = 0.00095
+    cell_h = 0.00115
+    gap = 0.00012
+    lon0 = ox + col * cell_w
+    lat0 = oy + row * cell_h
+    lon1 = lon0 + cell_w - gap
+    lat1 = lat0 + cell_h - gap
+    return _make_rect_geojson(lon0, lat0, lon1, lat1, {"to_ban_do": to_bd, "so_thua": so_thua, "dia_ban": loc})
 
 LESSEES_DATA = [
     ("Nguyễn Văn Hùng", "048078001001", "0905111001", "Thôn 1, Xã A", "Thon 1", "048180001002"),
@@ -207,10 +273,27 @@ def run():
 
     # 1. Locations & AI user & Asset masters
     for name, is_group, parent in LOCATIONS:
+        lat, lon, geojson_str = _location_geo_spec(name)
         if not frappe.db.exists("Location", name):
             frappe.get_doc(
-                {"doctype": "Location", "location_name": name, "is_group": is_group, "parent_location": parent}
+                {
+                    "doctype": "Location",
+                    "location_name": name,
+                    "is_group": is_group,
+                    "parent_location": parent,
+                    "latitude": lat,
+                    "longitude": lon,
+                    "location": geojson_str,
+                }
             ).insert(ignore_permissions=True)
+        else:
+            existing_geo = frappe.db.get_value("Location", name, "location")
+            if not existing_geo:
+                frappe.db.set_value(
+                    "Location",
+                    name,
+                    {"latitude": lat, "longitude": lon, "location": geojson_str},
+                )
 
     _ensure_ai_user()
     company, cat_to_item, team_name = _ensure_company_and_asset_masters()
@@ -253,14 +336,20 @@ def run():
     leaf_locs = ["Thon 1", "Thon 2", "Thon 3", "Thon 4"]
     land_types = ["Đất trồng lúa", "Đất nông nghiệp khác", "Đất nuôi trồng thủy sản"]
     parcels: list[str] = []
+    loc_slot_counter: dict[str, int] = {k: 0 for k in leaf_locs}
     for idx in range(1, 41):
         to_bd = f"{((idx - 1) // 5) + 1:02d}"
         so_thua = f"{100 + idx}"
         loc = leaf_locs[(idx - 1) % 4]
+        slot = loc_slot_counter[loc]
+        loc_slot_counter[loc] += 1
         loai = land_types[(idx - 1) % 3]
         area = 600 + ((idx * 173) % 3800)
+        parcel_geo = _parcel_geojson(loc, slot, to_bd, so_thua)
         existing = frappe.db.exists("PAAMS Land Parcel", {"to_ban_do": to_bd, "so_thua": so_thua, "dia_ban": loc})
         if existing:
+            if not frappe.db.get_value("PAAMS Land Parcel", existing, "geolocation"):
+                frappe.db.set_value("PAAMS Land Parcel", existing, "geolocation", parcel_geo)
             parcels.append(existing)
         else:
             p = frappe.get_doc(
@@ -274,6 +363,7 @@ def run():
                     "loai_dat": loai,
                     "is_rice_land": 1 if loai == "Đất trồng lúa" else 0,
                     "legal_status": "Origin_Unverified" if idx in (34, 35, 36) else "Active_5Percent_Fund",
+                    "geolocation": parcel_geo,
                 }
             ).insert(ignore_permissions=True)
             parcels.append(p.name)

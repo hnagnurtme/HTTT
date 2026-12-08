@@ -11,6 +11,7 @@ import {
   splitFieldLabelAndNote,
 } from '@/features/doctype/lib/labels-vi';
 import { parseSelectOptions, toPrimitiveString } from '@/features/doctype/lib/schema-helpers';
+import { GeoBoundaryEditor } from '@/shared/map';
 import { Badge, Button, Field, IconButton, Input, Select, Textarea } from '@/shared/ui';
 import type { FrappeDocField } from '@/types/frappe.types';
 
@@ -164,10 +165,12 @@ export function DocTypeFieldInput({
   field,
   control,
   disabled,
+  onApplyGeoArea,
 }: {
   field: FrappeDocField;
   control: Control<Record<string, unknown>>;
   disabled: boolean;
+  onApplyGeoArea?: (areaM2: number) => void;
 }) {
   const rawLabelText = getDisplayFieldLabel(field);
   const { label: labelText, note: parenNote } = splitFieldLabelAndNote(rawLabelText);
@@ -291,6 +294,21 @@ export function DocTypeFieldInput({
                 disabled={disabled}
               />
             </Field>
+          );
+        }
+
+        if (field.fieldtype === 'Geolocation') {
+          return (
+            <div className="md:col-span-2">
+              <Field label={labelNode} error={errorMsg}>
+                <GeoBoundaryEditor
+                  value={stringVal}
+                  onChange={(nextJson) => rhf.onChange(nextJson)}
+                  disabled={disabled}
+                  onApplyArea={onApplyGeoArea}
+                />
+              </Field>
+            </div>
           );
         }
 

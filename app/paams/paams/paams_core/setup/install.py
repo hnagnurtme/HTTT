@@ -55,6 +55,10 @@ def ensure_roles_and_permissions():
         add_permission("Location", role_name, 0)
         update_permission_property("Location", role_name, 0, "read", 1)
 
+    add_permission("Location", "PAAMS Admin", 0)
+    for p in ("read", "write", "create", "delete"):
+        update_permission_property("Location", "PAAMS Admin", 0, p, 1)
+
     for dt in ("Asset", "Asset Maintenance", "Asset Maintenance Log", "Asset Movement"):
         if not frappe.db.exists("DocType", dt):
             continue
@@ -120,6 +124,13 @@ def ensure_custom_fields():
                 "fieldtype": "Data",
                 "depends_on": "eval:doc.paams_loai=='Cong_trinh'",
                 "insert_after": "paams_loai_cong_trinh",
+                "allow_on_submit": 1,
+            },
+            {
+                "fieldname": "paams_geolocation",
+                "label": "Vị trí & Ranh giới trên bản đồ",
+                "fieldtype": "Geolocation",
+                "insert_after": "paams_dia_chi",
                 "allow_on_submit": 1,
             },
             {
