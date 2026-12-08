@@ -1,0 +1,37 @@
+# Kiến trúc mục tiêu PAAMS: 1 PostgreSQL 16 + pgvector cho cả ERPNext lẫn Vector RAG
+
+services:
+  configurator:
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  backend:
+    environment:
+      DB_TYPE: postgres
+      DB_HOST: db
+      DB_PORT: "5432"
+
+  db:
+    image: pgvector/pgvector:pg16
+    restart: ${RESTART_POLICY:-unless-stopped}
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-paams_dev_pass}
+      POSTGRES_USER: postgres
+      POSTGRES_DB: postgres
+    ports:
+      - "127.0.0.1:${PG_PUBLISH_PORT:-5433}:5432"
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+      - ./scripts/init-pgvector.sql:/docker-entrypoint-initdb.d/01-init-pgvector.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pg-data:

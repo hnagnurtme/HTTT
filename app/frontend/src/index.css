@@ -1,0 +1,669 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Dark mode is a class on <html>, set by lib/theme.ts (and the pre-paint script in index.html). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design tokens (plans/261126-1357-ui-system-refactor phase 1; values from the VEEP Platform mockup in
+ * plans/261126-1420-ui-mockup-wave, rules ported from RTS 11-ui-design-system).
+ *
+ * Two layers:
+ *   1. Scales (--slate-*, --night-*, --blue-*, --magenta-*, --green-*, --amber-*, --red-*, --violet-*):
+ *      raw steps, read only by layer 2 below. They are plain custom properties, not @theme entries, so
+ *      no utility like `bg-slate-200` exists and components cannot reach past the semantic layer.
+ *   2. Semantic tokens (:root, then .dark): what components use. Dark overrides this layer only.
+ *
+ * Colour meaning (plans/261126-1706-ui-cloudflare-style): neutral grey ground, one hue. Solid VEEP
+ * orange (--primary) is the primary action, focus and links; the logo's sun gradient (--brand-*)
+ * lives on the login page only. Neither is a status. Info and the main chart hue stay blue. Status families:
+ * success (ok), warning (warn), danger (crit), neutral (off), info, maint. Each has:
+ *   <name>          ink: text and icons on card/background and on <name>-light (AA, see contrast test)
+ *   <name>-light    tint background (badges, callouts)
+ *   <name>-border   outline on the tint
+ *   <name>-solid    fill: dots, bars, solid badges
+ *   <name>-foreground  text on <name>-solid
+ * Where a mockup ink falls under 4.5:1 on its own tint, the ink is one step darker (light) or lighter
+ * (dark) than the mockup; the dot keeps the mockup hue where no text sits on it. Measured ratios live
+ * in src/test/theme-contrast.test.ts, which fails below 4.5:1.
+ */
+:root {
+  /* ---------- Layer 1: scales ---------- */
+  --slate-0: #ffffff;
+  --slate-25: #f7f9fb;
+  --slate-50: #f4f6f9;
+  --slate-75: #eef1f5;
+  --slate-100: #eceff4;
+  --slate-150: #e2e7ee;
+  --slate-200: #cbd3de;
+  --slate-500: #616c7d;
+  --slate-550: #626d7b;
+  --slate-575: #6e7a8a;
+  --slate-600: #4e5b6b;
+  --slate-900: #16202c;
+
+  --night-950: #0f141b;
+  --night-900: #161d26;
+  --night-850: #1b2430;
+  --night-800: #222c3a;
+  --night-750: #26313f;
+  --night-700: #344257;
+  --night-text: #e6ecf3;
+  --night-text-2: #a7b3c2;
+  --night-text-3: #8f9cae;
+  --night-off: #8a97a8;
+  --night-off-ink: #95a1b1;
+  --night-ink: #0b1220;
+
+  --blue-50: #e9f0fe;
+  --blue-200: #bcd0fa;
+  --blue-300: #7aa2ff;
+  --blue-400: #5b8cff;
+  --blue-600: #2f66e8;
+  --blue-650: #2e63e1;
+  --blue-700: #2556cc;
+  --blue-900: #212f49;
+  --blue-850: #354f88;
+
+  --magenta-600: #b60081;
+  --magenta-800: #7a0057;
+
+  /* Cloudflare-style neutrals (plans/261126-1706-ui-cloudflare-style D2): true greys, light and dark. */
+  --gray-0: #ffffff;
+  --gray-25: #fafafa;
+  --gray-50: #f5f5f5;
+  --gray-100: #efefef;
+  --gray-150: #e5e5e5;
+  --gray-200: #d4d4d4;
+  --gray-500: #5e5e5e;
+  --gray-600: #474747;
+  --gray-900: #171717;
+
+  --coal-950: #0a0a0a;
+  --coal-900: #121212;
+  --coal-850: #1a1a1a;
+  --coal-800: #222222;
+  --coal-750: #2b2b2b;
+  --coal-700: #3b3b3b;
+  --coal-text: #f2f2f2;
+  --coal-text-2: #b8b8b8;
+  --coal-text-3: #949494;
+
+  /* VEEP orange, solid (D1): the action colour. -700 carries white text at 4.5:1. */
+  --orange-50: #fff4ed;
+  --orange-200: #fdd3b4;
+  --orange-300: #f7a54a;
+  --orange-400: #f28c18;
+  --orange-700: #c2410c;
+  --orange-800: #9a3412;
+  /* The dark-theme tints: 14% and 40% orange composited on --coal-900. */
+  --orange-900: #331f0f;
+  --orange-850: #6a3f14;
+
+  --sun-300: #f5c400;
+  --sun-400: #f8ab03;
+  --sun-500: #f28c18;
+  --sun-600: #df6614;
+  --sun-700: #c85a16;
+  --sun-800: #b44f12;
+  --sun-900: #c93f03;
+
+  --green-50: #e5f5ec;
+  --green-300: #3cc384;
+  --green-600: #1f8f52;
+  --green-700: #1b7c47;
+  --green-900: #1b3433;
+
+  --amber-50: #fdf0dc;
+  --amber-300: #f2b144;
+  --amber-600: #b86205;
+  --amber-700: #a65805;
+  --amber-900: #35322a;
+
+  --red-50: #fce8e8;
+  --red-200: #ff8585;
+  --red-300: #f26666;
+  --red-600: #d63a3a;
+  --red-700: #c13434;
+  --red-900: #372830;
+
+  --violet-50: #f0ecfc;
+  --violet-300: #a88bfa;
+  --violet-600: #7051d6;
+  --violet-900: #2d2f48;
+
+  /* ---------- Layer 2: semantic (light) ---------- */
+  --radius: 0.75rem;
+
+  /* Surfaces: page and card are both white, separated by hairlines (Cloudflare); muted is the
+     table header and row hover, sunken the hover of quiet controls, skeletons and tracks. */
+  --background: var(--gray-0);
+  --canvas: var(--gray-0);
+  --card: var(--gray-0);
+  --card-foreground: var(--gray-900);
+  --popover: var(--gray-0);
+  --popover-foreground: var(--gray-900);
+  --muted: var(--gray-25);
+  --sunken: var(--gray-50);
+  --selected: var(--gray-100);
+  --overlay: rgb(10 10 10 / 0.45);
+
+  --foreground: var(--gray-900);
+  --foreground-secondary: var(--gray-600);
+  --muted-foreground: var(--gray-500);
+  --foreground-disabled: var(--gray-200);
+
+  --border: var(--gray-150);
+  --border-strong: var(--gray-200);
+  --input: var(--gray-200);
+  --input-focus: var(--orange-700);
+  --ring: var(--orange-700);
+
+  /* Solid orange: the primary action, focus, links. -light is the focus halo and a selected row only. */
+  --primary: var(--orange-700);
+  --primary-hover: var(--orange-800);
+  --primary-foreground: var(--gray-0);
+  --primary-ink: var(--orange-700);
+  --primary-light: var(--orange-50);
+  --primary-border: var(--orange-200);
+  --brand-secondary: var(--orange-700);
+  --brand-secondary-foreground: var(--gray-0);
+  /* shadcn reads --secondary and --accent as quiet fills (menu hover, secondary buttons). */
+  --secondary: var(--gray-50);
+  --secondary-foreground: var(--gray-900);
+  --accent: var(--gray-50);
+  --accent-foreground: var(--gray-900);
+
+  /* Brand: the VEEP logo's orange (avatar) and its sun gradient (the login page only, D3). */
+  --brand: var(--sun-800);
+  --brand-deep: var(--orange-800);
+  --brand-foreground: var(--gray-0);
+  --brand-yellow: var(--sun-300);
+  --brand-orange: var(--sun-500);
+  --brand-gradient: linear-gradient(90deg, #bd5806 0%, #b8530a 35%, var(--sun-800) 65%, var(--sun-900) 100%);
+  --brand-gradient-hover: linear-gradient(90deg, #b34f0a 0%, #a84a00 100%);
+  /* White button text sits on every stop of both gradients: each stop keeps 4.5:1 (theme-contrast test). */
+  /* Highlighted text and selected pills read as the accent, not the brand (W2). */
+  --brand-ink: var(--primary-ink);
+  --brand-light: var(--primary-light);
+  --brand-light-foreground: var(--primary-ink);
+  /* Charts stay blue (mockup: "biểu đồ khác giữ xanh dương"); copper would read as a warning. */
+  --brand-chart: var(--blue-600);
+
+  --highlight: var(--amber-50);
+  --highlight-foreground: var(--amber-700);
+
+  /* Status families. */
+  --success: var(--green-700);
+  --success-light: var(--green-50);
+  --success-border: color-mix(in srgb, var(--green-600) 35%, transparent);
+  --success-solid: var(--green-700);
+  --success-foreground: var(--slate-0);
+
+  --warning: var(--amber-700);
+  --warning-light: var(--amber-50);
+  --warning-border: color-mix(in srgb, var(--amber-600) 35%, transparent);
+  --warning-solid: var(--amber-700);
+  --warning-foreground: var(--slate-0);
+
+  --danger: var(--red-700);
+  --danger-light: var(--red-50);
+  --danger-border: color-mix(in srgb, var(--red-600) 35%, transparent);
+  --danger-solid: var(--red-600);
+  --danger-solid-hover: var(--red-700);
+  --danger-foreground: var(--slate-0);
+
+  --info: var(--blue-650);
+  --info-light: var(--blue-50);
+  --info-border: var(--blue-200);
+  --info-solid: var(--blue-600);
+  --info-foreground: var(--slate-0);
+
+  --neutral: var(--slate-550);
+  --neutral-light: var(--slate-75);
+  --neutral-border: color-mix(in srgb, var(--slate-575) 35%, transparent);
+  --neutral-solid: var(--slate-550);
+  --neutral-foreground: var(--slate-0);
+
+  --maint: var(--violet-600);
+  --maint-light: var(--violet-50);
+  --maint-border: color-mix(in srgb, var(--violet-600) 35%, transparent);
+  --maint-solid: var(--violet-600);
+  --maint-foreground: var(--slate-0);
+
+  /* shadcn's destructive button family maps onto danger. */
+  --destructive: var(--danger-solid);
+  --destructive-foreground: var(--danger-foreground);
+
+  /* Toasts are dark ink in both themes (mockup). */
+  --toast: var(--slate-900);
+  --toast-foreground: var(--slate-0);
+  --toast-success: #6ee7a8;
+  --toast-danger: #ff8a8a;
+
+  /* Charts: the accent on the main series, then status hues. */
+  --chart-1: var(--brand-chart);
+  --chart-2: var(--maint-solid);
+  --chart-3: var(--warning-solid);
+  --chart-4: var(--danger-solid);
+  --chart-5: var(--muted-foreground);
+
+  /* Elevation (mockup --shadow, --shadow-lg). Not in @theme: Tailwind inlines @theme shadows, so a
+     .dark override would never be read (RTS A2). */
+  --elevation-raised: 0 1px 2px rgb(22 32 44 / 0.05);
+  --elevation-floating: 0 4px 16px rgb(22 32 44 / 0.08);
+  --elevation-overlay: 0 20px 48px rgb(22 32 44 / 0.18);
+
+  /* ---------- Old names, kept as aliases until phase 8 ---------- */
+  --lime: var(--primary);
+  --lime-ink: var(--primary-ink);
+  --lime-soft: var(--primary-light);
+  --lime-foreground: var(--primary-foreground);
+  --ok: var(--success-solid);
+  --warn: var(--warning-solid);
+  --warn-ink: var(--warning);
+  --warn-soft: var(--warning-light);
+  --destructive-ink: var(--danger);
+  --destructive-soft: var(--danger-light);
+  --faint: var(--foreground-disabled);
+}
+
+/* Dark is not an inversion: colours are lighter and less saturated, and height is a lighter surface.
+   Tints are the mockup's translucent fills composited on the card, so contrast can be measured. */
+.dark {
+  color-scheme: dark;
+
+  --background: var(--coal-950);
+  --canvas: var(--coal-950);
+  --card: var(--coal-900);
+  --card-foreground: var(--coal-text);
+  --popover: var(--coal-850);
+  --popover-foreground: var(--coal-text);
+  --muted: var(--coal-850);
+  --sunken: var(--coal-800);
+  --selected: var(--coal-800);
+  --overlay: rgb(0 0 0 / 0.6);
+
+  --foreground: var(--coal-text);
+  --foreground-secondary: var(--coal-text-2);
+  --muted-foreground: var(--coal-text-3);
+  --foreground-disabled: var(--coal-700);
+
+  --border: var(--coal-750);
+  --border-strong: var(--coal-700);
+  --input: var(--coal-700);
+  --input-focus: var(--orange-400);
+  --ring: var(--orange-400);
+
+  --primary: var(--orange-400);
+  --primary-hover: var(--orange-300);
+  --primary-foreground: var(--coal-950);
+  --primary-ink: var(--orange-300);
+  --primary-light: var(--orange-900);
+  --primary-border: var(--orange-850);
+  --brand-secondary: var(--orange-400);
+  --brand-secondary-foreground: var(--coal-950);
+  --secondary: var(--coal-800);
+  --secondary-foreground: var(--coal-text);
+  --accent: var(--coal-800);
+  --accent-foreground: var(--coal-text);
+
+  --brand-chart: var(--blue-400);
+
+  --highlight: var(--amber-900);
+  --highlight-foreground: var(--amber-300);
+
+  --success: var(--green-300);
+  --success-light: var(--green-900);
+  --success-border: color-mix(in srgb, var(--green-300) 35%, transparent);
+  --success-solid: var(--green-300);
+  --success-foreground: var(--night-950);
+
+  --warning: var(--amber-300);
+  --warning-light: var(--amber-900);
+  --warning-border: color-mix(in srgb, var(--amber-300) 35%, transparent);
+  --warning-solid: var(--amber-300);
+  --warning-foreground: var(--night-950);
+
+  --danger: var(--red-300);
+  --danger-light: var(--red-900);
+  --danger-border: color-mix(in srgb, var(--red-300) 35%, transparent);
+  --danger-solid: var(--red-300);
+  --danger-solid-hover: var(--red-200);
+  --danger-foreground: var(--night-950);
+
+  --info: var(--blue-300);
+  --info-light: var(--blue-900);
+  --info-border: var(--blue-850);
+  --info-solid: var(--blue-400);
+  --info-foreground: var(--night-ink);
+
+  --neutral: var(--night-off-ink);
+  --neutral-light: var(--coal-800);
+  --neutral-border: color-mix(in srgb, var(--night-off) 35%, transparent);
+  --neutral-solid: var(--night-off);
+  --neutral-foreground: var(--night-950);
+
+  --maint: var(--violet-300);
+  --maint-light: var(--violet-900);
+  --maint-border: color-mix(in srgb, var(--violet-300) 35%, transparent);
+  --maint-solid: var(--violet-300);
+  --maint-foreground: var(--night-950);
+
+  --elevation-raised: 0 0 0 1px rgb(255 255 255 / 0.04);
+  --elevation-floating: 0 4px 16px rgb(0 0 0 / 0.35);
+  --elevation-overlay: 0 20px 48px rgb(0 0 0 / 0.55);
+}
+
+@theme {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-white: #ffffff;
+  --color-black: #000000;
+}
+
+@theme inline {
+  /* Both fonts are bundled (main.tsx) with their Vietnamese subsets, so every machine renders the same. */
+  --font-sans: "Inter Variable", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+
+  /* Type roles (RTS B2, sizes from the mockup). Each role carries its line-height and tracking.
+     Nothing under 12 px except `overline` (11 px uppercase): the mockup's table header and sidebar
+     workspace subtitle, a choice the wave plan records. */
+  --text-display: 1.875rem;
+  --text-display--line-height: 1.2;
+  --text-display--letter-spacing: -0.01em;
+  --text-display--font-weight: 700;
+  /* Sign-in hero headline only. */
+  --text-hero: 2.75rem;
+  --text-hero--line-height: 1.1;
+  --text-hero--letter-spacing: -0.02em;
+  --text-hero--font-weight: 700;
+  --text-metric: 1.75rem;
+  --text-metric--line-height: 1.2;
+  --text-metric--font-weight: 700;
+  --text-title: 1.375rem;
+  --text-title--line-height: 1.3;
+  --text-title--letter-spacing: -0.01em;
+  --text-title--font-weight: 600;
+  --text-heading: 1.125rem;
+  --text-heading--line-height: 1.4;
+  --text-heading--letter-spacing: -0.01em;
+  --text-heading--font-weight: 600;
+  --text-subheading: 1rem;
+  --text-subheading--line-height: 1.4;
+  --text-subheading--font-weight: 600;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.45;
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.125rem;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-overline: 0.6875rem;
+  --text-overline--line-height: 1rem;
+  --text-overline--letter-spacing: 0.04em;
+  --text-overline--font-weight: 600;
+
+  /* Old type steps, kept until screens move to roles: 2xs 12 px, xs 13 px. */
+  --text-2xs: 0.75rem;
+  --text-2xs--line-height: 1.4;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.5;
+
+  /* Surfaces and text. */
+  --color-background: var(--background);
+  --color-canvas: var(--canvas);
+  --color-foreground: var(--foreground);
+  --color-foreground-secondary: var(--foreground-secondary);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-foreground-disabled: var(--foreground-disabled);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-sunken: var(--sunken);
+  --color-selected: var(--selected);
+  --color-overlay: var(--overlay);
+
+  /* Lines. */
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--input);
+  --color-input-focus: var(--input-focus);
+  --color-ring: var(--ring);
+
+  /* Ink buttons and shadcn families. */
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-ink: var(--primary-ink);
+  --color-primary-light: var(--primary-light);
+  --color-primary-border: var(--primary-border);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  /* Brand. */
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-yellow: var(--brand-yellow);
+  --color-brand-orange: var(--brand-orange);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-light: var(--brand-light);
+  --color-brand-light-foreground: var(--brand-light-foreground);
+  --color-brand-secondary: var(--brand-secondary);
+  --color-brand-secondary-foreground: var(--brand-secondary-foreground);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+
+  /* Status families. */
+  --color-success: var(--success);
+  --color-success-light: var(--success-light);
+  --color-success-border: var(--success-border);
+  --color-success-solid: var(--success-solid);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-light: var(--warning-light);
+  --color-warning-border: var(--warning-border);
+  --color-warning-solid: var(--warning-solid);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-danger: var(--danger);
+  --color-danger-light: var(--danger-light);
+  --color-danger-border: var(--danger-border);
+  --color-danger-solid: var(--danger-solid);
+  --color-danger-solid-hover: var(--danger-solid-hover);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-info: var(--info);
+  --color-info-light: var(--info-light);
+  --color-info-border: var(--info-border);
+  --color-info-solid: var(--info-solid);
+  --color-info-foreground: var(--info-foreground);
+  --color-neutral: var(--neutral);
+  --color-neutral-light: var(--neutral-light);
+  --color-neutral-border: var(--neutral-border);
+  --color-neutral-solid: var(--neutral-solid);
+  --color-neutral-foreground: var(--neutral-foreground);
+
+  --color-maint: var(--maint);
+  --color-maint-light: var(--maint-light);
+  --color-maint-border: var(--maint-border);
+  --color-maint-solid: var(--maint-solid);
+  --color-maint-foreground: var(--maint-foreground);
+
+  --color-toast: var(--toast);
+  --color-toast-foreground: var(--toast-foreground);
+  --color-toast-success: var(--toast-success);
+  --color-toast-danger: var(--toast-danger);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  /* Old colour names, aliases until phase 8. */
+  --color-lime: var(--lime);
+  --color-lime-ink: var(--lime-ink);
+  --color-lime-soft: var(--lime-soft);
+  --color-lime-foreground: var(--lime-foreground);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-warn-ink: var(--warn-ink);
+  --color-warn-soft: var(--warn-soft);
+  --color-destructive-ink: var(--destructive-ink);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-faint: var(--faint);
+
+  /* Radius roles (RTS A2): named by what they round, not by size. */
+  --radius-inner: 0.375rem;
+  --radius-control: 0.5rem;
+  --radius-well: 0.625rem;
+  --radius-surface: 0.75rem;
+  --radius-overlay: 0.875rem;
+  --radius-pill: 9999px;
+
+  /* Old radius steps, kept until screens move to roles; mapped onto the mockup's 6/8/12/14 px. */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 0.875rem;
+
+  /* Row and bar heights (h-row, h-row-compact, h-appbar). */
+  --spacing-row: 3rem;
+  --spacing-row-compact: 2.5rem;
+  --spacing-appbar: 3.5rem;
+  --spacing-control-sm: 1.875rem;
+  --spacing-control: 2.25rem;
+  --spacing-field: 2.5rem;
+  --spacing-control-lg: 2.75rem;
+
+  /* Widths (max-w-form, max-w-page, w-sidebar ...). */
+  --container-form: 26rem;
+  --container-page: 90rem;
+  /* The content column (Cloudflare: a centred column, never edge to edge on wide screens). */
+  --container-content: 76rem;
+  --container-dialog-sm: 27.5rem;
+  --container-dialog-md: 35rem;
+  --container-dialog-lg: 47.5rem;
+  --container-dialog-xl: 66.25rem;
+  --container-sidebar: 16.5rem;
+  --container-rail: 4.25rem;
+  --container-login: 26rem;
+}
+
+@utility shadow-raised {
+  box-shadow: var(--elevation-raised);
+}
+@utility shadow-floating {
+  box-shadow: var(--elevation-floating);
+}
+@utility shadow-overlay {
+  box-shadow: var(--elevation-overlay);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  /* Motion only for people who have not asked for less of it. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+  body {
+    /* Digits of equal width, so a column of readings does not shift as values change. */
+    @apply bg-background text-foreground font-sans text-sm antialiased tabular-nums;
+  }
+  /* The mono face reads larger than Inter at the same size; an explicit text-* utility still wins. */
+  .font-mono {
+    font-size: 0.94em;
+  }
+}
+
+/* A 1 px rule on the start edge drawn inside the box, for the sticky actions column (it stays
+   opaque, so a border-collapse rule would scroll away under it). */
+@utility edge-start {
+  box-shadow: inset 1px 0 0 var(--border);
+}
+
+/* The login panel (mockup `.login-r`): the brand magenta, lit from the top. */
+@utility bg-brand-radial {
+  background: radial-gradient(120% 90% at 50% 30%, var(--brand) 0%, var(--brand-deep) 70%);
+}
+
+/* The login button: the logo's sun gradient (D3: the only gradient). */
+@utility bg-brand-gradient {
+  background-image: var(--brand-gradient);
+}
+@utility bg-brand-gradient-hover {
+  background-image: var(--brand-gradient-hover);
+}
+
+/* Login form side: the mockup's warm waves in the corners, as soft copper glows. */
+@utility bg-login-waves {
+  background:
+    radial-gradient(60% 30% at 85% 0%, var(--primary-light) 0%, transparent 70%),
+    radial-gradient(55% 28% at 10% 100%, var(--primary-light) 0%, transparent 70%),
+    var(--card);
+}
+
+/* Login panel: the VEEP city at dusk, cropped from the right; the left shade keeps the copy legible. */
+@utility bg-login-city {
+  background:
+    linear-gradient(90deg, rgb(20 16 26 / 0.85) 0%, rgb(20 16 26 / 0.6) 45%, rgb(20 16 26 / 0.15) 75%, rgb(20 16 26 / 0) 100%),
+    url('./assets/brand/login-city.jpg') right bottom / cover no-repeat,
+    #383440;
+}
+
+/*
+ * Tables on phones (RTS D7): `DataTable` renders <table data-stacked>; under 48rem each row becomes a
+ * label/value list built from `td[data-label]`. Global CSS because `content: attr(data-label)` has no
+ * utility. One DOM tree for both layouts, so screen readers get no duplicate content.
+ */
+@media (width < 48rem) {
+  table[data-stacked] thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  table[data-stacked],
+  table[data-stacked] tbody,
+  table[data-stacked] tr,
+  table[data-stacked] td {
+    display: block;
+    width: 100%;
+  }
+  table[data-stacked] tr {
+    padding: 0.5rem 0;
+  }
+  table[data-stacked] td[data-label] {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    text-align: right;
+  }
+  table[data-stacked] td[data-label]::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    font-size: var(--text-label);
+    font-weight: 500;
+    color: var(--muted-foreground);
+    text-align: left;
+  }
+}

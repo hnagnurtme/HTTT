@@ -1,0 +1,7 @@
+# Cloudflare Pages response headers. /assets/* deliberately keeps Pages' default revalidation
+# (ETag, 304) instead of a long immutable max-age: for a missing asset Pages answers with the SPA
+# fallback (index.html, 200 text/html) and this rule matches by path, so a long max-age let the
+# Cloudflare edge and browsers cache HTML under a chunk URL for a year after a deploy race.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

@@ -1,0 +1,146 @@
+x-customizable-image: &customizable_image
+  image: ${CUSTOM_IMAGE:-paams-erpnext}:${CUSTOM_TAG:-v15-sprint0}
+  build:
+    context: .
+    dockerfile: Dockerfile
+    args:
+      ERPNEXT_VERSION: ${ERPNEXT_VERSION:-v15.128.0}
+  pull_policy: ${PULL_POLICY:-if_not_present}
+  restart: ${RESTART_POLICY:-unless-stopped}
+
+x-depends-on-configurator: &depends_on_configurator
+  depends_on:
+    configurator:
+      condition: service_completed_successfully
+
+x-backend-defaults: &backend_defaults
+  <<: [*depends_on_configurator, *customizable_image]
+  volumes:
+    - sites:/home/frappe/frappe-bench/sites
+    - ./scripts:/opt/paams-scripts:ro
+
+services:
+  configurator:
+    <<: *customizable_image
+    entrypoint:
+      - bash
+      - -c
+    command:
+      - >
+        ls -1 apps > sites/apps.txt;
+        bench set-config -g db_host "$$DB_HOST";
+        bench set-config -gp db_port "$$DB_PORT";
+        bench set-config -g redis_cache "redis://$$REDIS_CACHE";
+        bench set-config -g redis_queue "redis://$$REDIS_QUEUE";
+        bench set-config -g redis_socketio "redis://$$REDIS_QUEUE";
+        bench set-config -gp socketio_port "$$SOCKETIO_PORT";
+        bench set-config -g chromium_path /usr/lib/chromium/chromium-headless-shell;
+    environment:
+      DB_HOST: ${DB_HOST:-db}
+      DB_PORT: ${DB_PORT:-5432}
+      REDIS_CACHE: redis-cache:6379
+      REDIS_QUEUE: redis-queue:6379
+      SOCKETIO_PORT: "9000"
+    volumes:
+      - sites:/home/frappe/frappe-bench/sites
+    depends_on:
+      redis-cache:
+        condition: service_started
+      redis-queue:
+        condition: service_started
+    restart: on-failure
+
+  backend:
+    <<: *backend_defaults
+    environment:
+      GUNICORN_THREADS: ${GUNICORN_THREADS:-4}
+      GUNICORN_WORKERS: ${GUNICORN_WORKERS:-2}
+      GUNICORN_TIMEOUT: ${GUNICORN_TIMEOUT:-120}
+      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1,::1}
+      SITE_NAME: ${SITE_NAME:-xa-a.localhost}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin}
+      DB_PASSWORD: ${DB_PASSWORD:-paams_dev_pass}
+
+  frontend:
+    <<: *customizable_image
+    command:
+      - nginx-entrypoint.sh
+    stop_signal: SIGQUIT
+    stop_grace_period: 10s
+    environment:
+      BACKEND: backend:8000
+      SOCKETIO: websocket:9000
+      NGINX_LISTEN_PORT: ${NGINX_LISTEN_PORT:-8080}
+      TRUST_UPSTREAM_FORWARDED_PROTO: ${TRUST_UPSTREAM_FORWARDED_PROTO:-off}
+      FRAPPE_SITE_NAME_HEADER: ${FRAPPE_SITE_NAME_HEADER:-xa-a.localhost}
+      UPSTREAM_REAL_IP_ADDRESS: ${UPSTREAM_REAL_IP_ADDRESS:-127.0.0.1}
+      UPSTREAM_REAL_IP_HEADER: ${UPSTREAM_REAL_IP_HEADER:-X-Forwarded-For}
+      UPSTREAM_REAL_IP_RECURSIVE: ${UPSTREAM_REAL_IP_RECURSIVE:-off}
+      PROXY_READ_TIMEOUT: ${PROXY_READ_TIMEOUT:-120}
+      CLIENT_MAX_BODY_SIZE: ${CLIENT_MAX_BODY_SIZE:-50m}
+      NGINX_WORKER_SHUTDOWN_TIMEOUT: ${NGINX_WORKER_SHUTDOWN_TIMEOUT:-8s}
+    ports:
+      - "${HTTP_PUBLISH_PORT:-8080}:${NGINX_LISTEN_PORT:-8080}"
+    volumes:
+      - sites:/home/frappe/frappe-bench/sites
+    depends_on:
+      - backend
+      - websocket
+
+  websocket:
+    <<: [*depends_on_configurator, *customizable_image]
+    command:
+      - node
+      - /home/frappe/frappe-bench/apps/frappe/socketio.js
+    volumes:
+      - sites:/home/frappe/frappe-bench/sites
+
+  queue-short:
+    <<: *backend_defaults
+    command: bench worker --queue short,default
+
+  queue-long:
+    <<: *backend_defaults
+    command: bench worker --queue long,default,short
+
+  scheduler:
+    <<: *backend_defaults
+    command: bench schedule
+
+  redis-cache:
+    image: redis:7.4-alpine
+    restart: ${RESTART_POLICY:-unless-stopped}
+
+  redis-queue:
+    image: redis:7.4-alpine
+    restart: ${RESTART_POLICY:-unless-stopped}
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-queue-data:/data
+
+  paams-ui:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile.dev
+    image: ${UI_DEV_IMAGE:-paams-frontend-dev}:${UI_DEV_TAG:-local}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    working_dir: /app
+    command: sh -c "pnpm install --frozen-lockfile --store-dir /pnpm/store && pnpm dev --host 0.0.0.0 --port 5174"
+    environment:
+      CI: "true"
+      VITE_FRAPPE_PROXY_TARGET: http://frontend:${NGINX_LISTEN_PORT:-8080}
+      npm_config_store_dir: /pnpm/store
+    ports:
+      - "${UI_PUBLISH_PORT:-5174}:5174"
+    volumes:
+      - ../frontend:/app
+      - paams-ui-node-modules:/app/node_modules
+      - paams-ui-pnpm-store:/pnpm/store
+    depends_on:
+      - frontend
+
+volumes:
+  sites:
+  redis-queue-data:
+  paams-ui-node-modules:
+  paams-ui-pnpm-store:

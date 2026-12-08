@@ -1,0 +1,21 @@
+{
+  "Điều hướng": "Navigation",
+  "Vị trí trang": "Breadcrumb",
+  "Quay lại {{section}}": "Back to {{section}}",
+  "Mở menu": "Open menu",
+  "Mở rộng thanh bên": "Expand sidebar",
+  "Thu gọn thanh bên": "Collapse sidebar",
+  "Hỗ trợ": "Support",
+  "Tài liệu hệ thống": "System docs",
+  "Mở Frappe Desk (/app)": "Open Frappe Desk (/app)",
+  "Chưa chọn địa bàn": "No location selected",
+  "Địa bàn: {{name}}. Đổi địa bàn": "Location: {{name}}. Switch location",
+  "Địa bàn": "Location",
+  "Tài khoản": "Account",
+  "Đăng xuất": "Sign out",
+  "PAAMS Admin_role": "PAAMS Admin",
+  "PAAMS Leader_role": "Commune Leader",
+  "PAAMS Land Officer_role": "Land Officer",
+  "PAAMS Asset Officer_role": "Asset Officer",
+  "System Manager_role": "System Manager"
+}
