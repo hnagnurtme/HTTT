@@ -30,7 +30,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const isAdmin = next.roles.includes('System Manager') || next.roles.includes('PAAMS Admin') || next.roles.includes('PAAMS Leader');
     const current = sessionStorageHelper.getLocationId();
     const accessible = [...next.locations.map((l) => l.id), ...(isAdmin || next.locations.length === 0 ? [ALL_LOCATIONS] : [])];
-    const fallback = next.locations[0]?.id ?? ALL_LOCATIONS;
+    const fallback = isAdmin ? ALL_LOCATIONS : (next.locations[0]?.id ?? ALL_LOCATIONS);
     const chosen = current && accessible.includes(current) ? current : fallback;
 
     if (current && chosen !== current) void queryClient.resetQueries();
