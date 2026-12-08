@@ -50,6 +50,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { key: '/land-status', icon: Renew, label: 'Biến động hiện trạng' },
       { key: '/land-leases', icon: Document, label: 'Hợp đồng cho thuê' },
       { key: '/land-auctions', icon: Rule, label: 'Đấu giá & Định giá' },
+      { key: '/land-recovery', icon: Renew, label: 'Thu hồi & Bồi thường' },
       { key: '/land-compliance', icon: Security, label: 'Thu hồi & Xử phạt' },
     ],
   },
@@ -72,6 +73,12 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'Đợt bảo trì & Sự cố',
         allowedRoles: ['PAAMS Asset Officer', 'PAAMS Leader', 'PAAMS Admin', 'System Manager'],
       },
+      {
+        key: '/incidents',
+        icon: Security,
+        label: 'Báo cáo sự cố',
+        allowedRoles: ['PAAMS Asset Officer', 'PAAMS Land Officer', 'PAAMS Leader', 'PAAMS Admin', 'System Manager'],
+      },
     ],
   },
   {
@@ -91,6 +98,7 @@ export const NAV_GROUPS: NavGroup[] = [
     allowedRoles: ['PAAMS Admin', 'System Manager'],
     items: [
       { key: '/settings', icon: Settings, label: 'Tham số & Chính sách' },
+      { key: '/legal-policies', icon: Rule, label: 'Chính sách pháp lý' },
       { key: '/users', icon: UserMultiple, label: 'Người dùng & Phân quyền' },
     ],
   },

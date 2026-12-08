@@ -126,6 +126,20 @@ export function AppRoutes() {
                 </RequireRole>
               }
             />
+            <Route
+              path="/land-recovery"
+              element={
+                <RequireRole allowed={['PAAMS Land Officer', 'PAAMS Leader']}>
+                  <DocTypeListPage
+                    doctype="PAAMS Land Recovery"
+                    title="Thu hồi đất & Bồi thường (NĐ 88)"
+                    description="Thông báo thu hồi ≥ 60 ngày, khóa bồi thường về đất = 0 và tính chi phí đầu tư còn lại."
+                    pinnedFields={['thua_dat', 'ngay_thong_bao', 'ngay_du_kien_thu_hoi', 'chi_phi_dau_tu_con_lai', 'tong_chi_tra']}
+                    locationField="dia_ban"
+                  />
+                </RequireRole>
+              }
+            />
 
             {/* Module 2: Tài sản công (ERPNext Assets + Custom Fields PAAMS) */}
             <Route
@@ -178,6 +192,20 @@ export function AppRoutes() {
                     title="Đợt bảo trì & Nghiệm thu"
                     pinnedFields={['asset_name', 'task_name', 'maintenance_status', 'due_date']}
                     locationField="__none__"
+                  />
+                </RequireRole>
+              }
+            />
+            <Route
+              path="/incidents"
+              element={
+                <RequireRole allowed={['PAAMS Asset Officer', 'PAAMS Land Officer', 'PAAMS Leader']}>
+                  <DocTypeListPage
+                    doctype="PAAMS Incident"
+                    title="Báo cáo & Xử lý sự cố"
+                    description="Tiếp nhận sự cố hỏng hóc công trình/thiết bị và tự động sinh việc bảo trì đột xuất."
+                    pinnedFields={['asset', 'location', 'muc_khan', 'ket_luan', 'ngay_bao']}
+                    locationField="location"
                   />
                 </RequireRole>
               }
@@ -240,6 +268,20 @@ export function AppRoutes() {
                     doctype="PAAMS Settings"
                     title="Tham số vận hành PAAMS"
                     description="Cấu hình các ngưỡng rà soát hợp đồng, bảo trì, kiểm kê định kỳ và AI Gateway."
+                  />
+                </RequireRole>
+              }
+            />
+            <Route
+              path="/legal-policies"
+              element={
+                <RequireRole allowed={['PAAMS Admin', 'PAAMS Leader']}>
+                  <DocTypeListPage
+                    doctype="PAAMS Legal Policy"
+                    title="Chính sách pháp lý theo hiệu lực"
+                    description="Quản trị Legal Rule Versioning (2026 → 01/03/2027 → 01/07/2027) không cần sửa code."
+                    pinnedFields={['policy_code', 'value', 'legal_ref', 'effective_from', 'is_active']}
+                    locationField="__none__"
                   />
                 </RequireRole>
               }

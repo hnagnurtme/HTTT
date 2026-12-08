@@ -73,3 +73,20 @@
 - [x] **P2.8 Frontend Phase 2, Unit Tests & Commit**
   - [x] Nối `/land-auctions` (`PAAMS Land Auction`) và `/land-compliance` (`PAAMS Land Violation`) trên React UI, xóa hoàn toàn `ModulePlaceholderPage` khỏi `AppRoutes.tsx`.
   - [x] Bộ test đầy đủ (`test_phase2_legal_rules.py`, tổng **19/19 backend tests OK**; frontend **0 lint errors, 16/16 files, 210/210 tests passed**).
+
+---
+
+## Phase 3 — Mở rộng (`MR`) & Hardening (Sprint 7) — HOÀN THÀNH
+
+- [x] **P3.1 `PAAMS Incident` (Báo cáo & xử lý sự cố hạ tầng/thiết bị — `D2.5`)**
+  - [x] Tạo DocType `PAAMS Incident` (`SC-.YYYY.-.####`), hook khi `ket_luan = Can_Sua` tự động sinh việc bảo trì đột xuất và cập nhật mức xuống cấp nếu `muc_khan = Cao`.
+- [x] **P3.2 Tra cứu hồ sơ & Pháp lý RAG (`D3.7`) trên PostgreSQL `pgvector`**
+  - [x] Cài đặt `paams.ai.rag` (`index_document`, `search_chunks`): chunking, embedding `vector(1024)` + truy vấn HNSW cosine similarity, pre-filter địa bàn `location` + kiểm tra `frappe.has_permission` trước khi trả kết quả, trích dẫn `#page=<n>` và từ chối khi không đủ căn cứ.
+- [x] **P3.3 Job kiểm toàn vẹn tài liệu `SHA-256` (`D3.4.3`) & 6 Báo cáo Lãnh đạo (`D3.5`)**
+  - [x] Cài đặt `paams.paams_core.integrity.verify_documents_integrity` (cron hằng tuần trong `hooks.py`) + ghi `PAAMS Audit Log` khi phát hiện sai lệch.
+  - [x] Cài đặt 6 API báo cáo tổng hợp trong `paams.paams_core.reports` (Hiện trạng quỹ đất 5%, Hạn hợp đồng, Thu NSNN & công nợ, Bảo trì & chi phí, Kiểm kê định kỳ, Tổng quan tài sản toàn xã).
+- [x] **P3.4 AI Gateway Microservice (`app/ai-gateway/`)**
+  - [x] Đóng gói FastAPI AI Gateway che PII (CCCD, SĐT, Họ tên), log payload đã che (DoD-7), sẵn sàng kết nối `PAAMS Settings.ai_gateway_url`.
+- [x] **P3.5 Frontend Phase 3, Full Test Suite & Commit**
+  - [x] Nối thêm các màn hình `/incidents`, `/land-recovery`, `/legal-policies` trong `AppRoutes.tsx` & `nav-items.ts`.
+  - [x] Bộ test đầy đủ (`test_phase3_extensions.py`, tổng **22/22 backend tests OK**; frontend **0 lint errors, 16/16 files, 210/210 tests passed**).

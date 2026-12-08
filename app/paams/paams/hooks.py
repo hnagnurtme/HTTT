@@ -40,6 +40,9 @@ scheduler_events = {
         "paams.review.tasks.scan_cpi_milestone",
         "paams.review.tasks.scan_idle_land",
     ],
+    "weekly": [
+        "paams.paams_core.integrity.verify_documents_integrity",
+    ],
     "cron": {
         "0 7 * * *": ["paams.ai.digest.enqueue_all"],
     },
