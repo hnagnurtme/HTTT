@@ -1,0 +1,169 @@
+{
+ "actions": [],
+ "autoname": "RT-.YYYY.-.#####",
+ "creation": "2026-12-08 12:30:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "task_type",
+  "level",
+  "status",
+  "due_date",
+  "column_break_main",
+  "reference_doctype",
+  "reference_name",
+  "dia_ban",
+  "assigned_to",
+  "escalated_to_leader",
+  "section_resolution",
+  "outcome",
+  "skip_reason",
+  "notes",
+  "dedup_key"
+ ],
+ "fields": [
+  {
+   "fieldname": "task_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Loại việc",
+   "options": "Lease_Expiry\nCPI_Milestone\nIdle_Land\nMaintenance_Due\nPeriodic_Inventory\nCompliance_Notice",
+   "reqd": 1
+  },
+  {
+   "fieldname": "level",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Mức độ",
+   "options": "Thong_Bao\nCanh_Bao\nKhan_Cap\nQua_Han\nSap_Den_Han\nTre_Han",
+   "reqd": 1
+  },
+  {
+   "default": "Mo",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Trạng thái",
+   "options": "Mo\nDang_Xu_Ly\nDa_Xong\nBo_Qua",
+   "reqd": 1
+  },
+  {
+   "fieldname": "due_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Ngày đến hạn",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "reference_doctype",
+   "fieldtype": "Link",
+   "label": "Loại hồ sơ gốc",
+   "options": "DocType",
+   "reqd": 1
+  },
+  {
+   "fieldname": "reference_name",
+   "fieldtype": "Dynamic Link",
+   "in_list_view": 1,
+   "label": "Hồ sơ gốc",
+   "options": "reference_doctype",
+   "reqd": 1
+  },
+  {
+   "fieldname": "dia_ban",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Địa bàn",
+   "options": "Location"
+  },
+  {
+   "fieldname": "assigned_to",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Người phụ trách",
+   "options": "User"
+  },
+  {
+   "default": "0",
+   "fieldname": "escalated_to_leader",
+   "fieldtype": "Check",
+   "label": "Đã báo Lãnh đạo"
+  },
+  {
+   "fieldname": "section_resolution",
+   "fieldtype": "Section Break",
+   "label": "Kết quả xử lý"
+  },
+  {
+   "fieldname": "outcome",
+   "fieldtype": "Select",
+   "label": "Kết quả rà soát",
+   "options": "\nChuan_Bi_Thanh_Ly\nChuan_Bi_Dau_Gia\nDa_Thu_Hoi\nDe_Xuat_Cho_Thue_Tiep\nDa_Kiem_Tra"
+  },
+  {
+   "depends_on": "eval:doc.status=='Bo_Qua'",
+   "fieldname": "skip_reason",
+   "fieldtype": "Small Text",
+   "label": "Lý do bỏ qua"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Ghi chú"
+  },
+  {
+   "fieldname": "dedup_key",
+   "fieldtype": "Data",
+   "label": "Khóa chống trùng",
+   "read_only": 1,
+   "unique": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-08 12:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Review",
+ "name": "PAAMS Review Task",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "PAAMS Admin",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "PAAMS Land Officer",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "PAAMS Asset Officer",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "PAAMS Leader",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "PAAMS AI"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

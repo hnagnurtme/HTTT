@@ -1,0 +1,143 @@
+{
+ "actions": [],
+ "autoname": "NT-.YYYY.-.#####",
+ "creation": "2026-12-08 12:42:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "ho_ten",
+  "cccd",
+  "sdt",
+  "dia_chi_thuong_tru",
+  "dia_ban",
+  "column_break_main",
+  "is_local_individual",
+  "spouse_cccd",
+  "is_auction_banned",
+  "ban_until_date",
+  "ban_reason"
+ ],
+ "fields": [
+  {
+   "fieldname": "ho_ten",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Họ và tên",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cccd",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Số CCCD",
+   "permlevel": 1,
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "sdt",
+   "fieldtype": "Data",
+   "label": "Số điện thoại"
+  },
+  {
+   "fieldname": "dia_chi_thuong_tru",
+   "fieldtype": "Data",
+   "label": "Địa chỉ thường trú"
+  },
+  {
+   "fieldname": "dia_ban",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Địa bàn cư trú",
+   "options": "Location"
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "is_local_individual",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Cá nhân tại địa phương"
+  },
+  {
+   "fieldname": "spouse_cccd",
+   "fieldtype": "Data",
+   "label": "CCCD vợ/chồng chung QSDĐ",
+   "permlevel": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "is_auction_banned",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Đang bị cấm đấu giá"
+  },
+  {
+   "depends_on": "eval:doc.is_auction_banned==1",
+   "fieldname": "ban_until_date",
+   "fieldtype": "Date",
+   "label": "Cấm đấu giá đến ngày"
+  },
+  {
+   "depends_on": "eval:doc.is_auction_banned==1",
+   "fieldname": "ban_reason",
+   "fieldtype": "Small Text",
+   "label": "Lý do cấm đấu giá"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-08 12:42:00.000000",
+ "modified_by": "Administrator",
+ "module": "Dat Cong Ich",
+ "name": "PAAMS Lessee",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "PAAMS Admin",
+   "write": 1
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "PAAMS Admin",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "PAAMS Land Officer",
+   "write": 1
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "PAAMS Land Officer",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "PAAMS Leader"
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "PAAMS Leader"
+  },
+  {
+   "read": 1,
+   "role": "PAAMS AI"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

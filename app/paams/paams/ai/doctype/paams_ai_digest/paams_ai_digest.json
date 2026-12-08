@@ -1,0 +1,136 @@
+{
+ "actions": [],
+ "autoname": "AI-.YYYY.-.#####",
+ "creation": "2026-12-08 12:40:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "nguoi_nhan",
+  "ngay_gui",
+  "source",
+  "column_break_main",
+  "model",
+  "prompt_version",
+  "latency_ms",
+  "gateway_request_id",
+  "section_content",
+  "noi_dung",
+  "items",
+  "error_log"
+ ],
+ "fields": [
+  {
+   "fieldname": "nguoi_nhan",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Người nhận",
+   "options": "User",
+   "reqd": 1
+  },
+  {
+   "default": "Today",
+   "fieldname": "ngay_gui",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Ngày gửi",
+   "reqd": 1
+  },
+  {
+   "default": "Template",
+   "fieldname": "source",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Nguồn sinh",
+   "options": "AI\nTemplate",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "model",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Model LLM"
+  },
+  {
+   "default": "digest_v1",
+   "fieldname": "prompt_version",
+   "fieldtype": "Data",
+   "label": "Phiên bản Prompt"
+  },
+  {
+   "default": "0",
+   "fieldname": "latency_ms",
+   "fieldtype": "Int",
+   "label": "Độ trễ (ms)"
+  },
+  {
+   "fieldname": "gateway_request_id",
+   "fieldtype": "Data",
+   "label": "Mã yêu cầu Gateway"
+  },
+  {
+   "fieldname": "section_content",
+   "fieldtype": "Section Break",
+   "label": "Nội dung bản nhắc"
+  },
+  {
+   "fieldname": "noi_dung",
+   "fieldtype": "Text Editor",
+   "label": "Tóm tắt nhắc việc"
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Danh sách việc ưu tiên",
+   "options": "PAAMS AI Digest Item"
+  },
+  {
+   "fieldname": "error_log",
+   "fieldtype": "Small Text",
+   "label": "Nhật ký lỗi / Fallback"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-08 12:40:00.000000",
+ "modified_by": "Administrator",
+ "module": "AI",
+ "name": "PAAMS AI Digest",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "PAAMS Admin",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "PAAMS AI"
+  },
+  {
+   "read": 1,
+   "role": "PAAMS Leader"
+  },
+  {
+   "read": 1,
+   "role": "PAAMS Land Officer"
+  },
+  {
+   "read": 1,
+   "role": "PAAMS Asset Officer"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

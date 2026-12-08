@@ -1,0 +1,90 @@
+{
+ "actions": [],
+ "autoname": "HSK-.YYYY.-.####",
+ "creation": "2026-12-08 12:43:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "nam_ap_dung",
+  "dia_ban",
+  "loai_dat",
+  "he_so_k",
+  "column_break_main",
+  "effective_from",
+  "effective_to",
+  "so_quyet_dinh"
+ ],
+ "fields": [
+  {
+   "default": "2026",
+   "fieldname": "nam_ap_dung",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Năm áp dụng",
+   "reqd": 1
+  },
+  {
+   "fieldname": "dia_ban",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Địa bàn",
+   "options": "Location"
+  },
+  {
+   "default": "Đất trồng lúa",
+   "fieldname": "loai_dat",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Loại đất",
+   "options": "Đất trồng lúa\nĐất nông nghiệp khác\nĐất nuôi trồng thủy sản",
+   "reqd": 1
+  },
+  {
+   "default": "1.0",
+   "fieldname": "he_so_k",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Hệ số K",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "2026-01-01",
+   "fieldname": "effective_from",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Hiệu lực từ ngày",
+   "reqd": 1
+  },
+  {
+   "fieldname": "effective_to",
+   "fieldtype": "Date",
+   "label": "Hiệu lực đến ngày"
+  },
+  {
+   "fieldname": "so_quyet_dinh",
+   "fieldtype": "Data",
+   "label": "Số QĐ UBND tỉnh"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-08 12:43:00.000000",
+ "modified_by": "Administrator",
+ "module": "Dat Cong Ich",
+ "name": "PAAMS Land Price K Factor",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {"create": 1, "delete": 1, "read": 1, "role": "PAAMS Admin", "write": 1},
+  {"read": 1, "role": "PAAMS Land Officer"},
+  {"read": 1, "role": "PAAMS Leader"},
+  {"read": 1, "role": "PAAMS AI"}
+ ],
+ "sort_field": "nam_ap_dung",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

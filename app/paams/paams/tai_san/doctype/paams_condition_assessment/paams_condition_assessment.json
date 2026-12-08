@@ -1,0 +1,121 @@
+{
+ "actions": [],
+ "autoname": "DGCS-.YYYY.-.####",
+ "creation": "2026-12-08 12:36:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "asset",
+  "location",
+  "ngay_danh_gia",
+  "column_break_main",
+  "muc_xuong_cap",
+  "nguoi_danh_gia",
+  "section_notes",
+  "anh_hien_trang",
+  "ghi_chu"
+ ],
+ "fields": [
+  {
+   "fieldname": "asset",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Công trình / Tài sản",
+   "options": "Asset",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "asset.location",
+   "fieldname": "location",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Địa bàn",
+   "options": "Location",
+   "read_only": 1
+  },
+  {
+   "default": "Today",
+   "fieldname": "ngay_danh_gia",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Ngày đánh giá",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Tốt",
+   "fieldname": "muc_xuong_cap",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Mức xuống cấp",
+   "options": "Tốt\nXuống cấp nhẹ\nXuống cấp nghiêm trọng",
+   "reqd": 1
+  },
+  {
+   "default": "__user",
+   "fieldname": "nguoi_danh_gia",
+   "fieldtype": "Link",
+   "label": "Người đánh giá",
+   "options": "User"
+  },
+  {
+   "fieldname": "section_notes",
+   "fieldtype": "Section Break",
+   "label": "Hiện trạng & Hình ảnh"
+  },
+  {
+   "fieldname": "anh_hien_trang",
+   "fieldtype": "Attach Image",
+   "label": "Ảnh hiện trạng"
+  },
+  {
+   "fieldname": "ghi_chu",
+   "fieldtype": "Small Text",
+   "label": "Ghi chú chi tiết"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-08 12:36:00.000000",
+ "modified_by": "Administrator",
+ "module": "Tai San",
+ "name": "PAAMS Condition Assessment",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "PAAMS Admin",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "PAAMS Asset Officer",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "PAAMS Leader"
+  },
+  {
+   "read": 1,
+   "role": "PAAMS Land Officer"
+  },
+  {
+   "read": 1,
+   "role": "PAAMS AI"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

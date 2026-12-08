@@ -1,0 +1,182 @@
+{
+ "actions": [],
+ "creation": "2026-12-08 12:30:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "section_land",
+  "lease_notice_days",
+  "lease_warning_days",
+  "lease_urgent_days",
+  "column_break_land",
+  "idle_land_days",
+  "cpi_remind_month",
+  "section_asset",
+  "maintenance_due_days",
+  "column_break_asset",
+  "big_plan_threshold",
+  "section_inventory",
+  "campaign_period",
+  "column_break_inventory",
+  "campaign_day",
+  "section_ai",
+  "ai_timeout_s",
+  "ai_model_name",
+  "column_break_ai",
+  "ai_gateway_url"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_land",
+   "fieldtype": "Section Break",
+   "label": "Cấu hình Quỹ đất 5%"
+  },
+  {
+   "default": "90",
+   "fieldname": "lease_notice_days",
+   "fieldtype": "Int",
+   "label": "Mốc thông báo hết hạn HĐ (ngày)",
+   "reqd": 1
+  },
+  {
+   "default": "60",
+   "fieldname": "lease_warning_days",
+   "fieldtype": "Int",
+   "label": "Mốc cảnh báo hết hạn HĐ (ngày)",
+   "reqd": 1
+  },
+  {
+   "default": "30",
+   "fieldname": "lease_urgent_days",
+   "fieldtype": "Int",
+   "label": "Mốc khẩn cấp hết hạn HĐ (ngày)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_land",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "90",
+   "fieldname": "idle_land_days",
+   "fieldtype": "Int",
+   "label": "Cảnh báo đất trống chưa đấu giá (ngày)",
+   "reqd": 1
+  },
+  {
+   "default": "57",
+   "fieldname": "cpi_remind_month",
+   "fieldtype": "Int",
+   "label": "Mốc nhắc điều chỉnh CPI (tháng thứ)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_asset",
+   "fieldtype": "Section Break",
+   "label": "Cấu hình Tài sản công & Bảo trì"
+  },
+  {
+   "default": "15",
+   "fieldname": "maintenance_due_days",
+   "fieldtype": "Int",
+   "label": "Nhắc lịch bảo trì trước (ngày)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_asset",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "50000000",
+   "fieldname": "big_plan_threshold",
+   "fieldtype": "Currency",
+   "label": "Ngưỡng kế hoạch bảo trì lớn",
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_inventory",
+   "fieldtype": "Section Break",
+   "label": "Cấu hình Kiểm kê định kỳ"
+  },
+  {
+   "default": "Quy",
+   "fieldname": "campaign_period",
+   "fieldtype": "Select",
+   "label": "Chu kỳ kiểm kê",
+   "options": "Quy\nNam",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_inventory",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "15",
+   "fieldname": "campaign_day",
+   "fieldtype": "Int",
+   "label": "Ngày kích hoạt kiểm kê trong kỳ",
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_ai",
+   "fieldtype": "Section Break",
+   "label": "Cấu hình AI Agent & Gateway"
+  },
+  {
+   "default": "15",
+   "fieldname": "ai_timeout_s",
+   "fieldtype": "Int",
+   "label": "Timeout AI Gateway (giây)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "ai_model_name",
+   "fieldtype": "Data",
+   "label": "Tên Model LLM"
+  },
+  {
+   "fieldname": "column_break_ai",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "ai_gateway_url",
+   "fieldtype": "Data",
+   "label": "URL AI Gateway"
+  }
+ ],
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-08 12:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "PAAMS Core",
+ "name": "PAAMS Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "read": 1,
+   "role": "PAAMS Admin",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "PAAMS Leader"
+  },
+  {
+   "read": 1,
+   "role": "PAAMS Land Officer"
+  },
+  {
+   "read": 1,
+   "role": "PAAMS Asset Officer"
+  },
+  {
+   "read": 1,
+   "role": "PAAMS AI"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

@@ -1,0 +1,51 @@
+{
+ "actions": [],
+ "autoname": "SC-.YYYY.-.####",
+ "creation": "2026-12-08 12:47:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "asset",
+  "location",
+  "ngay_bao",
+  "nguoi_bao",
+  "column_break_main",
+  "muc_khan",
+  "ket_luan",
+  "bao_tri_dot_xuat",
+  "section_detail",
+  "mo_ta",
+  "anh_su_co"
+ ],
+ "fields": [
+  {"fieldname": "asset", "fieldtype": "Link", "in_list_view": 1, "in_standard_filter": 1, "label": "Công trình / Thiết bị", "options": "Asset", "reqd": 1},
+  {"fetch_from": "asset.location", "fieldname": "location", "fieldtype": "Link", "in_list_view": 1, "in_standard_filter": 1, "label": "Địa bàn", "options": "Location", "read_only": 1},
+  {"default": "Now", "fieldname": "ngay_bao", "fieldtype": "Datetime", "in_list_view": 1, "label": "Thời điểm báo sự cố"},
+  {"default": "__user", "fieldname": "nguoi_bao", "fieldtype": "Link", "label": "Người báo cáo", "options": "User"},
+  {"fieldname": "column_break_main", "fieldtype": "Column Break"},
+  {"default": "Trung_Binh", "fieldname": "muc_khan", "fieldtype": "Select", "in_list_view": 1, "in_standard_filter": 1, "label": "Mức khẩn cấp", "options": "Thap\nTrung_Binh\nCao", "reqd": 1},
+  {"default": "Cho_Xac_Minh", "fieldname": "ket_luan", "fieldtype": "Select", "in_list_view": 1, "in_standard_filter": 1, "label": "Kết luận xác minh", "options": "Cho_Xac_Minh\nCan_Sua\nKhong_Can_Sua\nTrung_Lap", "reqd": 1},
+  {"fieldname": "bao_tri_dot_xuat", "fieldtype": "Link", "label": "Đợt bảo trì đột xuất", "options": "Asset Maintenance Log", "read_only": 1},
+  {"fieldname": "section_detail", "fieldtype": "Section Break", "label": "Mô tả & Hình ảnh sự cố"},
+  {"fieldname": "mo_ta", "fieldtype": "Small Text", "label": "Mô tả hỏng hóc", "reqd": 1},
+  {"fieldname": "anh_su_co", "fieldtype": "Attach Image", "label": "Ảnh hiện trường sự cố"}
+ ],
+ "links": [],
+ "modified": "2026-12-08 12:47:00.000000",
+ "modified_by": "Administrator",
+ "module": "Tai San",
+ "name": "PAAMS Incident",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {"create": 1, "delete": 1, "read": 1, "role": "PAAMS Admin", "write": 1},
+  {"create": 1, "read": 1, "role": "PAAMS Asset Officer", "write": 1},
+  {"create": 1, "read": 1, "role": "PAAMS Land Officer"},
+  {"read": 1, "role": "PAAMS Leader"},
+  {"read": 1, "role": "PAAMS AI"}
+ ],
+ "sort_field": "ngay_bao",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

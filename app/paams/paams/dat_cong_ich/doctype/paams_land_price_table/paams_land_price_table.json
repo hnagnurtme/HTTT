@@ -1,0 +1,88 @@
+{
+ "actions": [],
+ "autoname": "BG-.YYYY.-.#####",
+ "creation": "2026-12-08 12:43:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "tinh_thanh",
+  "khu_vuc_vi_tri",
+  "loai_dat",
+  "don_gia_m2",
+  "column_break_main",
+  "effective_from",
+  "effective_to",
+  "so_quyet_dinh"
+ ],
+ "fields": [
+  {
+   "fieldname": "tinh_thanh",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Tỉnh / Thành phố",
+   "reqd": 1
+  },
+  {
+   "fieldname": "khu_vuc_vi_tri",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Khu vực / Vị trí",
+   "reqd": 1
+  },
+  {
+   "default": "Đất trồng lúa",
+   "fieldname": "loai_dat",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Loại đất",
+   "options": "Đất trồng lúa\nĐất nông nghiệp khác\nĐất nuôi trồng thủy sản",
+   "reqd": 1
+  },
+  {
+   "fieldname": "don_gia_m2",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Đơn giá đất (đồng/m²)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "2026-01-01",
+   "fieldname": "effective_from",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Hiệu lực từ ngày",
+   "reqd": 1
+  },
+  {
+   "fieldname": "effective_to",
+   "fieldtype": "Date",
+   "label": "Hiệu lực đến ngày"
+  },
+  {
+   "fieldname": "so_quyet_dinh",
+   "fieldtype": "Data",
+   "label": "Số Nghị quyết HĐND tỉnh"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-08 12:43:00.000000",
+ "modified_by": "Administrator",
+ "module": "Dat Cong Ich",
+ "name": "PAAMS Land Price Table",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {"create": 1, "delete": 1, "read": 1, "role": "PAAMS Admin", "write": 1},
+  {"read": 1, "role": "PAAMS Land Officer"},
+  {"read": 1, "role": "PAAMS Leader"},
+  {"read": 1, "role": "PAAMS AI"}
+ ],
+ "sort_field": "effective_from",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}
