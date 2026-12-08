@@ -111,6 +111,7 @@ def ensure_custom_fields():
                 "options": "\nNhà văn hóa\nTrạm y tế\nTrường học\nChợ / Công trình công cộng\nKhác",
                 "depends_on": "eval:doc.paams_loai=='Cong_trinh'",
                 "insert_after": "paams_loai",
+                "allow_on_submit": 1,
             },
             {
                 "fieldname": "paams_dien_tich_san",
@@ -118,6 +119,7 @@ def ensure_custom_fields():
                 "fieldtype": "Float",
                 "depends_on": "eval:doc.paams_loai=='Cong_trinh'",
                 "insert_after": "paams_loai_cong_trinh",
+                "allow_on_submit": 1,
             },
             {
                 "fieldname": "paams_so_phong",
@@ -125,12 +127,14 @@ def ensure_custom_fields():
                 "fieldtype": "Int",
                 "depends_on": "eval:doc.paams_loai=='Cong_trinh'",
                 "insert_after": "paams_dien_tich_san",
+                "allow_on_submit": 1,
             },
             {
                 "fieldname": "paams_nam_su_dung",
                 "label": "Năm đưa vào sử dụng",
                 "fieldtype": "Int",
                 "insert_after": "paams_so_phong",
+                "allow_on_submit": 1,
             },
             {
                 "fieldname": "paams_muc_xuong_cap",
@@ -157,6 +161,7 @@ def ensure_custom_fields():
                 "depends_on": "eval:doc.paams_loai=='Thiet_bi'",
                 "insert_after": "paams_source_land_parcel",
                 "in_list_view": 1,
+                "allow_on_submit": 1,
             },
             {
                 "fieldname": "paams_tinh_trang_su_dung",

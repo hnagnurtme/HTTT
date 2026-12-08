@@ -1,5 +1,6 @@
 import type { BadgeTone } from '@/shared/ui';
 import type { FrappeDocField, FrappeDocTypeMeta } from '@/types/frappe.types';
+import { shouldIncludeFieldInForm } from './field-visibility';
 import { getDisplayOptionLabel, getDisplaySectionLabel } from './labels-vi';
 
 const LAYOUT_FIELDTYPES = new Set([
@@ -99,6 +100,7 @@ export function getEditableFormSections(
     }
     if (LAYOUT_FIELDTYPES.has(f.fieldtype)) continue;
     if (f.hidden === 1 && !(includeCustom && f.is_custom_field === 1)) continue;
+    if (!shouldIncludeFieldInForm(meta.name, f)) continue;
 
     // On create: show required fields, important fields, and custom fields cleanly; keep full form manageable
     if (mode === 'create' && f.read_only === 1 && f.reqd !== 1 && f.is_custom_field !== 1) continue;

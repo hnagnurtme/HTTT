@@ -112,3 +112,7 @@
   - [x] Tạo bộ ánh xạ `getDisplayFieldLabel`, `getDisplaySectionLabel`, `getDisplayOptionLabel` trong `src/features/doctype/lib/labels-vi.ts` & `schema-helpers.ts` cho toàn bộ nhãn trường Frappe/ERPNext (`Asset`, `Asset Maintenance`, `Asset Maintenance Log`, `User`, `Location`...) và toàn bộ giá trị mã Select/Enum của PAAMS.
   - [x] Áp dụng trên `DocTypeListPage`, `DocTypeFormModal`, `SingleDocTypePage`, `DocTypeFieldInput` (đồng thời mở khóa hiển thị trường `Attach` / `Attach Image` trong `getEditableFormSections`).
   - [x] Đặt ngôn ngữ mặc định site `xa-a.localhost` sang `vi` (`System Settings.language = "vi"`) và kiểm tra `pnpm lint` (0 lỗi) + `pnpm test` (**210/210 passed**).
+- [x] **P4.7 Tinh gọn trường hiển thị trên Form cho toàn bộ DocType**
+  - [x] Tạo danh sách trường trọng tâm (`DOCTYPE_VISIBLE_FIELDS` trong `field-visibility.ts`) cho các DocType ERPNext/Frappe nhiều trường thừa (`Asset`: 82 → ~19 trường, `User`: 100+ → 11 trường, `Asset Maintenance`, `Asset Maintenance Log`) và ẩn trường hệ thống `amended_from` / `naming_series` trên tất cả DocType.
+  - [x] Bật `allow_on_submit = 1` cho các trường mô tả công trình/thiết bị PAAMS trên `Asset` (`paams_loai_cong_trinh`, `paams_dien_tich_san`, `paams_so_phong`, `paams_nam_su_dung`, `paams_serial_no`) + chạy `bench migrate` + `export-fixtures`.
+  - [x] Kiểm tra `pnpm lint` (0 lỗi), `pnpm test` (**210/210 passed**), `bench run-tests` (**24/24 passed**) và push lên PR #2.
