@@ -1,5 +1,6 @@
 import frappe
 from frappe.model.document import Document
+from frappe.utils import nowdate
 
 
 class PAAMSLandParcel(Document):
@@ -13,12 +14,15 @@ class PAAMSLandParcel(Document):
         if self.dien_tich_con_lai < 0:
             frappe.throw("Diện tích quỹ 5% còn lại không được âm.")
 
+        if self.physical_status == "Vacant_Clean" and not self.get("vacant_since_date"):
+            self.vacant_since_date = nowdate()
+
         # BR-L01: Khóa cứng allow_red_book = 0 đối với đất thuộc quỹ 5% hoặc đang cho thuê
         if self.legal_status == "Active_5Percent_Fund" or self.physical_status == "Leased":
             self.allow_red_book = 0
 
-        if self.loai_dat == "Đất trồng lúa":
-            self.is_rice_land = 1
+        # Đồng bộ 2 chiều is_rice_land theo loai_dat
+        self.is_rice_land = 1 if self.loai_dat == "Đất trồng lúa" else 0
 
         # Unique (to_ban_do, so_thua, dia_ban)
         duplicate = frappe.db.exists(

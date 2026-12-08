@@ -1,4 +1,4 @@
-import { frappeClient } from './frappe-client';
+import { clearCsrfToken, frappeClient } from './frappe-client';
 import type { AuthUser, LocationScope, PaamsRole } from '@/types/auth.types';
 
 const ROLE_PRIORITY: PaamsRole[] = [
@@ -31,12 +31,18 @@ interface FrappeLocationDoc {
 
 export const authApi = {
   async login(usr: string, pwd: string): Promise<AuthUser> {
+    clearCsrfToken();
     await frappeClient.post('/api/method/login', { usr, pwd });
+    clearCsrfToken();
     return this.me();
   },
 
   async logout(): Promise<void> {
-    await frappeClient.post('/api/method/logout');
+    try {
+      await frappeClient.post('/api/method/logout');
+    } finally {
+      clearCsrfToken();
+    }
   },
 
   async getLoggedUser(): Promise<string | null> {

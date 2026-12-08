@@ -20,6 +20,11 @@ const FIELD_LABEL_VI_BY_NAME: Record<string, string> = {
   role_profile_name: 'Nhóm vai trò',
   module_profile: 'Hồ sơ phân hệ',
   send_welcome_email: 'Gửi email chào mừng',
+  new_password: 'Đặt mật khẩu mới',
+  roles: 'Vai trò được gán',
+  description: 'Mô tả',
+  model: 'Mô hình AI',
+  ai_gateway_url: 'Địa chỉ AI Gateway',
   // Asset / ERPNext Assets
   asset_name: 'Tên tài sản',
   asset_category: 'Danh mục tài sản',
@@ -33,11 +38,23 @@ const FIELD_LABEL_VI_BY_NAME: Record<string, string> = {
   is_existing_asset: 'Tài sản hiện có',
   calculate_depreciation: 'Tính khấu hao',
   gross_purchase_amount: 'Nguyên giá / Giá trị sổ sách',
+  purchase_amount: 'Giá trị mua',
+  total_asset_cost: 'Tổng giá trị tài sản',
+  additional_asset_cost: 'Chi phí bổ sung',
   purchase_date: 'Ngày mua / Tiếp nhận',
   available_for_use_date: 'Ngày đưa vào sử dụng',
+  disposal_date: 'Ngày thanh lý',
+  maintenance_required: 'Yêu cầu bảo trì định kỳ',
+  asset_owner: 'Chủ sở hữu tài sản',
+  asset_owner_company: 'Đơn vị sở hữu',
+  supplier: 'Đơn vị cung cấp',
+  customer: 'Cá nhân / Tổ chức',
+  image: 'Hình ảnh',
+  cost_center: 'Đơn vị dự toán',
   asset_quantity: 'Số lượng',
   // Asset Maintenance & Log
   asset_maintenance: 'Kế hoạch bảo trì',
+  asset_maintenance_tasks: 'Hạng mục bảo trì',
   maintenance_team: 'Tổ bảo trì',
   maintenance_manager: 'Phụ trách bảo trì',
   maintenance_manager_name: 'Tên người phụ trách',
@@ -49,8 +66,21 @@ const FIELD_LABEL_VI_BY_NAME: Record<string, string> = {
   due_date: 'Ngày đến hạn',
   completion_date: 'Ngày hoàn thành',
   assign_to_name: 'Người thực hiện',
+  task_assignee_email: 'Email người thực hiện',
+  has_certificate: 'Có biên bản nghiệm thu',
   actions_performed: 'Nội dung đã thực hiện',
   certificate_attachement: 'Biên bản đính kèm',
+  // Asset Movement
+  purpose: 'Mục đích điều chuyển',
+  transaction_date: 'Ngày điều chuyển',
+  reference_doctype: 'Loại chứng từ gốc',
+  reference_name: 'Chứng từ gốc',
+  assets: 'Danh sách thiết bị điều chuyển',
+  source_location: 'Địa bàn xuất',
+  target_location: 'Địa bàn nhận',
+  from_employee: 'Người giao',
+  to_employee: 'Người nhận',
+  workflow_state: 'Trạng thái phê duyệt',
 };
 
 const SECTION_LABEL_VI: Record<string, string> = {
@@ -68,6 +98,26 @@ const SECTION_LABEL_VI: Record<string, string> = {
   'Document Follow': 'Theo dõi chứng từ',
   'Email Settings': 'Cài đặt Email',
   'Third Party Authentication': 'Xác thực bên thứ ba',
+  Reference: 'Chứng từ tham chiếu',
+  'Asset Details': 'Chi tiết tài sản',
+  'Maintenance Details': 'Chi tiết bảo trì',
+  Tasks: 'Hạng mục bảo trì',
+  'User Details': 'Thông tin tài khoản',
+  'Roles & Permissions': 'Vai trò & Phân quyền',
+  Settings: 'Cài đặt',
+  Defaults: 'Giá trị mặc định',
+  Connections: 'Liên kết hồ sơ',
+  Email: 'Cấu hình Email',
+  'API Access': 'Truy cập API',
+  Workspace: 'Không gian làm việc',
+  App: 'Ứng dụng',
+  'Desk Settings': 'Cài đặt giao diện',
+  'List Settings': 'Cài đặt danh sách',
+  'Form Settings': 'Cài đặt biểu mẫu',
+  'Navigation Settings': 'Cài đặt điều hướng',
+  'Allow Modules': 'Phân hệ được phép',
+  'Finance Books': 'Sổ tài chính',
+  'Depreciation Schedule': 'Lịch khấu hao',
 };
 
 /** Ánh xạ giá trị mã Select / Enum lưu trong DB sang nhãn tiếng Việt hiển thị. */
@@ -124,6 +174,30 @@ export const ENUM_LABEL_VI: Record<string, string> = {
   To_Chuc: 'Tổ chức',
   Chu_Tich_Cap_Xa: 'Chủ tịch UBND cấp xã',
   Escalate_To_Provincial_Chairman: 'Chuyển Chủ tịch UBND cấp tỉnh',
+  Chua_Nop_Phat: 'Chưa nộp phạt',
+  Da_Nop_Phat: 'Đã nộp phạt NSNN',
+  Da_Cuong_Che: 'Đã cưỡng chế',
+  Chuyen_Tinh: 'Đã chuyển UBND Tỉnh',
+  Issue: 'Cấp phát sử dụng',
+  Receipt: 'Tiếp nhận',
+  Transfer: 'Điều chuyển nội bộ',
+  'Transfer and Issue': 'Điều chuyển và cấp phát',
+  'Preventive Maintenance': 'Bảo trì phòng ngừa định kỳ',
+  Calibration: 'Hiệu chuẩn / Kiểm định',
+  Corrective: 'Sửa chữa khắc phục (đột xuất)',
+  Daily: 'Hằng ngày',
+  Weekly: 'Hằng tuần',
+  Monthly: 'Hằng tháng',
+  Quarterly: 'Hằng quý',
+  'Half-yearly': '6 tháng / lần',
+  Yearly: 'Hằng năm',
+  '2 Yearly': '2 năm / lần',
+  '3 Yearly': '3 năm / lần',
+  'Out of Order': 'Ngừng hoạt động / Hư hỏng',
+  'In Issue': 'Đang cấp phát',
+  Sold: 'Đã thanh lý / Bán',
+  Capitalized: 'Đã ghi nhận tài sản',
+  'Work In Progress': 'Đang thi công / Chờ nghiệm thu',
   // Public Asset & Incident
   Cong_trinh: 'Công trình hạ tầng',
   Thiet_bi: 'Thiết bị, dụng cụ',
@@ -197,7 +271,52 @@ export const ENUM_LABEL_VI: Record<string, string> = {
   'Fully Depreciated': 'Đang sử dụng',
   'System User': 'Cán bộ hệ thống',
   'Website User': 'Người dùng cổng thông tin',
+  // Generic data types & settings
+  Int: 'Số nguyên',
+  Float: 'Số thực',
+  Boolean: 'Đúng / Sai',
+  String: 'Chuỗi văn bản',
+  Automatic: 'Tự động',
+  Manual: 'Thủ công',
+  Hourly: 'Hằng giờ',
+  Light: 'Giao diện sáng',
+  Dark: 'Giao diện tối',
+  Failed: 'Thất bại',
+  Successful: 'Thành công',
+  Company: 'Đơn vị / Cơ quan',
+  Supplier: 'Nhà cung cấp',
+  Customer: 'Cá nhân / Tổ chức',
+  'Straight Line': 'Đường thẳng',
+  'Double Declining Balance': 'Số dư giảm dần',
 };
+
+const KEEP_UNIT_PARENS = new Set(['m²', 'ha', '%', 'năm', 'ngày', 'tháng', 'cm', 'giây', 'ms']);
+
+const PAREN_NOTE_TOOLTIP_VI: Record<string, string> = {
+  Private: 'Tệp lưu trữ nội bộ có kiểm soát truy cập — chỉ cán bộ đã đăng nhập và có quyền địa bàn mới xem hoặc tải được.',
+  PAAMS: 'Trường nghiệp vụ quản lý tài sản công do hệ thống PAAMS bổ sung.',
+  'khóa': 'Trường bị khóa cố định theo quy định pháp luật, không cho phép chỉnh sửa thủ công.',
+  'tự động từ DB': 'Hệ thống tự động tổng hợp từ cơ sở dữ liệu, không cho phép sửa tay.',
+  'tổng hợp': 'Hệ thống tự động tổng hợp từ các hồ sơ liên quan.',
+  'tự tính': 'Hệ thống tự động quy đổi từ diện tích m².',
+  'nếu dời': 'Chỉ nhập khi dời ngày thực hiện đợt bảo trì sang ngày mới.',
+  'PDF / tệp': 'Hỗ trợ tải lên bản scan định dạng PDF hoặc tệp tài liệu.',
+  'UBND': 'Số hiệu văn bản thực tế do UBND xã/phường ban hành.',
+};
+
+export function splitFieldLabelAndNote(rawLabel: string): { label: string; note?: string } {
+  const match = /^(.*?)\s*\(([^()]+)\)\s*$/.exec(rawLabel.trim());
+  if (!match) return { label: rawLabel };
+  const base = match[1].trim();
+  const inside = match[2].trim();
+  if (!base || KEEP_UNIT_PARENS.has(inside.toLowerCase())) {
+    return { label: rawLabel };
+  }
+  return {
+    label: base,
+    note: PAREN_NOTE_TOOLTIP_VI[inside] ?? inside,
+  };
+}
 
 export function getDisplayFieldLabel(field: FrappeDocField): string {
   const mapped = FIELD_LABEL_VI_BY_NAME[field.fieldname];
@@ -212,4 +331,46 @@ export function getDisplaySectionLabel(rawLabel?: string): string {
 
 export function getDisplayOptionLabel(value: string): string {
   return ENUM_LABEL_VI[value] ?? value;
+}
+
+const DOCTYPE_LABEL_VI: Record<string, string> = {
+  Asset: 'Tài sản công',
+  'Asset Category': 'Danh mục tài sản',
+  'Asset Maintenance': 'Kế hoạch bảo trì',
+  'Asset Maintenance Log': 'Đợt bảo trì',
+  'Asset Maintenance Team': 'Tổ bảo trì',
+  'Asset Movement': 'Phiếu điều chuyển',
+  Company: 'Đơn vị quản lý',
+  Department: 'Phòng ban',
+  DocType: 'Loại hồ sơ',
+  Item: 'Danh mục mẫu',
+  Location: 'Địa bàn',
+  User: 'Cán bộ / Tài khoản',
+  'PAAMS Land Parcel': 'Thửa đất 5%',
+  'PAAMS Land Status Change': 'Biến động hiện trạng đất',
+  'PAAMS Land Lease': 'Hợp đồng thuê đất',
+  'PAAMS Land Auction': 'Phiên đấu giá đất',
+  'PAAMS Lessee': 'Người thuê đất',
+  'PAAMS Land Origin Review': 'Xác minh nguồn gốc đất',
+  'PAAMS Land Inspection': 'Kiểm tra thực địa & đất lúa',
+  'PAAMS Lease Handover': 'Biên bản bàn giao mặt bằng',
+  'PAAMS Land Price Table': 'Bảng giá đất (HĐND tỉnh)',
+  'PAAMS Land Price K Factor': 'Hệ số giá đất K',
+  'PAAMS Land Recovery': 'Hồ sơ thu hồi đất',
+  'PAAMS Land Violation': 'Hồ sơ xử phạt VPHC',
+  'PAAMS Condition Assessment': 'Đánh giá mức xuống cấp',
+  'PAAMS Inventory Campaign': 'Đợt kiểm kê định kỳ',
+  'PAAMS Review Task': 'Việc rà soát',
+  'PAAMS Incident': 'Sự cố tài sản',
+  'PAAMS AI Digest': 'Bản nhắc AI Agent',
+  'PAAMS AI Footprint': 'Dấu vết kiểm toán AI',
+  'PAAMS Document': 'Tài liệu số hóa',
+  'PAAMS Settings': 'Tham số vận hành PAAMS',
+  'PAAMS Legal Policy': 'Chính sách pháp lý',
+  'PAAMS Audit Log': 'Nhật ký kiểm toán',
+};
+
+export function getDisplayDoctypeLabel(doctype?: string): string {
+  if (!doctype) return 'hồ sơ';
+  return DOCTYPE_LABEL_VI[doctype] ?? doctype;
 }

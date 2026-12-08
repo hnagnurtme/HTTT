@@ -9,6 +9,14 @@ class PAAMSLandAuction(Document):
         if self.thua_dat and not self.dia_ban:
             self.dia_ban = frappe.db.get_value("PAAMS Land Parcel", self.thua_dat, "dia_ban")
 
+        # Tự động tính giá khởi điểm từ Bảng giá đất × Hệ số K × Diện tích nếu chưa nhập tay
+        if (not self.gia_khoi_diem or self.gia_khoi_diem <= 0) and self.bang_gia and self.he_so_k and self.thua_dat:
+            don_gia = float(frappe.db.get_value("PAAMS Land Price Table", self.bang_gia, "don_gia_m2") or 0)
+            he_so = float(frappe.db.get_value("PAAMS Land Price K Factor", self.he_so_k, "he_so_k") or 1)
+            dien_tich = float(frappe.db.get_value("PAAMS Land Parcel", self.thua_dat, "dien_tich_con_lai") or 0)
+            if don_gia > 0 and dien_tich > 0:
+                self.gia_khoi_diem = round(don_gia * he_so * dien_tich, 2)
+
         max_years = get_value("MAX_LEASE_YEARS", default=10.0)
         max_fee_pct = get_value("MAX_AUCTION_FEE_PCT", default=10.0)
         dep_min = get_value("DEPOSIT_MIN_PCT", default=5.0)
@@ -54,15 +62,32 @@ class PAAMSLandAuction(Document):
             self.ket_qua_phien = "Khong_Thanh"
             self.nguoi_trung_dau_gia = None
 
+        # Đếm số lần ĐG không thành từ DB (chống sửa tay để mở cửa sổ 12 tháng không đấu giá)
+        prior_failed = frappe.db.count(
+            "PAAMS Land Auction",
+            {
+                "thua_dat": self.thua_dat,
+                "docstatus": 1,
+                "ket_qua_phien": "Khong_Thanh",
+                "name": ["!=", self.name],
+            },
+        )
         if self.ket_qua_phien == "Khong_Thanh":
-            if (self.failed_auction_count or 0) < 1:
-                self.failed_auction_count = 1
-            if self.failed_auction_count >= 2:
-                self.open_12m_window = 1
+            self.failed_auction_count = prior_failed + 1
+            self.open_12m_window = 1 if self.failed_auction_count >= 2 else 0
         else:
+            self.failed_auction_count = prior_failed
             self.open_12m_window = 0
 
     def on_submit(self):
+        # Đồng bộ số lần ĐG không thành lên PAAMS Land Parcel
+        if self.thua_dat and frappe.db.has_column("PAAMS Land Parcel", "failed_auction_count"):
+            total_failed = frappe.db.count(
+                "PAAMS Land Auction",
+                {"thua_dat": self.thua_dat, "docstatus": 1, "ket_qua_phien": "Khong_Thanh"},
+            )
+            frappe.db.set_value("PAAMS Land Parcel", self.thua_dat, "failed_auction_count", total_failed)
+
         # BR-L08: Bỏ cọc -> tịch thu cọc NSNN & gắn cờ cấm đấu giá 12 tháng trên PAAMS Lessee
         if self.ket_qua_phien == "Bo_Coc" and self.nguoi_trung_dau_gia:
             lessee = frappe.get_doc("PAAMS Lessee", self.nguoi_trung_dau_gia)

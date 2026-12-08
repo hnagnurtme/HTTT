@@ -9,6 +9,8 @@
   "loai_ky",
   "dia_ban",
   "ngay_lap",
+  "han_hoan_thanh",
+  "nguoi_phu_trach",
   "column_break_main",
   "trang_thai",
   "ty_le_hoan_thanh",
@@ -50,6 +52,18 @@
    "in_list_view": 1,
    "label": "Ngày lập đợt",
    "reqd": 1
+  },
+  {
+   "fieldname": "han_hoan_thanh",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Hạn hoàn thành"
+  },
+  {
+   "fieldname": "nguoi_phu_trach",
+   "fieldtype": "Link",
+   "label": "Người phụ trách",
+   "options": "User"
   },
   {
    "fieldname": "column_break_main",

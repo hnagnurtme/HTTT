@@ -8,13 +8,31 @@ URBAN_DOUBLE_GROUPS = {"Lan_Chiem_D13", "Sai_Muc_Dich_D8_10"}
 
 class PAAMSLandViolation(Document):
     def validate(self):
+        parcel = None
         if self.thua_dat:
             parcel = frappe.db.get_value(
-                "PAAMS Land Parcel", self.thua_dat, ["dia_ban", "unit_type"], as_dict=True
+                "PAAMS Land Parcel",
+                self.thua_dat,
+                ["dia_ban", "unit_type", "dien_tich", "legal_status", "physical_status"],
+                as_dict=True,
             )
             if parcel:
                 self.dia_ban = parcel.dia_ban
                 self.unit_type = parcel.unit_type or "Xa"
+
+        # Đồng bộ đơn vị diện tích vi phạm m² <-> ha và kiểm tra không vượt diện tích thửa đất
+        m2 = float(self.get("dien_tich_vi_pham_m2") or 0)
+        ha = float(self.get("dien_tich_vi_pham_ha") or 0)
+        if m2 > 0:
+            self.dien_tich_vi_pham_ha = round(m2 / 10000.0, 4)
+        elif ha > 0 and hasattr(self, "dien_tich_vi_pham_m2"):
+            self.dien_tich_vi_pham_m2 = round(ha * 10000.0, 2)
+            m2 = self.dien_tich_vi_pham_m2
+
+        if parcel and parcel.dien_tich and m2 > float(parcel.dien_tich):
+            frappe.throw(
+                f"Diện tích vi phạm ({m2} m²) không được vượt quá diện tích thửa đất ({parcel.dien_tich} m²)."
+            )
 
         fix_days = int(get_value("ABANDON_FIX_DAYS", default=60))
         if self.ngay_bat_dau_60_ngay_khac_phuc:
@@ -56,3 +74,36 @@ class PAAMSLandViolation(Document):
             self.tham_quyen = "Escalate_To_Provincial_Chairman"
         else:
             self.tham_quyen = "Chu_Tich_Cap_Xa"
+
+    def before_submit(self):
+        # BR-L01: Chặn ban hành QĐ xử phạt/cưỡng chế trên thửa chưa xác minh nguồn gốc hoặc lấn chiếm trước 01/07/2014
+        if self.thua_dat:
+            parcel = frappe.db.get_value(
+                "PAAMS Land Parcel", self.thua_dat, ["legal_status", "physical_status"], as_dict=True
+            )
+            if parcel and (
+                parcel.legal_status == "Origin_Unverified" or parcel.physical_status == "Encroached_Pre2014"
+            ):
+                has_review = frappe.db.exists(
+                    "PAAMS Land Origin Review",
+                    {
+                        "thua_dat": self.thua_dat,
+                        "docstatus": 1,
+                        "ket_luan": "Thuoc_Quy_5_Chuyen_Xu_Phat",
+                    },
+                )
+                if not has_review:
+                    frappe.throw(
+                        "Thửa đất thuộc diện chưa rõ nguồn gốc hoặc lấn chiếm trước 01/07/2014 (BR-L01). "
+                        "Bắt buộc hoàn thành Xác minh nguồn gốc (PAAMS Land Origin Review) trước khi ban hành QĐ xử phạt."
+                    )
+
+        # BR-L15: Khóa nút ban hành QĐ xử phạt cấp xã nếu vượt trần 250tr/500tr
+        if (
+            self.tham_quyen == "Escalate_To_Provincial_Chairman"
+            and not self.flags.allow_provincial_escalation
+        ):
+            frappe.throw(
+                "Mức phạt đề xuất vượt trần thẩm quyền cấp xã/phường (250 triệu cá nhân / 500 triệu tổ chức). "
+                "Chủ tịch UBND cấp xã không được ban hành QĐ xử phạt — bắt buộc chuyển hồ sơ lên Chủ tịch UBND cấp tỉnh."
+            )

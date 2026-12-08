@@ -5,14 +5,18 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "so_hop_dong",
   "thua_dat",
   "dia_ban",
+  "tu_dau_gia",
+  "ben_thue_lessee",
   "ben_thue",
   "cccd_ben_thue",
   "sdt_ben_thue",
   "dia_chi_ben_thue",
   "is_local_individual",
   "column_break_main",
+  "dien_tich_cho_thue",
   "muc_dich_su_dung",
   "payment_mode",
   "ngay_bat_dau",
@@ -36,6 +40,12 @@
  ],
  "fields": [
   {
+   "fieldname": "so_hop_dong",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Số hiệu hợp đồng (UBND)"
+  },
+  {
    "fieldname": "thua_dat",
    "fieldtype": "Link",
    "in_list_view": 1,
@@ -55,6 +65,18 @@
    "read_only": 1
   },
   {
+   "fieldname": "tu_dau_gia",
+   "fieldtype": "Link",
+   "label": "Từ phiên đấu giá (Đ.56)",
+   "options": "PAAMS Land Auction"
+  },
+  {
+   "fieldname": "ben_thue_lessee",
+   "fieldtype": "Link",
+   "label": "Cá nhân thuê đất (PAAMS Lessee)",
+   "options": "PAAMS Lessee"
+  },
+  {
    "fieldname": "ben_thue",
    "fieldtype": "Data",
    "in_list_view": 1,
@@ -70,12 +92,14 @@
   {
    "fieldname": "sdt_ben_thue",
    "fieldtype": "Data",
-   "label": "Số điện thoại bên thuê"
+   "label": "Số điện thoại bên thuê",
+   "permlevel": 1
   },
   {
    "fieldname": "dia_chi_ben_thue",
    "fieldtype": "Data",
-   "label": "Địa chỉ bên thuê"
+   "label": "Địa chỉ bên thuê",
+   "permlevel": 1
   },
   {
    "default": "1",
@@ -86,6 +110,11 @@
   {
    "fieldname": "column_break_main",
    "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "dien_tich_cho_thue",
+   "fieldtype": "Float",
+   "label": "Diện tích cho thuê (m²)"
   },
   {
    "default": "San_Xuat_NN",

@@ -1,7 +1,9 @@
 import { useEffect, useId, useState } from 'react';
+import { Warning } from '@carbon/icons-react';
 import { useForm, useWatch } from 'react-hook-form';
 import { extractFrappeError } from '@/api/doctype.api';
 import { useDocDetail, useDocMutations } from '@/features/doctype/hooks/useDocType';
+import { getDisplayDoctypeLabel } from '@/features/doctype/lib/labels-vi';
 import {
   getEditableFormSections,
   getStatusBadge,
@@ -104,6 +106,9 @@ export function DocTypeFormModal({
     docstatus === 0 ||
     sections.some((s) => s.fields.some((f) => !isFieldDisabled(f, mode, docstatus)));
 
+  const doctypeLabel = getDisplayDoctypeLabel(meta.name);
+  const schemaTooltip = `Schema đồng bộ trực tiếp từ Frappe DocType (${meta.name} · ${meta.fields.length} trường)`;
+
   return (
     <Modal
       open={open}
@@ -111,11 +116,23 @@ export function DocTypeFormModal({
       size="wide"
       title={
         <span className="inline-flex items-center gap-2">
-          <span>{mode === 'create' ? `Tạo mới ${meta.name}` : `${meta.name}: ${docName}`}</span>
+          <span>{mode === 'create' ? `Tạo mới ${doctypeLabel}` : `${doctypeLabel}: ${docName}`}</span>
           {statusInfo && <Badge tone={statusInfo.tone}>{statusInfo.label}</Badge>}
+          <span
+            className="group relative inline-flex cursor-help items-center text-muted-foreground hover:text-foreground"
+            title={schemaTooltip}
+            aria-label={schemaTooltip}
+          >
+            <Warning size={15} aria-hidden />
+            <span
+              role="tooltip"
+              className="pointer-events-none invisible absolute left-1/2 top-full z-50 mt-1.5 w-max max-w-xs -translate-x-1/2 rounded-control border border-border bg-popover px-2.5 py-1.5 text-caption font-normal text-popover-foreground opacity-0 shadow-floating transition-opacity group-hover:visible group-hover:opacity-100"
+            >
+              {schemaTooltip}
+            </span>
+          </span>
         </span>
       }
-      description={`Schema đồng bộ trực tiếp từ Frappe DocType (${meta.fields.length} trường)`}
       footer={
         <>
           <Button onClick={() => handleOpenChange(false)} disabled={isBusy}>
@@ -123,7 +140,7 @@ export function DocTypeFormModal({
           </Button>
           {canSubmitDoc && (
             <Button variant="secondary" onClick={() => void handleSubmitDoc()} isLoading={submitMutation.isPending}>
-              Submit chứng từ
+              Phê duyệt / Kích hoạt
             </Button>
           )}
           {canEditAnyField && (

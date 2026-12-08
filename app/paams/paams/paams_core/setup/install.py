@@ -76,10 +76,10 @@ def ensure_roles_and_permissions():
     add_permission("Asset", "PAAMS Land Officer", 0)
     update_permission_property("Asset", "PAAMS Land Officer", 0, "read", 1)
 
-    for master_dt in ("Company", "Item", "Asset Category", "Asset Maintenance Team", "Department"):
+    for master_dt in ("Company", "Item", "Asset Category", "Asset Maintenance Team", "Department", "User"):
         if not frappe.db.exists("DocType", master_dt):
             continue
-        for role_name in ("PAAMS Asset Officer", "PAAMS Leader", "PAAMS Admin"):
+        for role_name in ("PAAMS Land Officer", "PAAMS Asset Officer", "PAAMS Leader", "PAAMS Admin"):
             add_permission(master_dt, role_name, 0)
             update_permission_property(master_dt, role_name, 0, "read", 1)
 
@@ -100,6 +100,7 @@ def ensure_custom_fields():
                 "fieldtype": "Select",
                 "options": "Cong_trinh\nThiet_bi",
                 "default": "Cong_trinh",
+                "reqd": 1,
                 "insert_after": "paams_section",
                 "in_list_view": 1,
                 "in_standard_filter": 1,
@@ -114,11 +115,27 @@ def ensure_custom_fields():
                 "allow_on_submit": 1,
             },
             {
+                "fieldname": "paams_dia_chi",
+                "label": "Địa chỉ công trình",
+                "fieldtype": "Data",
+                "depends_on": "eval:doc.paams_loai=='Cong_trinh'",
+                "insert_after": "paams_loai_cong_trinh",
+                "allow_on_submit": 1,
+            },
+            {
+                "fieldname": "paams_don_vi_quan_ly",
+                "label": "Đơn vị quản lý trực tiếp",
+                "fieldtype": "Data",
+                "depends_on": "eval:doc.paams_loai=='Cong_trinh'",
+                "insert_after": "paams_dia_chi",
+                "allow_on_submit": 1,
+            },
+            {
                 "fieldname": "paams_dien_tich_san",
                 "label": "Diện tích sàn (m²)",
                 "fieldtype": "Float",
                 "depends_on": "eval:doc.paams_loai=='Cong_trinh'",
-                "insert_after": "paams_loai_cong_trinh",
+                "insert_after": "paams_don_vi_quan_ly",
                 "allow_on_submit": 1,
             },
             {
@@ -144,6 +161,7 @@ def ensure_custom_fields():
                 "default": "Tốt",
                 "insert_after": "paams_nam_su_dung",
                 "in_list_view": 1,
+                "read_only": 1,
                 "allow_on_submit": 1,
             },
             {
@@ -155,11 +173,37 @@ def ensure_custom_fields():
                 "read_only": 1,
             },
             {
+                "fieldname": "paams_model",
+                "label": "Model / Nhãn hiệu",
+                "fieldtype": "Data",
+                "depends_on": "eval:doc.paams_loai=='Thiet_bi'",
+                "insert_after": "paams_source_land_parcel",
+                "allow_on_submit": 1,
+            },
+            {
+                "fieldname": "paams_nguon_hinh_thanh",
+                "label": "Nguồn hình thành",
+                "fieldtype": "Select",
+                "options": "\nNgân sách xã\nCấp trên cấp\nTài trợ / Xã hội hóa\nChuyển đổi đất công ích",
+                "insert_after": "paams_model",
+                "allow_on_submit": 1,
+            },
+            {
                 "fieldname": "paams_serial_no",
                 "label": "Số Serial (Thiết bị)",
                 "fieldtype": "Data",
                 "depends_on": "eval:doc.paams_loai=='Thiet_bi'",
-                "insert_after": "paams_source_land_parcel",
+                "insert_after": "paams_nguon_hinh_thanh",
+                "in_list_view": 1,
+                "allow_on_submit": 1,
+            },
+            {
+                "fieldname": "paams_nguoi_giu",
+                "label": "Cán bộ giữ thiết bị",
+                "fieldtype": "Link",
+                "options": "User",
+                "depends_on": "eval:doc.paams_loai=='Thiet_bi'",
+                "insert_after": "paams_serial_no",
                 "in_list_view": 1,
                 "allow_on_submit": 1,
             },
@@ -238,6 +282,19 @@ def ensure_custom_fields():
     }
     create_custom_fields(custom_fields, update=True)
 
+    # Ẩn custodian và department khỏi Hạ tầng công cộng (chỉ hiển thị cho Thiết bị)
+    for fname in ("custodian", "department"):
+        frappe.make_property_setter(
+            {
+                "doctype": "Asset",
+                "fieldname": fname,
+                "property": "depends_on",
+                "value": "eval:doc.paams_loai=='Thiet_bi'",
+                "property_type": "Data",
+            },
+            validate_fields_for_doctype=False,
+        )
+
 
 def ensure_default_settings():
     """Populate default values on PAAMS Settings if DocType is already synced."""
@@ -267,16 +324,17 @@ def ensure_default_settings():
 
 
 def ensure_workflows():
-    """Ensure Workflow 'Vòng đời hợp đồng' exists for PAAMS Land Lease."""
-    if not frappe.db.exists("DocType", "PAAMS Land Lease"):
-        return
-
+    """Ensure Workflows for PAAMS Land Lease (Leader signs & approves) and Asset Maintenance (big plan approval)."""
     for state_name, style in [
         ("Dự thảo", ""),
+        ("Chờ duyệt ký", "Info"),
         ("Hiệu lực", "Success"),
+        ("Chờ duyệt thanh lý", "Warning"),
         ("Hết hạn", "Warning"),
         ("Thanh lý", "Danger"),
         ("Lưu trữ", "Inverse"),
+        ("Chờ Lãnh đạo duyệt", "Warning"),
+        ("Đã duyệt", "Success"),
     ]:
         if not frappe.db.exists("Workflow State", state_name):
             frappe.get_doc(
@@ -288,10 +346,18 @@ def ensure_workflows():
             ).insert(ignore_permissions=True)
 
     for action_name in [
-        "Ký & Kích hoạt",
-        "Đánh dấu Hết hạn",
+        "Trình duyệt ký",
+        "Phê duyệt & Ký HĐ",
+        "Trả lại sửa",
+        "Đề xuất Thanh lý",
         "Duyệt Thanh lý",
+        "Từ chối Thanh lý",
+        "Đánh dấu Hết hạn",
         "Lưu trữ hồ sơ",
+        "Kích hoạt kế hoạch",
+        "Trình Lãnh đạo duyệt",
+        "Phê duyệt kế hoạch",
+        "Yêu cầu chỉnh sửa",
     ]:
         if not frappe.db.exists("Workflow Action Master", action_name):
             frappe.get_doc(
@@ -301,56 +367,105 @@ def ensure_workflows():
                 }
             ).insert(ignore_permissions=True)
 
-    if not frappe.db.exists("Workflow", "Vòng đời hợp đồng"):
-        frappe.get_doc(
+    if frappe.db.exists("DocType", "PAAMS Land Lease"):
+        lease_states = [
+            {"state": "Dự thảo", "doc_status": "0", "allow_edit": "PAAMS Land Officer"},
+            {"state": "Chờ duyệt ký", "doc_status": "0", "allow_edit": "PAAMS Leader"},
+            {"state": "Hiệu lực", "doc_status": "1", "allow_edit": "PAAMS Land Officer"},
+            {"state": "Chờ duyệt thanh lý", "doc_status": "1", "allow_edit": "PAAMS Leader"},
+            {"state": "Hết hạn", "doc_status": "1", "allow_edit": "PAAMS Land Officer"},
+            {"state": "Thanh lý", "doc_status": "1", "allow_edit": "PAAMS Leader"},
+            {"state": "Lưu trữ", "doc_status": "1", "allow_edit": "PAAMS Admin"},
+        ]
+        lease_transitions = [
+            {"state": "Dự thảo", "action": "Trình duyệt ký", "next_state": "Chờ duyệt ký", "allowed": "PAAMS Land Officer"},
+            {"state": "Chờ duyệt ký", "action": "Phê duyệt & Ký HĐ", "next_state": "Hiệu lực", "allowed": "PAAMS Leader"},
+            {"state": "Chờ duyệt ký", "action": "Trả lại sửa", "next_state": "Dự thảo", "allowed": "PAAMS Leader"},
+            {"state": "Hiệu lực", "action": "Đề xuất Thanh lý", "next_state": "Chờ duyệt thanh lý", "allowed": "PAAMS Land Officer"},
+            {"state": "Chờ duyệt thanh lý", "action": "Duyệt Thanh lý", "next_state": "Thanh lý", "allowed": "PAAMS Leader"},
+            {"state": "Chờ duyệt thanh lý", "action": "Từ chối Thanh lý", "next_state": "Hiệu lực", "allowed": "PAAMS Leader"},
+            {"state": "Hiệu lực", "action": "Đánh dấu Hết hạn", "next_state": "Hết hạn", "allowed": "PAAMS Land Officer"},
+            {"state": "Hết hạn", "action": "Lưu trữ hồ sơ", "next_state": "Lưu trữ", "allowed": "PAAMS Land Officer"},
+            {"state": "Thanh lý", "action": "Lưu trữ hồ sơ", "next_state": "Lưu trữ", "allowed": "PAAMS Land Officer"},
+        ]
+        if frappe.db.exists("Workflow", "Vòng đời hợp đồng"):
+            wf = frappe.get_doc("Workflow", "Vòng đời hợp đồng")
+            wf.states = []
+            wf.transitions = []
+            for s in lease_states:
+                wf.append("states", s)
+            for t in lease_transitions:
+                wf.append("transitions", t)
+            wf.save(ignore_permissions=True)
+        else:
+            frappe.get_doc(
+                {
+                    "doctype": "Workflow",
+                    "workflow_name": "Vòng đời hợp đồng",
+                    "document_type": "PAAMS Land Lease",
+                    "is_active": 1,
+                    "send_email_alert": 0,
+                    "workflow_state_field": "workflow_state",
+                    "states": lease_states,
+                    "transitions": lease_transitions,
+                }
+            ).insert(ignore_permissions=True)
+
+    if frappe.db.exists("DocType", "Asset Maintenance"):
+        maint_states = [
+            {"state": "Dự thảo", "doc_status": "0", "allow_edit": "PAAMS Asset Officer"},
+            {"state": "Chờ Lãnh đạo duyệt", "doc_status": "0", "allow_edit": "PAAMS Leader"},
+            {"state": "Đã duyệt", "doc_status": "0", "allow_edit": "PAAMS Asset Officer"},
+        ]
+        maint_transitions = [
             {
-                "doctype": "Workflow",
-                "workflow_name": "Vòng đời hợp đồng",
-                "document_type": "PAAMS Land Lease",
-                "is_active": 1,
-                "send_email_alert": 0,
-                "workflow_state_field": "workflow_state",
-                "states": [
-                    {"state": "Dự thảo", "doc_status": "0", "allow_edit": "PAAMS Land Officer"},
-                    {"state": "Hiệu lực", "doc_status": "1", "allow_edit": "PAAMS Land Officer"},
-                    {"state": "Hết hạn", "doc_status": "1", "allow_edit": "PAAMS Land Officer"},
-                    {"state": "Thanh lý", "doc_status": "1", "allow_edit": "PAAMS Leader"},
-                    {"state": "Lưu trữ", "doc_status": "1", "allow_edit": "PAAMS Admin"},
-                ],
-                "transitions": [
-                    {
-                        "state": "Dự thảo",
-                        "action": "Ký & Kích hoạt",
-                        "next_state": "Hiệu lực",
-                        "allowed": "PAAMS Land Officer",
-                    },
-                    {
-                        "state": "Hiệu lực",
-                        "action": "Đánh dấu Hết hạn",
-                        "next_state": "Hết hạn",
-                        "allowed": "PAAMS Land Officer",
-                    },
-                    {
-                        "state": "Hiệu lực",
-                        "action": "Duyệt Thanh lý",
-                        "next_state": "Thanh lý",
-                        "allowed": "PAAMS Leader",
-                    },
-                    {
-                        "state": "Hết hạn",
-                        "action": "Lưu trữ hồ sơ",
-                        "next_state": "Lưu trữ",
-                        "allowed": "PAAMS Land Officer",
-                    },
-                    {
-                        "state": "Thanh lý",
-                        "action": "Lưu trữ hồ sơ",
-                        "next_state": "Lưu trữ",
-                        "allowed": "PAAMS Land Officer",
-                    },
-                ],
-            }
-        ).insert(ignore_permissions=True)
+                "state": "Dự thảo",
+                "action": "Kích hoạt kế hoạch",
+                "next_state": "Đã duyệt",
+                "allowed": "PAAMS Asset Officer",
+                "condition": "(doc.paams_chi_phi_du_kien or 0) <= (frappe.db.get_single_value('PAAMS Settings', 'big_plan_threshold') or 50000000)",
+            },
+            {
+                "state": "Dự thảo",
+                "action": "Trình Lãnh đạo duyệt",
+                "next_state": "Chờ Lãnh đạo duyệt",
+                "allowed": "PAAMS Asset Officer",
+            },
+            {
+                "state": "Chờ Lãnh đạo duyệt",
+                "action": "Phê duyệt kế hoạch",
+                "next_state": "Đã duyệt",
+                "allowed": "PAAMS Leader",
+            },
+            {
+                "state": "Chờ Lãnh đạo duyệt",
+                "action": "Yêu cầu chỉnh sửa",
+                "next_state": "Dự thảo",
+                "allowed": "PAAMS Leader",
+            },
+        ]
+        if frappe.db.exists("Workflow", "Duyệt kế hoạch bảo trì lớn"):
+            wf = frappe.get_doc("Workflow", "Duyệt kế hoạch bảo trì lớn")
+            wf.states = []
+            wf.transitions = []
+            for s in maint_states:
+                wf.append("states", s)
+            for t in maint_transitions:
+                wf.append("transitions", t)
+            wf.save(ignore_permissions=True)
+        else:
+            frappe.get_doc(
+                {
+                    "doctype": "Workflow",
+                    "workflow_name": "Duyệt kế hoạch bảo trì lớn",
+                    "document_type": "Asset Maintenance",
+                    "is_active": 1,
+                    "send_email_alert": 0,
+                    "workflow_state_field": "workflow_state",
+                    "states": maint_states,
+                    "transitions": maint_transitions,
+                }
+            ).insert(ignore_permissions=True)
 
 
 def ensure_audit_immutability_trigger():

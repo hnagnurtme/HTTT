@@ -27,10 +27,17 @@ class TestPhase3Extensions(FrappeTestCase):
             }
         ).insert(ignore_permissions=True)
 
-        task_exists = frappe.db.exists(
-            "PAAMS Review Task",
-            {"reference_doctype": "PAAMS Incident", "reference_name": inc.name},
-        )
+        inc.reload()
+        if inc.bao_tri_dot_xuat:
+            task_exists = frappe.db.exists(
+                "PAAMS Review Task",
+                {"reference_doctype": "Asset Maintenance Log", "reference_name": inc.bao_tri_dot_xuat},
+            )
+        else:
+            task_exists = frappe.db.exists(
+                "PAAMS Review Task",
+                {"reference_doctype": "PAAMS Incident", "reference_name": inc.name},
+            )
         self.assertTrue(task_exists)
 
     def test_rag_pgvector_indexing_citation_and_refusal(self):

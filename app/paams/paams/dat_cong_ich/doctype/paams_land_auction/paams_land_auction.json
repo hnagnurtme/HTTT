@@ -7,6 +7,8 @@
  "field_order": [
   "thua_dat",
   "dia_ban",
+  "ngay_to_chuc",
+  "so_qd_phe_duyet_pa",
   "bang_gia",
   "he_so_k",
   "gia_khoi_diem",
@@ -20,6 +22,7 @@
   "open_12m_window",
   "section_result",
   "ket_qua_phien",
+  "so_qd_cong_nhan_kq",
   "nguoi_trung_dau_gia",
   "gia_trung",
   "tien_dat_coc",
@@ -45,6 +48,17 @@
    "label": "Địa bàn",
    "options": "Location",
    "read_only": 1
+  },
+  {
+   "fieldname": "ngay_to_chuc",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Ngày tổ chức đấu giá"
+  },
+  {
+   "fieldname": "so_qd_phe_duyet_pa",
+   "fieldtype": "Data",
+   "label": "Số QĐ phê duyệt phương án ĐG"
   },
   {
    "fieldname": "bang_gia",
@@ -109,7 +123,8 @@
    "default": "0",
    "fieldname": "failed_auction_count",
    "fieldtype": "Int",
-   "label": "Số lần ĐG không thành"
+   "label": "Số lần ĐG không thành (tự động từ DB)",
+   "read_only": 1
   },
   {
    "default": "0",
@@ -132,6 +147,11 @@
    "label": "Kết quả phiên",
    "options": "Thanh_Cong\nKhong_Thanh\nBo_Coc",
    "reqd": 1
+  },
+  {
+   "fieldname": "so_qd_cong_nhan_kq",
+   "fieldtype": "Data",
+   "label": "Số QĐ công nhận kết quả ĐG"
   },
   {
    "fieldname": "nguoi_trung_dau_gia",

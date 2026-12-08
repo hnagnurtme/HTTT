@@ -32,3 +32,21 @@ def close_tasks_if_maintenance_done(doc, method=None):
             doc.name,
             f"Đợt bảo trì chuyển sang {doc.maintenance_status or 'Cancelled'}.",
         )
+
+
+def close_tasks_if_campaign_done(doc, method=None):
+    if doc.trang_thai == "Hoan_Thanh":
+        _auto_close_tasks(
+            "PAAMS Inventory Campaign",
+            doc.name,
+            f"Đợt kiểm kê định kỳ {doc.ky} đã hoàn thành ({doc.ty_le_hoan_thanh}%).",
+        )
+
+
+def close_tasks_if_incident_resolved(doc, method=None):
+    if doc.ket_luan in ("Khong_Can_Sua", "Trung_Lap"):
+        _auto_close_tasks(
+            "PAAMS Incident",
+            doc.name,
+            f"Sự cố đã được xác minh: {doc.ket_luan}.",
+        )

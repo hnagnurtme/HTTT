@@ -48,10 +48,16 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { key: '/land-parcels', icon: Location, label: 'Hồ sơ thửa đất 5%' },
       { key: '/land-status', icon: Renew, label: 'Biến động hiện trạng' },
+      { key: '/land-lessees', icon: UserMultiple, label: 'Người thuê đất' },
       { key: '/land-leases', icon: Document, label: 'Hợp đồng cho thuê' },
+      { key: '/land-handovers', icon: CheckboxChecked, label: 'Biên bản bàn giao' },
       { key: '/land-auctions', icon: Rule, label: 'Đấu giá & Định giá' },
+      { key: '/land-price-tables', icon: Rule, label: 'Bảng giá đất' },
+      { key: '/land-k-factors', icon: Rule, label: 'Hệ số giá K' },
+      { key: '/land-origin-reviews', icon: Document, label: 'Xác minh nguồn gốc' },
+      { key: '/land-inspections', icon: CheckboxChecked, label: 'Kiểm tra đất lúa' },
       { key: '/land-recovery', icon: Renew, label: 'Thu hồi & Bồi thường' },
-      { key: '/land-compliance', icon: Security, label: 'Thu hồi & Xử phạt' },
+      { key: '/land-compliance', icon: Security, label: 'Xử phạt VPHC' },
     ],
   },
   {
@@ -60,7 +66,19 @@ export const NAV_GROUPS: NavGroup[] = [
     allowedRoles: ['PAAMS Asset Officer', 'PAAMS Land Officer', 'PAAMS Leader', 'PAAMS Admin', 'System Manager'],
     items: [
       { key: '/infra', icon: Building, label: 'Hạ tầng công cộng' },
+      {
+        key: '/condition-assessments',
+        icon: CheckboxChecked,
+        label: 'Đánh giá xuống cấp',
+        allowedRoles: ['PAAMS Asset Officer', 'PAAMS Land Officer', 'PAAMS Leader', 'PAAMS Admin', 'System Manager'],
+      },
       { key: '/equipment', icon: IotPlatform, label: 'Thiết bị & Tem QR' },
+      {
+        key: '/asset-movements',
+        icon: Renew,
+        label: 'Điều chuyển thiết bị',
+        allowedRoles: ['PAAMS Asset Officer', 'PAAMS Leader', 'PAAMS Admin', 'System Manager'],
+      },
       {
         key: '/maintenance-plans',
         icon: Calendar,
@@ -105,6 +123,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { key: '/settings', icon: Settings, label: 'Tham số & Chính sách' },
       { key: '/legal-policies', icon: Rule, label: 'Chính sách pháp lý' },
+      { key: '/audit-logs', icon: Security, label: 'Nhật ký kiểm toán' },
       { key: '/users', icon: UserMultiple, label: 'Người dùng & Phân quyền' },
     ],
   },

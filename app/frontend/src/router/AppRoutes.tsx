@@ -140,6 +140,90 @@ export function AppRoutes() {
                 </RequireRole>
               }
             />
+            <Route
+              path="/land-lessees"
+              element={
+                <RequireRole allowed={['PAAMS Land Officer', 'PAAMS Leader']}>
+                  <DocTypeListPage
+                    doctype="PAAMS Lessee"
+                    title="Danh mục Cá nhân thuê đất 5%"
+                    description="Quản lý thông tin người thuê đất công ích, điều kiện cá nhân địa phương và trạng thái cấm đấu giá."
+                    pinnedFields={['ho_ten', 'dia_ban', 'is_local_individual', 'is_auction_banned', 'ban_until_date']}
+                    locationField="dia_ban"
+                  />
+                </RequireRole>
+              }
+            />
+            <Route
+              path="/land-origin-reviews"
+              element={
+                <RequireRole allowed={['PAAMS Land Officer', 'PAAMS Leader']}>
+                  <DocTypeListPage
+                    doctype="PAAMS Land Origin Review"
+                    title="Xác minh nguồn gốc đất (trước 01/07/2014)"
+                    description="Thẩm tra nguồn gốc sử dụng đất lấn chiếm lịch sử trước khi cấp sổ hoặc chuyển xử phạt."
+                    pinnedFields={['thua_dat', 'dia_ban', 'moc_su_dung_tu', 'is_pre_2014', 'ket_luan']}
+                    locationField="dia_ban"
+                  />
+                </RequireRole>
+              }
+            />
+            <Route
+              path="/land-inspections"
+              element={
+                <RequireRole allowed={['PAAMS Land Officer', 'PAAMS Leader']}>
+                  <DocTypeListPage
+                    doctype="PAAMS Land Inspection"
+                    title="Kiểm tra thực địa & Đất trồng lúa"
+                    description="Ghi nhận kết quả kiểm tra thực địa, checklist đất chuyên trồng lúa (≤ 20%, sâu ≤ 120cm)."
+                    pinnedFields={['thua_dat', 'hop_dong', 'ngay_kiem_tra', 'is_rice_land', 'phat_hien_vi_pham']}
+                    locationField="dia_ban"
+                  />
+                </RequireRole>
+              }
+            />
+            <Route
+              path="/land-handovers"
+              element={
+                <RequireRole allowed={['PAAMS Land Officer', 'PAAMS Leader']}>
+                  <DocTypeListPage
+                    doctype="PAAMS Lease Handover"
+                    title="Biên bản bàn giao mặt bằng"
+                    description="Bàn giao đất mới hoặc thu hồi mặt bằng sạch (điều kiện bắt buộc khi thanh lý/kết thúc hợp đồng)."
+                    pinnedFields={['hop_dong', 'thua_dat', 'loai_ban_giao', 'ngay_ban_giao', 'da_ky_2_ben']}
+                    locationField="__none__"
+                  />
+                </RequireRole>
+              }
+            />
+            <Route
+              path="/land-price-tables"
+              element={
+                <RequireRole allowed={['PAAMS Land Officer', 'PAAMS Leader', 'PAAMS Admin']}>
+                  <DocTypeListPage
+                    doctype="PAAMS Land Price Table"
+                    title="Bảng giá đất (HĐND tỉnh)"
+                    description="Danh mục bảng giá đất do HĐND tỉnh ban hành làm căn cứ tính giá khởi điểm đấu giá."
+                    pinnedFields={['tinh_thanh', 'khu_vuc_vi_tri', 'loai_dat', 'don_gia_m2', 'effective_from']}
+                    locationField="__none__"
+                  />
+                </RequireRole>
+              }
+            />
+            <Route
+              path="/land-k-factors"
+              element={
+                <RequireRole allowed={['PAAMS Land Officer', 'PAAMS Leader', 'PAAMS Admin']}>
+                  <DocTypeListPage
+                    doctype="PAAMS Land Price K Factor"
+                    title="Hệ số điều chỉnh giá đất K (UBND tỉnh)"
+                    description="Hệ số K ban hành định kỳ hằng năm theo địa bàn và loại đất."
+                    pinnedFields={['nam_ap_dung', 'dia_ban', 'loai_dat', 'he_so_k', 'effective_from']}
+                    locationField="dia_ban"
+                  />
+                </RequireRole>
+              }
+            />
 
             {/* Module 2: Tài sản công (ERPNext Assets + Custom Fields PAAMS) */}
             <Route
@@ -163,7 +247,7 @@ export function AppRoutes() {
                   <DocTypeListPage
                     doctype="Asset"
                     title="Thiết bị, dụng cụ & Tem QR"
-                    pinnedFields={['asset_name', 'asset_category', 'location', 'paams_serial_no', 'custodian']}
+                    pinnedFields={['asset_name', 'asset_category', 'location', 'paams_serial_no', 'paams_nguoi_giu']}
                     baseFilters={[['paams_loai', '=', 'Thiet_bi']]}
                     createDefaults={{ paams_loai: 'Thiet_bi', is_existing_asset: 1, calculate_depreciation: 0 }}
                   />
@@ -206,6 +290,34 @@ export function AppRoutes() {
                     description="Tiếp nhận sự cố hỏng hóc công trình/thiết bị và tự động sinh việc bảo trì đột xuất."
                     pinnedFields={['asset', 'location', 'muc_khan', 'ket_luan', 'ngay_bao']}
                     locationField="location"
+                  />
+                </RequireRole>
+              }
+            />
+            <Route
+              path="/condition-assessments"
+              element={
+                <RequireRole allowed={['PAAMS Asset Officer', 'PAAMS Land Officer', 'PAAMS Leader']}>
+                  <DocTypeListPage
+                    doctype="PAAMS Condition Assessment"
+                    title="Đánh giá mức xuống cấp công trình"
+                    description="Chấm mức xuống cấp công trình kèm ảnh hiện trạng và tự động gợi ý lập kế hoạch bảo trì khi nghiêm trọng."
+                    pinnedFields={['asset', 'location', 'ngay_danh_gia', 'muc_xuong_cap', 'nguoi_danh_gia']}
+                    locationField="location"
+                  />
+                </RequireRole>
+              }
+            />
+            <Route
+              path="/asset-movements"
+              element={
+                <RequireRole allowed={['PAAMS Asset Officer', 'PAAMS Leader']}>
+                  <DocTypeListPage
+                    doctype="Asset Movement"
+                    title="Điều chuyển thiết bị & Bàn giao"
+                    description="Lập phiếu điều chuyển thiết bị giữa phòng ban / người giữ và lưu vết bàn giao."
+                    pinnedFields={['purpose', 'transaction_date', 'company']}
+                    locationField="__none__"
                   />
                 </RequireRole>
               }
@@ -309,6 +421,20 @@ export function AppRoutes() {
                     title="Người dùng & Phân quyền"
                     description="Quản trị tài khoản cán bộ, vai trò PAAMS và trạng thái kích hoạt."
                     pinnedFields={['email', 'full_name', 'enabled']}
+                    locationField="__none__"
+                  />
+                </RequireRole>
+              }
+            />
+            <Route
+              path="/audit-logs"
+              element={
+                <RequireRole allowed={['PAAMS Admin', 'PAAMS Leader']}>
+                  <DocTypeListPage
+                    doctype="PAAMS Audit Log"
+                    title="Nhật ký kiểm toán bất biến"
+                    description="Truy vết mọi thao tác trọng yếu (chống sửa/xóa ở tầng PostgreSQL Trigger)."
+                    pinnedFields={['event_type', 'actor', 'reference_doctype', 'reference_name', 'event_time']}
                     locationField="__none__"
                   />
                 </RequireRole>
