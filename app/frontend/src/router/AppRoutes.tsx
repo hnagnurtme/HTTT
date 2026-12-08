@@ -7,7 +7,6 @@ import type { PaamsRole } from '@/types/auth.types';
 const AppLayout = lazy(() => import('@/layout/AppLayout').then(({ AppLayout }) => ({ default: AppLayout })));
 const LoginPage = lazy(() => import('@/features/auth/pages/LoginPage'));
 const HomePage = lazy(() => import('@/features/home/pages/HomePage'));
-const ModulePlaceholderPage = lazy(() => import('@/features/shared/ModulePlaceholderPage'));
 const DocTypeListPage = lazy(() =>
   import('@/features/doctype/components/DocTypeListPage').then(({ DocTypeListPage }) => ({ default: DocTypeListPage })),
 );
@@ -103,11 +102,12 @@ export function AppRoutes() {
               path="/land-auctions"
               element={
                 <RequireRole allowed={['PAAMS Land Officer', 'PAAMS Leader']}>
-                  <ModulePlaceholderPage
-                    title="Đấu giá & Bảng giá đất"
-                    moduleCode="M1 · PAAMS Land"
-                    sprint="Phase 2"
-                    description="Bảng giá đất + Hệ số K, phương án đấu giá Điều 56, chặn < 2 người hợp lệ và xử lý bỏ cọc."
+                  <DocTypeListPage
+                    doctype="PAAMS Land Auction"
+                    title="Đấu giá cho thuê đất công ích (Đ.56)"
+                    description="Phương án đấu giá Điều 56, trần phí ≤ 10%, chặn < 2 người hợp lệ và xử lý bỏ cọc."
+                    pinnedFields={['thua_dat', 'gia_khoi_diem', 'thoi_han_thue_nam', 'so_nguoi_hop_le', 'ket_qua_phien']}
+                    locationField="dia_ban"
                   />
                 </RequireRole>
               }
@@ -116,11 +116,12 @@ export function AppRoutes() {
               path="/land-compliance"
               element={
                 <RequireRole allowed={['PAAMS Land Officer', 'PAAMS Leader']}>
-                  <ModulePlaceholderPage
-                    title="Thu hồi & Xử phạt VPHC"
-                    moduleCode="M1 · PAAMS Land"
-                    sprint="Phase 2"
-                    description="Thu hồi bồi thường chi phí đầu tư (NĐ 88) và xử phạt VPHC Xã vs Phường ×2 (NĐ 123 & 281)."
+                  <DocTypeListPage
+                    doctype="PAAMS Land Violation"
+                    title="Xử phạt VPHC & Thẩm quyền Xã / Phường ×2"
+                    description="Xử phạt VPHC 4 nhóm vi phạm (73/2026/VBHN), tự nhân đôi Phường/Đặc khu cho Đ.8/10/13 và chuyển tỉnh vượt trần."
+                    pinnedFields={['thua_dat', 'unit_type', 'nhom_vi_pham', 'muc_phat_de_xuat', 'tham_quyen']}
+                    locationField="dia_ban"
                   />
                 </RequireRole>
               }

@@ -1,0 +1,47 @@
+{
+ "actions": [],
+ "autoname": "BGD-.YYYY.-.####",
+ "creation": "2026-12-08 12:44:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "hop_dong",
+  "thua_dat",
+  "loai_ban_giao",
+  "ngay_ban_giao",
+  "column_break_main",
+  "da_ky_2_ben",
+  "tinh_trang_mat_bang",
+  "bien_ban_scan",
+  "amended_from"
+ ],
+ "fields": [
+  {"fieldname": "hop_dong", "fieldtype": "Link", "in_list_view": 1, "label": "Hợp đồng", "options": "PAAMS Land Lease", "reqd": 1},
+  {"fetch_from": "hop_dong.thua_dat", "fieldname": "thua_dat", "fieldtype": "Link", "in_list_view": 1, "label": "Thửa đất", "options": "PAAMS Land Parcel", "read_only": 1},
+  {"default": "Giao_Dat_Moi", "fieldname": "loai_ban_giao", "fieldtype": "Select", "in_list_view": 1, "label": "Loại bàn giao", "options": "Giao_Dat_Moi\nThu_Hoi_Mat_Bang_Sach", "reqd": 1},
+  {"default": "Today", "fieldname": "ngay_ban_giao", "fieldtype": "Date", "in_list_view": 1, "label": "Ngày bàn giao", "reqd": 1},
+  {"fieldname": "column_break_main", "fieldtype": "Column Break"},
+  {"default": "0", "fieldname": "da_ky_2_ben", "fieldtype": "Check", "in_list_view": 1, "label": "Đã ký đủ 2 bên"},
+  {"fieldname": "tinh_trang_mat_bang", "fieldtype": "Small Text", "label": "Tình trạng mặt bằng"},
+  {"fieldname": "bien_ban_scan", "fieldtype": "Attach", "label": "Biên bản bàn giao (scan)"},
+  {"fieldname": "amended_from", "fieldtype": "Link", "label": "Amended From", "no_copy": 1, "options": "PAAMS Lease Handover", "print_hide": 1, "read_only": 1}
+ ],
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-12-08 12:44:00.000000",
+ "modified_by": "Administrator",
+ "module": "Dat Cong Ich",
+ "name": "PAAMS Lease Handover",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {"cancel": 1, "create": 1, "delete": 1, "read": 1, "role": "PAAMS Admin", "submit": 1, "write": 1},
+  {"create": 1, "read": 1, "role": "PAAMS Land Officer", "submit": 1, "write": 1},
+  {"read": 1, "role": "PAAMS Leader"},
+  {"read": 1, "role": "PAAMS AI"}
+ ],
+ "sort_field": "ngay_ban_giao",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

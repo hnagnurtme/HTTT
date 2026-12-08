@@ -37,6 +37,8 @@ scheduler_events = {
         "paams.review.tasks.scan_lease_expiry",
         "paams.review.tasks.scan_maintenance_due",
         "paams.review.tasks.open_periodic_campaign",
+        "paams.review.tasks.scan_cpi_milestone",
+        "paams.review.tasks.scan_idle_land",
     ],
     "cron": {
         "0 7 * * *": ["paams.ai.digest.enqueue_all"],

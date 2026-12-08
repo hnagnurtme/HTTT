@@ -23,16 +23,20 @@ def after_install():
     ensure_roles_and_permissions()
     ensure_custom_fields()
     ensure_default_settings()
+    ensure_default_legal_policies()
     ensure_workflows()
     ensure_audit_immutability_trigger()
+    ensure_pgvector_chunk_table()
 
 
 def after_migrate():
     ensure_roles_and_permissions()
     ensure_custom_fields()
     ensure_default_settings()
+    ensure_default_legal_policies()
     ensure_workflows()
     ensure_audit_immutability_trigger()
+    ensure_pgvector_chunk_table()
 
 
 def ensure_roles_and_permissions():
@@ -368,5 +372,57 @@ def ensure_audit_immutability_trigger():
         BEFORE UPDATE OR DELETE ON "tabPAAMS Audit Log"
         FOR EACH ROW
         EXECUTE FUNCTION paams_prevent_audit_mutation();
+        """
+    )
+
+
+def ensure_default_legal_policies():
+    """Seed baseline 2026 legal policies (Legal Rule Versioning)."""
+    if not frappe.db.exists("DocType", "PAAMS Legal Policy"):
+        return
+
+    from paams.paams_core.policy import DEFAULT_POLICIES
+
+    for code, (val, dtype, ref) in DEFAULT_POLICIES.items():
+        if not frappe.db.exists("PAAMS Legal Policy", {"policy_code": code, "effective_from": "2026-01-01"}):
+            frappe.get_doc(
+                {
+                    "doctype": "PAAMS Legal Policy",
+                    "policy_code": code,
+                    "value": str(val),
+                    "data_type": dtype,
+                    "legal_ref": ref,
+                    "effective_from": "2026-01-01",
+                    "is_active": 1,
+                }
+            ).insert(ignore_permissions=True)
+
+
+def ensure_pgvector_chunk_table():
+    """Ensure pgvector RAG table paams_chunk and HNSW index exist on PostgreSQL."""
+    if frappe.db.db_type != "postgres":
+        return
+
+    frappe.db.sql("CREATE EXTENSION IF NOT EXISTS vector;")
+    frappe.db.sql(
+        """
+        CREATE TABLE IF NOT EXISTS paams_chunk (
+            id BIGSERIAL PRIMARY KEY,
+            source_doctype VARCHAR(140) NOT NULL,
+            source_name VARCHAR(140) NOT NULL,
+            page INT DEFAULT 1,
+            content TEXT NOT NULL,
+            content_hash VARCHAR(64),
+            model_version VARCHAR(140),
+            location VARCHAR(140),
+            embedding vector(1024),
+            created_at TIMESTAMPTZ DEFAULT NOW()
+        );
+        """
+    )
+    frappe.db.sql(
+        """
+        CREATE INDEX IF NOT EXISTS idx_paams_chunk_embedding_hnsw
+        ON paams_chunk USING hnsw (embedding vector_cosine_ops);
         """
     )

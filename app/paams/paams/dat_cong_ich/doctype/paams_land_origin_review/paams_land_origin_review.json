@@ -1,0 +1,51 @@
+{
+ "actions": [],
+ "autoname": "XM-.YYYY.-.####",
+ "creation": "2026-12-08 12:44:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "thua_dat",
+  "dia_ban",
+  "nguoi_su_dung",
+  "moc_su_dung_tu",
+  "is_pre_2014",
+  "column_break_main",
+  "ket_luan",
+  "ho_so_lich_su",
+  "tai_lieu_kem",
+  "ly_do_ket_luan",
+  "amended_from"
+ ],
+ "fields": [
+  {"fieldname": "thua_dat", "fieldtype": "Link", "in_list_view": 1, "label": "Thửa đất", "options": "PAAMS Land Parcel", "reqd": 1},
+  {"fetch_from": "thua_dat.dia_ban", "fieldname": "dia_ban", "fieldtype": "Link", "in_list_view": 1, "label": "Địa bàn", "options": "Location", "read_only": 1},
+  {"fieldname": "nguoi_su_dung", "fieldtype": "Link", "label": "Người đang sử dụng", "options": "PAAMS Lessee"},
+  {"fieldname": "moc_su_dung_tu", "fieldtype": "Date", "in_list_view": 1, "label": "Mốc sử dụng từ ngày"},
+  {"default": "0", "fieldname": "is_pre_2014", "fieldtype": "Check", "in_list_view": 1, "label": "Sử dụng trước 01/07/2014", "read_only": 1},
+  {"fieldname": "column_break_main", "fieldtype": "Column Break"},
+  {"default": "Tiep_Tuc_Theo_Doi", "fieldname": "ket_luan", "fieldtype": "Select", "in_list_view": 1, "label": "Kết luận xác minh", "options": "Du_DK_Cap_So_Giam_Quy\nThuoc_Quy_5_Chuyen_Xu_Phat\nTiep_Tuc_Theo_Doi", "reqd": 1},
+  {"fieldname": "ho_so_lich_su", "fieldtype": "Small Text", "label": "Hồ sơ lịch sử"},
+  {"fieldname": "tai_lieu_kem", "fieldtype": "Attach", "label": "Tài liệu đính kèm"},
+  {"fieldname": "ly_do_ket_luan", "fieldtype": "Text", "label": "Căn cứ kết luận"},
+  {"fieldname": "amended_from", "fieldtype": "Link", "label": "Amended From", "no_copy": 1, "options": "PAAMS Land Origin Review", "print_hide": 1, "read_only": 1}
+ ],
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-12-08 12:44:00.000000",
+ "modified_by": "Administrator",
+ "module": "Dat Cong Ich",
+ "name": "PAAMS Land Origin Review",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {"cancel": 1, "create": 1, "delete": 1, "read": 1, "role": "PAAMS Admin", "submit": 1, "write": 1},
+  {"create": 1, "read": 1, "role": "PAAMS Land Officer", "submit": 1, "write": 1},
+  {"read": 1, "role": "PAAMS Leader", "submit": 1, "write": 1},
+  {"read": 1, "role": "PAAMS AI"}
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

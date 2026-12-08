@@ -266,3 +266,71 @@ def open_periodic_campaign(today=None) -> list[str]:
         )
 
     return created_campaigns
+
+
+def scan_cpi_milestone(today=None) -> list[str]:
+    """Phase 2 (BR-L10): Nhắc mốc điều chỉnh đơn giá CPI 5 năm vào tháng thứ 57 với HĐ > 5 năm."""
+    ref_date = getdate(today or nowdate())
+    settings = _get_settings()
+    remind_month = int(settings.get("cpi_remind_month") or 57)
+
+    filters = {"docstatus": 1, "lease_term_years": [">", 5], "cpi_review_month_57_done": 0}
+    if frappe.db.has_column("PAAMS Land Lease", "workflow_state"):
+        filters["workflow_state"] = "Hiệu lực"
+
+    leases = frappe.get_all(
+        "PAAMS Land Lease",
+        filters=filters,
+        fields=["name", "dia_ban", "ngay_bat_dau", "ngay_het_han"],
+    )
+
+    created: list[str] = []
+    for lease in leases:
+        if not lease.ngay_bat_dau:
+            continue
+        elapsed_months = date_diff(ref_date, getdate(lease.ngay_bat_dau)) / 30.4375
+        if elapsed_months >= remind_month:
+            assignee = _find_assignee_for_role_and_location("PAAMS Land Officer", lease.dia_ban)
+            tname = create_task(
+                task_type="CPI_Milestone",
+                reference_doctype="PAAMS Land Lease",
+                reference_name=lease.name,
+                level="Canh_Bao",
+                due_date=ref_date,
+                dia_ban=lease.dia_ban,
+                assigned_to=assignee,
+                notes=f"Hợp đồng {lease.name} đã đạt tháng thứ {int(elapsed_months)} (≥ {remind_month}) — cần rà soát điều chỉnh đơn giá theo CPI chu kỳ 5 năm (Đ.32 NĐ 103/2024).",
+            )
+            created.append(tname)
+    return created
+
+
+def scan_idle_land(today=None) -> list[str]:
+    """Phase 2: Phát hiện thửa đất Vacant_Clean để trống > idle_land_days (mặc định 90 ngày)."""
+    ref_date = getdate(today or nowdate())
+    settings = _get_settings()
+    idle_days = int(settings.get("idle_land_days") or 90)
+
+    parcels = frappe.get_all(
+        "PAAMS Land Parcel",
+        filters={"legal_status": "Active_5Percent_Fund", "physical_status": "Vacant_Clean"},
+        fields=["name", "dia_ban", "modified"],
+    )
+
+    created: list[str] = []
+    for p in parcels:
+        vacant_days = date_diff(ref_date, getdate(p.modified))
+        if vacant_days >= idle_days:
+            assignee = _find_assignee_for_role_and_location("PAAMS Land Officer", p.dia_ban)
+            tname = create_task(
+                task_type="Idle_Land",
+                reference_doctype="PAAMS Land Parcel",
+                reference_name=p.name,
+                level="Canh_Bao",
+                due_date=ref_date,
+                dia_ban=p.dia_ban,
+                assigned_to=assignee,
+                notes=f"Thửa đất sạch {p.name} để trống {vacant_days} ngày (≥ {idle_days} ngày) chưa có phương án đấu giá.",
+            )
+            created.append(tname)
+    return created

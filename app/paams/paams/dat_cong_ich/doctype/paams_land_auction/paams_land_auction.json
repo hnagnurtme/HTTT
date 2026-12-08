@@ -1,0 +1,188 @@
+{
+ "actions": [],
+ "autoname": "DG-.YYYY.-.####",
+ "creation": "2026-12-08 12:43:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "thua_dat",
+  "dia_ban",
+  "bang_gia",
+  "he_so_k",
+  "gia_khoi_diem",
+  "thoi_han_thue_nam",
+  "column_break_main",
+  "hinh_thuc_to_chuc",
+  "chi_phi_dau_gia",
+  "ty_le_dat_truoc",
+  "so_nguoi_hop_le",
+  "failed_auction_count",
+  "open_12m_window",
+  "section_result",
+  "ket_qua_phien",
+  "nguoi_trung_dau_gia",
+  "gia_trung",
+  "tien_dat_coc",
+  "bidders",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "thua_dat",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Thửa đất",
+   "options": "PAAMS Land Parcel",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "thua_dat.dia_ban",
+   "fieldname": "dia_ban",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Địa bàn",
+   "options": "Location",
+   "read_only": 1
+  },
+  {
+   "fieldname": "bang_gia",
+   "fieldtype": "Link",
+   "label": "Bảng giá đất (HĐND tỉnh)",
+   "options": "PAAMS Land Price Table"
+  },
+  {
+   "fieldname": "he_so_k",
+   "fieldtype": "Link",
+   "label": "Hệ số K (UBND tỉnh)",
+   "options": "PAAMS Land Price K Factor"
+  },
+  {
+   "fieldname": "gia_khoi_diem",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Giá khởi điểm",
+   "reqd": 1
+  },
+  {
+   "default": "5",
+   "fieldname": "thoi_han_thue_nam",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Thời hạn thuê (năm)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "To_Chuc_Dau_Gia",
+   "fieldname": "hinh_thuc_to_chuc",
+   "fieldtype": "Select",
+   "label": "Hình thức tổ chức",
+   "options": "To_Chuc_Dau_Gia\nHoi_Dong_Cap_Xa",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "chi_phi_dau_gia",
+   "fieldtype": "Currency",
+   "label": "Chi phí đấu giá (≤ 10% giá khởi điểm)"
+  },
+  {
+   "default": "10",
+   "fieldname": "ty_le_dat_truoc",
+   "fieldtype": "Percent",
+   "label": "Tỷ lệ đặt trước (5–20%)",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "so_nguoi_hop_le",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Số người hợp lệ"
+  },
+  {
+   "default": "0",
+   "fieldname": "failed_auction_count",
+   "fieldtype": "Int",
+   "label": "Số lần ĐG không thành"
+  },
+  {
+   "default": "0",
+   "fieldname": "open_12m_window",
+   "fieldtype": "Check",
+   "label": "Mở cửa sổ 12 tháng (ĐG không thành ≥ 2 lần)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_result",
+   "fieldtype": "Section Break",
+   "label": "Kết quả phiên đấu giá & Danh sách người tham gia"
+  },
+  {
+   "default": "Thanh_Cong",
+   "fieldname": "ket_qua_phien",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Kết quả phiên",
+   "options": "Thanh_Cong\nKhong_Thanh\nBo_Coc",
+   "reqd": 1
+  },
+  {
+   "fieldname": "nguoi_trung_dau_gia",
+   "fieldtype": "Link",
+   "label": "Người trúng đấu giá",
+   "options": "PAAMS Lessee"
+  },
+  {
+   "default": "0",
+   "fieldname": "gia_trung",
+   "fieldtype": "Currency",
+   "label": "Giá trúng đấu giá"
+  },
+  {
+   "default": "0",
+   "fieldname": "tien_dat_coc",
+   "fieldtype": "Currency",
+   "label": "Tiền đặt cọc"
+  },
+  {
+   "fieldname": "bidders",
+   "fieldtype": "Table",
+   "label": "Danh sách người tham gia",
+   "options": "PAAMS Auction Bidder"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "PAAMS Land Auction",
+   "print_hide": 1,
+   "read_only": 1
+  }
+ ],
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-12-08 12:43:00.000000",
+ "modified_by": "Administrator",
+ "module": "Dat Cong Ich",
+ "name": "PAAMS Land Auction",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {"cancel": 1, "create": 1, "delete": 1, "read": 1, "role": "PAAMS Admin", "submit": 1, "write": 1},
+  {"create": 1, "read": 1, "role": "PAAMS Land Officer", "write": 1},
+  {"read": 1, "role": "PAAMS Leader", "submit": 1, "write": 1},
+  {"read": 1, "role": "PAAMS AI"}
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

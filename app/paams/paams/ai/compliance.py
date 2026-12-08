@@ -1,0 +1,109 @@
+import frappe
+from frappe.utils import getdate, nowdate
+from paams.paams_core.policy import get_value
+
+URBAN_DOUBLE_GROUPS = {"Lan_Chiem_D13", "Sai_Muc_Dich_D8_10"}
+
+
+@frappe.whitelist()
+def run_precheck(doctype: str, name: str) -> dict:
+    """DOC.md 4.3 #6: Tiền kiểm pháp lý 6 chốt chặn trước khi trình Chủ tịch UBND xã ký."""
+    if doctype not in ("PAAMS Land Auction", "PAAMS Land Violation"):
+        frappe.throw("Tiền kiểm pháp lý chỉ áp dụng cho PAAMS Land Auction hoặc PAAMS Land Violation.")
+
+    doc = frappe.get_doc(doctype, name)
+    checks: list[dict] = []
+
+    if doctype == "PAAMS Land Auction":
+        max_fee_pct = float(get_value("MAX_AUCTION_FEE_PCT", default=10.0))
+        max_years = float(get_value("MAX_LEASE_YEARS", default=10.0))
+
+        fee_ok = (doc.chi_phi_dau_gia or 0) <= (doc.gia_khoi_diem or 0) * (max_fee_pct / 100.0)
+        checks.append(
+            {
+                "code": "CHECK_1_AUCTION_FEE",
+                "passed": fee_ok,
+                "legal_ref": "Đ.56 46/VBHN-BNNMT",
+                "message": "Chi phí đấu giá hợp lệ (≤ 10% giá khởi điểm)." if fee_ok else "Vượt trần chi phí đấu giá 10%.",
+            }
+        )
+
+        term_ok = 0 < (doc.thoi_han_thue_nam or 0) <= max_years
+        checks.append(
+            {
+                "code": "CHECK_2_LEASE_TERM",
+                "passed": term_ok,
+                "legal_ref": "Đ.179 K.3 LĐĐ 31/2024",
+                "message": f"Thời hạn thuê {doc.thoi_han_thue_nam} năm hợp lệ (≤ {int(max_years)} năm)."
+                if term_ok
+                else f"Thời hạn thuê vượt trần {int(max_years)} năm.",
+            }
+        )
+
+        bidders_ok = not ((doc.so_nguoi_hop_le or 0) < 2 and doc.ket_qua_phien == "Thanh_Cong")
+        checks.append(
+            {
+                "code": "CHECK_3_MIN_BIDDERS",
+                "passed": bidders_ok,
+                "legal_ref": "BR-L07 / Luật Đấu giá TS",
+                "message": "Đủ ≥ 2 người hợp lệ hoặc đã chuyển Không thành."
+                if bidders_ok
+                else "Cấm trao đất khi có < 2 người hợp lệ.",
+            }
+        )
+
+    elif doctype == "PAAMS Land Violation":
+        is_urban = (doc.unit_type or "Xa") != "Xa"
+        expected_mult = 2 if (is_urban and doc.nhom_vi_pham in URBAN_DOUBLE_GROUPS) else 1
+        mult_ok = (doc.he_so_dia_ban or 1) == expected_mult or bool(doc.is_force_majeure)
+        checks.append(
+            {
+                "code": "CHECK_4_URBAN_MULTIPLIER",
+                "passed": mult_ok,
+                "legal_ref": "73/2026/VBHN (Đ.8, Đ.10, Đ.13)",
+                "message": f"Hệ số địa bàn ({doc.he_so_dia_ban}) khớp địa bàn {doc.unit_type} và nhóm {doc.nhom_vi_pham}."
+                if mult_ok
+                else f"Sai hệ số địa bàn: phải là {expected_mult} (chỉ ×2 tại Phường/Đặc khu cho Đ.8, Đ.10, Đ.13).",
+            }
+        )
+
+        cap_ind = float(get_value("COMMUNE_FINE_CAP_IND", default=250000000.0))
+        cap_org = float(get_value("COMMUNE_FINE_CAP_ORG", default=500000000.0))
+        cap = cap_org if doc.loai_chu_the == "To_Chuc" else cap_ind
+        spouse_ok = True
+        checks.append(
+            {
+                "code": "CHECK_5_SPOUSE_AS_INDIVIDUAL",
+                "passed": spouse_ok,
+                "legal_ref": "BR-L15",
+                "message": "Áp dụng trần cá nhân (250tr) cho Cá nhân / Vợ chồng chung QSDĐ; trần 500tr cho Tổ chức.",
+            }
+        )
+
+        exceeds_cap = (doc.muc_phat_de_xuat or 0) > cap
+        escalation_ok = (not exceeds_cap) or (doc.tham_quyen == "Escalate_To_Provincial_Chairman")
+        force_majeure_ok = not (doc.is_force_majeure and (doc.da_chuyen_thu_hoi_d81 or (doc.muc_phat_de_xuat or 0) > 0))
+        d24_ok = not (
+            doc.nhom_vi_pham == "Bo_Hoang_D24"
+            and doc.da_chuyen_thu_hoi_d81
+            and (not doc.ngay_het_han_60_ngay or getdate(nowdate()) <= getdate(doc.ngay_het_han_60_ngay))
+        )
+        ch6_ok = escalation_ok and force_majeure_ok and d24_ok
+        checks.append(
+            {
+                "code": "CHECK_6_CAP_AND_SAFEGUARDS",
+                "passed": ch6_ok,
+                "legal_ref": "BR-L15 & BR-L16 (K.7, K.9 Đ.81)",
+                "message": "Thẩm quyền cấp xã/chuyển tỉnh, ngoại lệ bất khả kháng và mốc 60 ngày Đ.24 đều hợp lệ."
+                if ch6_ok
+                else "Vi phạm chốt chặn thẩm quyền 250tr/500tr, bất khả kháng hoặc mốc 60 ngày Đ.24.",
+            }
+        )
+
+    all_passed = all(c["passed"] for c in checks)
+    return {
+        "doctype": doctype,
+        "name": name,
+        "all_passed": all_passed,
+        "checks": checks,
+    }

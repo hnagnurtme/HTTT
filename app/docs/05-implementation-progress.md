@@ -52,5 +52,24 @@
 
 ---
 
-## Phase 2 — Pháp lý 2026 toàn diện (`DOC.md` v2.3 — kế hoạch tiếp theo)
-- [ ] `PAAMS Legal Policy` (`Legal Rule Versioning` cho mốc 2027), `PAAMS Lessee`, Bảng giá & Hệ số K, `PAAMS Land Auction` + `PAAMS Auction Bidder`, `PAAMS Land Origin Review`, `PAAMS Land Recovery`, `PAAMS Land Violation` (Xã vs Phường `×2`, trần 250tr/500tr), `Compliance Pre-check` 6 chốt chặn, RAG `paams_chunk`.
+## Phase 2 — Pháp lý 2026 toàn diện (`DOC.md` v2.3) — HOÀN THÀNH
+
+- [x] **P2.1 `PAAMS Legal Policy` (`Legal Rule Versioning`)**
+  - [x] Tạo DocType `PAAMS Legal Policy` (`POL-{policy_code}-{####}`) với `effective_from`/`effective_to`, helper `paams.paams_core.policy.get_value(code, on_date)` và seed toàn bộ hằng số pháp lý 2026 (sẵn sàng mốc 01/03/2027 & 01/07/2027).
+- [x] **P2.2 `PAAMS Lessee` (Cá nhân thuê đất 5%)**
+  - [x] Tạo DocType `PAAMS Lessee` (`NT-.YYYY.-.#####`) với `cccd` unique (`permlevel=1`), `is_local_individual`, `spouse_cccd`, `is_auction_banned`, `ban_until_date`.
+- [x] **P2.3 Định giá & Đấu giá cho thuê (`QT2`, `Đ.56`, `BR-L04..L08`)**
+  - [x] Tạo `PAAMS Land Price Table`, `PAAMS Land Price K Factor`, Child Table `PAAMS Auction Bidder`, và `PAAMS Land Auction` (Submittable): trần phí ĐG ≤ 10%, đặt trước 5–20%, chặn `< 2` người (`Khong_Thanh`, `failed_auction_count`, `open_12m_window`), xử lý `Bo_Coc` gắn cờ cấm đấu giá lên `PAAMS Lessee`.
+- [x] **P2.4 Nguồn gốc trước 2014, Kiểm tra đất lúa & Bàn giao (`BR-L01`, `BR-L11`, `BR-L12`)**
+  - [x] Tạo `PAAMS Land Origin Review`, `PAAMS Land Inspection` (checklist đất chuyên trồng lúa ≤ 20%, sâu ≤ 120cm), `PAAMS Lease Handover`.
+- [x] **P2.5 Thu hồi đất & Bồi thường (`QT6`, `BR-L14`, NĐ 88/2024 & NĐ 226/2025)**
+  - [x] Tạo `PAAMS Land Recovery` (Submittable): thông báo ≥ 60 ngày, khóa `land_compensation = 0`, tính $P = \frac{P_1+P_2+P_3+P_4}{T_1}\times T_2$ (`Has_Vouchers`) hoặc `No_Vouchers_Provincial_Rate`, cộng hoàn trả tiền thuê trả trước & bồi thường cây trồng/vật nuôi.
+- [x] **P2.6 Xử phạt VPHC Xã vs Phường ×2 (`QT7`, `BR-L15`, `BR-L16`, 73/2026/VBHN)**
+  - [x] Tạo `PAAMS Land Violation` (Submittable): 4 nhóm vi phạm, gom `Vo_Chong_Chung_QSDD` = 1 cá nhân, chỉ `×2` địa bàn Phường/Đặc khu với Đ.8/Đ.10/Đ.13 (không `×2` Đ.18/Đ.24), tự chuyển `Escalate_To_Provincial_Chairman` khi vượt trần 250tr/500tr, miễn phạt khi `is_force_majeure`, khóa thu hồi Đ.24 trước đủ 60 ngày khắc phục.
+- [x] **P2.7 Tiền kiểm pháp lý 6 chốt (`Compliance Pre-check`), Scanners P2 & bảng `paams_chunk` (`pgvector`)**
+  - [x] Cài đặt `paams.ai.compliance.run_precheck(doctype, name)` kiểm 6 chốt chặn.
+  - [x] Bổ sung `scan_cpi_milestone` (tháng thứ 57) và `scan_idle_land` (`Vacant_Clean > 90 ngày`) vào `paams.review.tasks` & `hooks.py`.
+  - [x] Tạo bảng `paams_chunk` (`vector(1024)` + HNSW) trên PostgreSQL trong `install.py`.
+- [x] **P2.8 Frontend Phase 2, Unit Tests & Commit**
+  - [x] Nối `/land-auctions` (`PAAMS Land Auction`) và `/land-compliance` (`PAAMS Land Violation`) trên React UI, xóa hoàn toàn `ModulePlaceholderPage` khỏi `AppRoutes.tsx`.
+  - [x] Bộ test đầy đủ (`test_phase2_legal_rules.py`, tổng **19/19 backend tests OK**; frontend **0 lint errors, 16/16 files, 210/210 tests passed**).

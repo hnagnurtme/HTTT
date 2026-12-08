@@ -1,0 +1,72 @@
+{
+ "actions": [],
+ "creation": "2026-12-08 12:43:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "lessee",
+  "ho_ten",
+  "da_nop_dat_truoc",
+  "so_tien_dat_truoc",
+  "du_dieu_kien",
+  "gia_tra_cao_nhat"
+ ],
+ "fields": [
+  {
+   "fieldname": "lessee",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Người tham gia",
+   "options": "PAAMS Lessee",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "lessee.ho_ten",
+   "fieldname": "ho_ten",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Họ tên",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "da_nop_dat_truoc",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Đã nộp đặt trước"
+  },
+  {
+   "default": "0",
+   "fieldname": "so_tien_dat_truoc",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Tiền đặt trước"
+  },
+  {
+   "default": "1",
+   "fieldname": "du_dieu_kien",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Đủ điều kiện"
+  },
+  {
+   "default": "0",
+   "fieldname": "gia_tra_cao_nhat",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Giá trả cao nhất"
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-08 12:43:00.000000",
+ "modified_by": "Administrator",
+ "module": "Dat Cong Ich",
+ "name": "PAAMS Auction Bidder",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
