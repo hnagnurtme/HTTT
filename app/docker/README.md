@@ -14,7 +14,8 @@ cp -n .env.example .env
 ```
 
 > Lưu ý port mặc định trong `.env` đã tránh xung đột với Postgres local trên `5432`:
-> - Web UI (NGINX): `http://localhost:8080`
+> - Giao diện PAAMS React (`paams-ui`, Vite HMR): `http://localhost:5174`
+> - Giao diện ERPNext gốc / Frappe Desk (`frontend` NGINX): `http://localhost:8080`
 > - PostgreSQL (`pgvector:pg16`): `127.0.0.1:5433`
 > - MariaDB (chế độ dự phòng): `127.0.0.1:3307`
 

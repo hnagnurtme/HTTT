@@ -6,3 +6,4 @@ __pycache__/
 app/docker/.env
 app/frontend/node_modules/
 app/frontend/dist/
+app/frontend/.pnpm-store/

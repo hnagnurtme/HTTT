@@ -1,0 +1,11 @@
+FROM node:24-slim
+
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+ENV PNPM_HOME="/pnpm"
+ENV PATH="$PNPM_HOME:$PATH"
+
+RUN corepack enable && corepack prepare pnpm@10.34.5 --activate
+
+WORKDIR /app
+
+EXPOSE 5174

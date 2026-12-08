@@ -118,6 +118,29 @@ services:
     volumes:
       - redis-queue-data:/data
 
+  paams-ui:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile.dev
+    image: ${UI_DEV_IMAGE:-paams-frontend-dev}:${UI_DEV_TAG:-local}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    working_dir: /app
+    command: sh -c "pnpm install --frozen-lockfile --store-dir /pnpm/store && pnpm dev --host 0.0.0.0 --port 5174"
+    environment:
+      CI: "true"
+      VITE_FRAPPE_PROXY_TARGET: http://frontend:${NGINX_LISTEN_PORT:-8080}
+      npm_config_store_dir: /pnpm/store
+    ports:
+      - "${UI_PUBLISH_PORT:-5174}:5174"
+    volumes:
+      - ../frontend:/app
+      - paams-ui-node-modules:/app/node_modules
+      - paams-ui-pnpm-store:/pnpm/store
+    depends_on:
+      - frontend
+
 volumes:
   sites:
   redis-queue-data:
+  paams-ui-node-modules:
+  paams-ui-pnpm-store:
