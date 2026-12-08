@@ -1,0 +1,64 @@
+# Phương án dự phòng (nếu Sprint 0 phát hiện lỗi ERPNext v15 trên PostgreSQL):
+# - db (MariaDB 11.8): chạy Frappe / ERPNext / PAAMS nghiệp vụ
+# - vector-db (pgvector/pgvector:pg16): chuyên cho paams_chunk (RAG) & Audit Log bất biến
+
+services:
+  configurator:
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  backend:
+    environment:
+      DB_TYPE: mariadb
+      DB_HOST: db
+      DB_PORT: "3306"
+      VECTOR_DB_HOST: vector-db
+      VECTOR_DB_PORT: "5432"
+
+  db:
+    image: mariadb:11.8
+    restart: ${RESTART_POLICY:-unless-stopped}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --skip-character-set-client-handshake
+      - --innodb-snapshot-isolation=OFF
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-paams_dev_pass}
+      MARIADB_AUTO_UPGRADE: "1"
+    ports:
+      - "127.0.0.1:${MYSQL_PUBLISH_PORT:-3307}:3306"
+    volumes:
+      - mariadb-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      start_period: 5s
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  vector-db:
+    image: pgvector/pgvector:pg16
+    restart: ${RESTART_POLICY:-unless-stopped}
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-paams_dev_pass}
+      POSTGRES_USER: postgres
+      POSTGRES_DB: paams_vector
+    ports:
+      - "127.0.0.1:${PG_PUBLISH_PORT:-5433}:5432"
+    volumes:
+      - vector-pg-data:/var/lib/postgresql/data
+      - ./scripts/init-pgvector.sql:/docker-entrypoint-initdb.d/01-init-pgvector.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  mariadb-data:
+  vector-pg-data:
