@@ -106,3 +106,5 @@
 - [x] **P4.4 Giao diện `/ai-footprint`, Kiểm thử & Push PR #2**
   - [x] Nối `/ai-footprint` trong `AppRoutes.tsx` & `nav-items.ts`.
   - [x] Unit test `test_paams_ai_footprint.py` (tổng **24/24 backend tests OK**; frontend **0 lint errors, 16/16 files, 210/210 tests passed**) và push lên PR #2.
+- [x] **P4.5 Full Realistic Demo Seed UBND Xã A (`paams.demo.seed.run`)**
+  - [x] Nâng cấp `paams/demo/seed.py` (idempotent) phủ 100% DocTypes cả 4 Phase: 4 thôn (`Thon 1..4`), 40 thửa đất 5%, 20 `PAAMS Lessee`, 6 biến động (gồm `Asset Conversion`), Bảng giá & Hệ số K 2026, 5 phiên đấu giá Đ.56 (gồm `< 2` người & `Bo_Coc`), 25 hợp đồng thuê rải 4 mức hạn + 3 HĐ CPI tháng 57 + ảnh chụp hợp đồng PNG & PDF private, 3 kiểm tra đất lúa, 2 thu hồi NĐ 88, 4 xử phạt VPHC (gồm Phường ×2 chuyển tỉnh & bất khả kháng), 6 công trình hạ tầng, 30 thiết bị serial/QR, 6 đánh giá xuống cấp, 6 kế hoạch & đợt bảo trì, 4 sự cố, 5 job rà soát + kiểm kê định kỳ, 8 tài liệu SHA-256, 10 chunk `pgvector` RAG, AI Digest & 14 bản ghi `PAAMS AI Footprint`.
