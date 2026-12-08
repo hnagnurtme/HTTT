@@ -111,6 +111,7 @@ def ensure_custom_fields():
                 "options": "\nNhà văn hóa\nTrạm y tế\nTrường học\nChợ / Công trình công cộng\nKhác",
                 "depends_on": "eval:doc.paams_loai=='Cong_trinh'",
                 "insert_after": "paams_loai",
+                "allow_on_submit": 1,
             },
             {
                 "fieldname": "paams_dien_tich_san",
@@ -118,6 +119,7 @@ def ensure_custom_fields():
                 "fieldtype": "Float",
                 "depends_on": "eval:doc.paams_loai=='Cong_trinh'",
                 "insert_after": "paams_loai_cong_trinh",
+                "allow_on_submit": 1,
             },
             {
                 "fieldname": "paams_so_phong",
@@ -125,12 +127,14 @@ def ensure_custom_fields():
                 "fieldtype": "Int",
                 "depends_on": "eval:doc.paams_loai=='Cong_trinh'",
                 "insert_after": "paams_dien_tich_san",
+                "allow_on_submit": 1,
             },
             {
                 "fieldname": "paams_nam_su_dung",
                 "label": "Năm đưa vào sử dụng",
                 "fieldtype": "Int",
                 "insert_after": "paams_so_phong",
+                "allow_on_submit": 1,
             },
             {
                 "fieldname": "paams_muc_xuong_cap",
@@ -157,6 +161,7 @@ def ensure_custom_fields():
                 "depends_on": "eval:doc.paams_loai=='Thiet_bi'",
                 "insert_after": "paams_source_land_parcel",
                 "in_list_view": 1,
+                "allow_on_submit": 1,
             },
             {
                 "fieldname": "paams_tinh_trang_su_dung",
@@ -374,6 +379,16 @@ def ensure_audit_immutability_trigger():
         EXECUTE FUNCTION paams_prevent_audit_mutation();
         """
     )
+    if frappe.db.exists("DocType", "PAAMS AI Footprint"):
+        frappe.db.sql(
+            """
+            DROP TRIGGER IF EXISTS trg_paams_ai_footprint_immutable ON "tabPAAMS AI Footprint";
+            CREATE TRIGGER trg_paams_ai_footprint_immutable
+            BEFORE UPDATE OR DELETE ON "tabPAAMS AI Footprint"
+            FOR EACH ROW
+            EXECUTE FUNCTION paams_prevent_audit_mutation();
+            """
+        )
 
 
 def ensure_default_legal_policies():
@@ -383,19 +398,26 @@ def ensure_default_legal_policies():
 
     from paams.paams_core.policy import DEFAULT_POLICIES
 
-    for code, (val, dtype, ref) in DEFAULT_POLICIES.items():
-        if not frappe.db.exists("PAAMS Legal Policy", {"policy_code": code, "effective_from": "2026-01-01"}):
-            frappe.get_doc(
-                {
-                    "doctype": "PAAMS Legal Policy",
-                    "policy_code": code,
-                    "value": str(val),
-                    "data_type": dtype,
-                    "legal_ref": ref,
-                    "effective_from": "2026-01-01",
-                    "is_active": 1,
-                }
-            ).insert(ignore_permissions=True)
+    has_url_col = frappe.db.has_column("PAAMS Legal Policy", "legal_url")
+    for code, (val, dtype, ref, url) in DEFAULT_POLICIES.items():
+        existing = frappe.db.get_value(
+            "PAAMS Legal Policy", {"policy_code": code, "effective_from": "2026-01-01"}, "name"
+        )
+        if not existing:
+            payload = {
+                "doctype": "PAAMS Legal Policy",
+                "policy_code": code,
+                "value": str(val),
+                "data_type": dtype,
+                "legal_ref": ref,
+                "effective_from": "2026-01-01",
+                "is_active": 1,
+            }
+            if has_url_col:
+                payload["legal_url"] = url
+            frappe.get_doc(payload).insert(ignore_permissions=True)
+        elif has_url_col and not frappe.db.get_value("PAAMS Legal Policy", existing, "legal_url"):
+            frappe.db.set_value("PAAMS Legal Policy", existing, "legal_url", url)
 
 
 def ensure_pgvector_chunk_table():

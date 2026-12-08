@@ -10,6 +10,7 @@
   "data_type",
   "column_break_main",
   "legal_ref",
+  "legal_url",
   "effective_from",
   "effective_to",
   "is_active"
@@ -48,6 +49,12 @@
    "fieldtype": "Data",
    "in_list_view": 1,
    "label": "Căn cứ pháp lý"
+  },
+  {
+   "fieldname": "legal_url",
+   "fieldtype": "Data",
+   "label": "URL văn bản pháp lý",
+   "options": "URL"
   },
   {
    "default": "2026-01-01",

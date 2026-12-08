@@ -1,5 +1,7 @@
 import type { BadgeTone } from '@/shared/ui';
 import type { FrappeDocField, FrappeDocTypeMeta } from '@/types/frappe.types';
+import { shouldIncludeFieldInForm } from './field-visibility';
+import { getDisplayOptionLabel, getDisplaySectionLabel } from './labels-vi';
 
 const LAYOUT_FIELDTYPES = new Set([
   'Section Break',
@@ -93,12 +95,12 @@ export function getEditableFormSections(
   for (const f of meta.fields) {
     if (f.fieldtype === 'Section Break' || f.fieldtype === 'Tab Break') {
       if (current.fields.length > 0) sections.push(current);
-      current = { title: f.label || 'Thông tin bổ sung', fields: [] };
+      current = { title: getDisplaySectionLabel(f.label), fields: [] };
       continue;
     }
     if (LAYOUT_FIELDTYPES.has(f.fieldtype)) continue;
     if (f.hidden === 1 && !(includeCustom && f.is_custom_field === 1)) continue;
-    if (f.fieldtype === 'Attach' || f.fieldtype === 'Attach Image') continue;
+    if (!shouldIncludeFieldInForm(meta.name, f)) continue;
 
     // On create: show required fields, important fields, and custom fields cleanly; keep full form manageable
     if (mode === 'create' && f.read_only === 1 && f.reqd !== 1 && f.is_custom_field !== 1) continue;
@@ -145,22 +147,23 @@ export function isFieldVisible(field: FrappeDocField, values: Record<string, unk
 
 export function getStatusBadge(docstatus: number | undefined, status?: unknown): { label: string; tone: BadgeTone } {
   const text = typeof status === 'string' && status.trim() ? status.trim() : undefined;
+  const displayText = text ? getDisplayOptionLabel(text) : undefined;
   if (docstatus === 2 || text === 'Cancelled' || text === 'Scrapped') {
-    return { label: text ?? 'Đã hủy', tone: 'crit' };
+    return { label: displayText ?? 'Đã hủy', tone: 'crit' };
   }
-  if (text === 'Overdue' || text === 'Quá hạn' || text === 'Trễ hạn') {
-    return { label: text, tone: 'crit' };
+  if (text === 'Overdue' || text === 'Quá hạn' || text === 'Trễ hạn' || text === 'Qua_Han' || text === 'Tre_Han') {
+    return { label: displayText ?? 'Quá hạn', tone: 'crit' };
   }
   if (text === 'Draft' || docstatus === 0) {
-    return { label: text ?? 'Dự thảo', tone: 'warn' };
+    return { label: displayText ?? 'Dự thảo', tone: 'warn' };
   }
   if (text === 'Completed' || text === 'Submitted' || text === 'Active' || docstatus === 1) {
-    return { label: text ?? 'Đã duyệt', tone: 'ok' };
+    return { label: displayText ?? 'Đã duyệt', tone: 'ok' };
   }
   if (text === 'In Maintenance' || text === 'Planned') {
-    return { label: text, tone: 'info' };
+    return { label: displayText ?? 'Đang bảo trì', tone: 'info' };
   }
-  return { label: text ?? 'Đang mở', tone: 'neutral' };
+  return { label: displayText ?? 'Đang mở', tone: 'neutral' };
 }
 
 export function formatDocFieldValue(value: unknown, field: FrappeDocField): string {
@@ -170,5 +173,7 @@ export function formatDocFieldValue(value: unknown, field: FrappeDocField): stri
     const n = Number(value);
     return Number.isFinite(n) ? new Intl.NumberFormat('vi-VN').format(n) : toPrimitiveString(value);
   }
-  return toPrimitiveString(value);
+  const str = toPrimitiveString(value);
+  if (field.fieldtype === 'Select') return getDisplayOptionLabel(str);
+  return str;
 }

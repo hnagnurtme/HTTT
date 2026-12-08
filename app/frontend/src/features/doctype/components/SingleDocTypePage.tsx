@@ -90,8 +90,8 @@ export function SingleDocTypePage({
           const visibleFields = section.fields.filter((f) => isFieldVisible(f, watchedValues));
           if (visibleFields.length === 0) return null;
           return (
-            <Card key={section.label ?? idx}>
-              {section.label ? <CardHeader title={section.label} /> : null}
+            <Card key={section.title || idx}>
+              {section.title ? <CardHeader title={section.title} /> : null}
               <CardBody>
                 <div className="grid gap-4 md:grid-cols-2">
                   {visibleFields.map((field) => (

@@ -4,6 +4,7 @@ import { ALL_LOCATIONS } from '@/api/frappe-client';
 import { extractFrappeError, type FrappeFilter } from '@/api/doctype.api';
 import { useAuth } from '@/hooks/useAuth';
 import { useDocList, useDocMutations, useDocTypeMeta } from '@/features/doctype/hooks/useDocType';
+import { getDisplayFieldLabel } from '@/features/doctype/lib/labels-vi';
 import {
   formatDocFieldValue,
   getStatusBadge,
@@ -111,7 +112,10 @@ export function DocTypeListPage({
     const cols: TableColumn<FrappeDocRecord>[] = [
       {
         id: 'identity',
-        header: titleField ? (meta.fields.find((f) => f.fieldname === titleField)?.label ?? 'Hồ sơ') : 'Mã hồ sơ',
+        header: (() => {
+          const tf = titleField ? meta.fields.find((f) => f.fieldname === titleField) : undefined;
+          return tf ? getDisplayFieldLabel(tf) : 'Mã hồ sơ';
+        })(),
         kind: 'identity',
         sticky: true,
         cell: (row) => {
@@ -130,7 +134,7 @@ export function DocTypeListPage({
       if (f.fieldname === titleField || f.fieldname === 'status') continue;
       cols.push({
         id: f.fieldname,
-        header: f.label || f.fieldname,
+        header: getDisplayFieldLabel(f),
         kind: f.fieldtype === 'Int' || f.fieldtype === 'Float' || f.fieldtype === 'Currency' ? 'number' : 'text',
         hideable: true,
         cell: (row) => <TextCell value={formatDocFieldValue(row[f.fieldname], f)} />,

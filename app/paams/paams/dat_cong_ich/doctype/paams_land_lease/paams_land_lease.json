@@ -20,6 +20,8 @@
   "lease_term_years",
   "gia_thue_nam",
   "hop_dong_truoc",
+  "anh_hop_dong",
+  "ban_scan_hop_dong",
   "section_rent",
   "rent_schedule",
   "section_cpi_close",
@@ -134,6 +136,18 @@
    "fieldtype": "Link",
    "label": "Hợp đồng chu kỳ trước",
    "options": "PAAMS Land Lease"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "anh_hop_dong",
+   "fieldtype": "Attach Image",
+   "label": "Ảnh chụp hợp đồng đã ký"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "ban_scan_hop_dong",
+   "fieldtype": "Attach",
+   "label": "Bản scan hợp đồng (PDF / tệp)"
   },
   {
    "fieldname": "section_rent",

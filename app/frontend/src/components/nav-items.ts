@@ -88,6 +88,12 @@ export const NAV_GROUPS: NavGroup[] = [
       { key: '/review-tasks', icon: CheckboxChecked, label: 'Việc cần xử lý' },
       { key: '/inventory-campaigns', icon: Calendar, label: 'Kiểm kê định kỳ' },
       { key: '/ai-assistant', icon: Bot, label: 'AI Agent nhắc việc' },
+      {
+        key: '/ai-footprint',
+        icon: Security,
+        label: 'Dấu vết AI (Footprint)',
+        allowedRoles: ['PAAMS Admin', 'PAAMS Leader', 'System Manager'],
+      },
       { key: '/documents', icon: Document, label: 'Tài liệu số hóa' },
     ],
   },

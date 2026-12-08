@@ -1,7 +1,9 @@
 import { useId, useState } from 'react';
 import { Controller, type Control } from 'react-hook-form';
 import { Checkbox } from '@/components/ui/checkbox';
+import { FileAttachControl } from '@/components/file-attach-control';
 import { useLinkSearch } from '@/features/doctype/hooks/useDocType';
+import { getDisplayFieldLabel, getDisplayOptionLabel } from '@/features/doctype/lib/labels-vi';
 import { parseSelectOptions, toPrimitiveString } from '@/features/doctype/lib/schema-helpers';
 import { Badge, Field, Input, Select, Textarea } from '@/shared/ui';
 import type { FrappeDocField } from '@/types/frappe.types';
@@ -53,7 +55,7 @@ export function DocTypeFieldInput({
   control: Control<Record<string, unknown>>;
   disabled: boolean;
 }) {
-  const labelText = field.label || field.fieldname;
+  const labelText = getDisplayFieldLabel(field);
   const labelNode = (
     <span className="inline-flex items-center gap-1.5">
       <span>
@@ -105,7 +107,7 @@ export function DocTypeFieldInput({
           const rawOptions = parseSelectOptions(field.options);
           const options = [
             ...(field.reqd !== 1 ? [{ value: EMPTY_SELECT, label: '— Không chọn —' }] : []),
-            ...rawOptions.map((o) => ({ value: o, label: o })),
+            ...rawOptions.map((o) => ({ value: o, label: getDisplayOptionLabel(o) })),
           ];
           return (
             <Field label={labelNode} hint={field.description} error={errorMsg}>
@@ -115,6 +117,20 @@ export function DocTypeFieldInput({
                 options={options}
                 disabled={disabled}
                 placeholder={`Chọn ${labelText}`}
+              />
+            </Field>
+          );
+        }
+
+        if (field.fieldtype === 'Attach' || field.fieldtype === 'Attach Image') {
+          return (
+            <Field label={labelNode} hint={field.description} error={errorMsg}>
+              <FileAttachControl
+                value={stringVal}
+                onChange={rhf.onChange}
+                isImage={field.fieldtype === 'Attach Image'}
+                disabled={disabled}
+                fieldname={field.fieldname}
               />
             </Field>
           );

@@ -4,6 +4,7 @@ import urllib.error
 import urllib.request
 import frappe
 from frappe.utils import nowdate
+from paams.ai.footprint import record_footprint
 from paams.ai.pii import mask_pii, unmask_pii
 
 LEVEL_SCORES = {
@@ -96,6 +97,8 @@ def generate_digest_for_user(user: str, today=None) -> str | None:
     error_log = ""
     gateway_request_id = ""
     latency_ms = 0
+    pii_masked_count = 0
+    masked_input_snapshot = None
     noi_dung, digest_items = _build_template_digest(ranked)
 
     if gateway_url:
@@ -103,7 +106,8 @@ def generate_digest_for_user(user: str, today=None) -> str | None:
         extra_pii = []
         raw_payload = {"tasks": []}
         for t in ranked:
-            masked_note, _ = mask_pii(t.get("notes") or "", extra_pii)
+            masked_note, note_tokens = mask_pii(t.get("notes") or "", extra_pii)
+            pii_masked_count += len(note_tokens)
             raw_payload["tasks"].append(
                 {
                     "id": t["name"],
@@ -114,7 +118,9 @@ def generate_digest_for_user(user: str, today=None) -> str | None:
                 }
             )
         masked_json_str, token_map = mask_pii(json.dumps(raw_payload, ensure_ascii=False), extra_pii)
+        pii_masked_count += len(token_map)
         masked_payload = json.loads(masked_json_str)
+        masked_input_snapshot = masked_payload
 
         start = time.monotonic()
         try:
@@ -171,6 +177,22 @@ def generate_digest_for_user(user: str, today=None) -> str | None:
             "subject": f"[{source}] Bản nhắc rà soát ngày {ref_date} ({len(digest_items)} việc ưu tiên)",
         }
     ).insert(ignore_permissions=True)
+
+    record_footprint(
+        operation_type="Digest",
+        status="Success" if source == "AI" else "Fallback",
+        source=source,
+        target_doctype="PAAMS AI Digest",
+        target_name=digest.name,
+        model=model_name if source == "AI" else "deterministic-template",
+        prompt_version="digest_v1",
+        gateway_request_id=gateway_request_id,
+        latency_ms=latency_ms,
+        pii_masked_count=pii_masked_count,
+        masked_input=masked_input_snapshot or [t["name"] for t in ranked],
+        output={"digest": digest.name, "item_count": len(digest_items)},
+        summary=f"Digest cho {user}: {len(digest_items)} việc ({source}). {error_log}".strip(),
+    )
 
     return digest.name
 

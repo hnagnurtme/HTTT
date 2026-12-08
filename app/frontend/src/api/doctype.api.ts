@@ -120,6 +120,25 @@ export const doctypeApi = {
     return res.data.message;
   },
 
+  async uploadFile(
+    file: File,
+    options?: { isPrivate?: boolean; doctype?: string; docname?: string; fieldname?: string },
+  ): Promise<{ file_url: string; file_name: string; is_private: number }> {
+    const formData = new FormData();
+    formData.append('file', file, file.name);
+    formData.append('is_private', options?.isPrivate === false ? '0' : '1');
+    if (options?.doctype) formData.append('doctype', options.doctype);
+    if (options?.docname) formData.append('docname', options.docname);
+    if (options?.fieldname) formData.append('fieldname', options.fieldname);
+
+    const res = await frappeClient.post<{
+      message: { file_url: string; file_name: string; is_private: number };
+    }>('/api/method/upload_file', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return res.data.message;
+  },
+
   async cancel(doctype: string, name: string): Promise<FrappeDocRecord> {
     const res = await frappeClient.post<{ message: FrappeDocRecord }>('/api/method/frappe.client.cancel', {
       doctype,

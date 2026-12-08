@@ -1,7 +1,10 @@
 import hashlib
 import math
 import re
+import time
 import frappe
+from paams.ai.footprint import record_footprint
+from paams.ai.pii import mask_pii
 
 EMBEDDING_DIM = 1024
 
@@ -65,6 +68,8 @@ def search_chunks(
     query_embedding: list[float] | None = None,
 ) -> dict:
     """D3.7: Truy hồi văn bản có lọc quyền (Location + frappe.has_permission), trích trang & từ chối khi thiếu căn cứ."""
+    start = time.monotonic()
+    masked_query, pii_tokens = mask_pii(query or "")
     if frappe.db.db_type != "postgres":
         return {"insufficient_evidence": True, "citations": [], "message": "pgvector không khả dụng."}
 
@@ -123,14 +128,38 @@ def search_chunks(
             break
 
     if not citations:
-        return {
+        result = {
             "insufficient_evidence": True,
             "citations": [],
             "message": "Không tìm thấy căn cứ văn bản đạt ngưỡng tin cậy trong phạm vi quyền truy cập hiện tại.",
         }
+        record_footprint(
+            operation_type="RAG_Search",
+            status="Refused",
+            source="pgvector_RAG",
+            model="local-hash-v1",
+            latency_ms=int((time.monotonic() - start) * 1000),
+            pii_masked_count=len(pii_tokens),
+            masked_input={"query": masked_query, "location": location},
+            output=result,
+            summary=f"RAG từ chối do thiếu căn cứ đạt ngưỡng {min_score} (location={location or 'all'}).",
+        )
+        return result
 
-    return {
+    result = {
         "insufficient_evidence": False,
         "citations": citations,
         "message": f"Tìm thấy {len(citations)} trích dẫn phù hợp.",
     }
+    record_footprint(
+        operation_type="RAG_Search",
+        status="Success",
+        source="pgvector_RAG",
+        model="local-hash-v1",
+        latency_ms=int((time.monotonic() - start) * 1000),
+        pii_masked_count=len(pii_tokens),
+        masked_input={"query": masked_query, "location": location},
+        output={"citation_count": len(citations), "citations": [c["citation"] for c in citations]},
+        summary=f"RAG trả về {len(citations)} trích dẫn hợp lệ (location={location or 'all'}).",
+    )
+    return result

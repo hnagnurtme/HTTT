@@ -90,3 +90,29 @@
 - [x] **P3.5 Frontend Phase 3, Full Test Suite & Commit**
   - [x] Nối thêm các màn hình `/incidents`, `/land-recovery`, `/legal-policies` trong `AppRoutes.tsx` & `nav-items.ts`.
   - [x] Bộ test đầy đủ (`test_phase3_extensions.py`, tổng **22/22 backend tests OK**; frontend **0 lint errors, 16/16 files, 210/210 tests passed**).
+
+---
+
+## Phase 4 — Upload Ảnh/Tệp Hợp đồng & AI Footprint (`Observability & Traceability`) — HOÀN THÀNH
+
+- [x] **P4.1 Ảnh & Bản scan Hợp đồng + Upload Private File trên React UI**
+  - [x] Bổ sung trường `anh_hop_dong` (`Attach Image`, `allow_on_submit=1`) và `ban_scan_hop_dong` (`Attach`, `allow_on_submit=1`) trên `PAAMS Land Lease`.
+  - [x] Bổ sung `doctypeApi.uploadFile` (`POST /api/method/upload_file`, `is_private=1`) và component `FileAttachControl` kèm xem trước `<img>` trong `DocTypeFieldInput.tsx` (dùng chung cho mọi DocType có `Attach` / `Attach Image`).
+- [x] **P4.2 DocType `PAAMS AI Footprint` & Trigger bất biến PostgreSQL**
+  - [x] Tạo DocType `PAAMS AI Footprint` (`AIFP-.YYYY.-.######`) lưu vết mọi tương tác AI (`operation_type`, `actor`, `target_doctype`, `target_name`, `source`, `model`, `prompt_version`, `gateway_request_id`, `latency_ms`, `pii_masked_count`, `input_hash`, `output_hash`, `status`, `summary`).
+  - [x] Cài đặt trigger PostgreSQL `trg_paams_ai_footprint_immutable` chặn `UPDATE`/`DELETE`.
+- [x] **P4.3 Tự động ghi nhận AI Footprint cho toàn bộ 3 tác vụ AI**
+  - [x] Gắn `paams.ai.footprint.record_footprint(...)` vào `paams.ai.digest.generate_digest_for_user`, `paams.ai.compliance.run_precheck`, và `paams.ai.rag.search_chunks`, kèm API thống kê `paams.ai.footprint.get_footprint_stats`.
+- [x] **P4.4 Giao diện `/ai-footprint`, Kiểm thử & Push PR #2**
+  - [x] Nối `/ai-footprint` trong `AppRoutes.tsx` & `nav-items.ts`.
+  - [x] Unit test `test_paams_ai_footprint.py` (tổng **24/24 backend tests OK**; frontend **0 lint errors, 16/16 files, 210/210 tests passed**) và push lên PR #2.
+- [x] **P4.5 Full Realistic Demo Seed UBND Xã A (`paams.demo.seed.run`)**
+  - [x] Nâng cấp `paams/demo/seed.py` (idempotent) phủ 100% DocTypes cả 4 Phase: 4 thôn (`Thon 1..4`), 40 thửa đất 5%, 20 `PAAMS Lessee`, 6 biến động (gồm `Asset Conversion`), Bảng giá & Hệ số K 2026, 5 phiên đấu giá Đ.56 (gồm `< 2` người & `Bo_Coc`), 25 hợp đồng thuê rải 4 mức hạn + 3 HĐ CPI tháng 57 + ảnh chụp hợp đồng PNG & PDF private, 3 kiểm tra đất lúa, 2 thu hồi NĐ 88, 4 xử phạt VPHC (gồm Phường ×2 chuyển tỉnh & bất khả kháng), 6 công trình hạ tầng, 30 thiết bị serial/QR, 6 đánh giá xuống cấp, 6 kế hoạch & đợt bảo trì, 4 sự cố, 5 job rà soát + kiểm kê định kỳ, 8 tài liệu SHA-256, 10 chunk `pgvector` RAG, AI Digest & 14 bản ghi `PAAMS AI Footprint`.
+- [x] **P4.6 Chuẩn hóa hiển thị 100% Tiếng Việt + Song ngữ VI/EN cho Metadata ERPNext/PAAMS**
+  - [x] Tạo bộ ánh xạ `getDisplayFieldLabel`, `getDisplaySectionLabel`, `getDisplayOptionLabel` trong `src/features/doctype/lib/labels-vi.ts` & `schema-helpers.ts` cho toàn bộ nhãn trường Frappe/ERPNext (`Asset`, `Asset Maintenance`, `Asset Maintenance Log`, `User`, `Location`...) và toàn bộ giá trị mã Select/Enum của PAAMS.
+  - [x] Áp dụng trên `DocTypeListPage`, `DocTypeFormModal`, `SingleDocTypePage`, `DocTypeFieldInput` (đồng thời mở khóa hiển thị trường `Attach` / `Attach Image` trong `getEditableFormSections`).
+  - [x] Đặt ngôn ngữ mặc định site `xa-a.localhost` sang `vi` (`System Settings.language = "vi"`) và kiểm tra `pnpm lint` (0 lỗi) + `pnpm test` (**210/210 passed**).
+- [x] **P4.7 Tinh gọn trường hiển thị trên Form cho toàn bộ DocType**
+  - [x] Tạo danh sách trường trọng tâm (`DOCTYPE_VISIBLE_FIELDS` trong `field-visibility.ts`) cho các DocType ERPNext/Frappe nhiều trường thừa (`Asset`: 82 → ~19 trường, `User`: 100+ → 11 trường, `Asset Maintenance`, `Asset Maintenance Log`) và ẩn trường hệ thống `amended_from` / `naming_series` trên tất cả DocType.
+  - [x] Bật `allow_on_submit = 1` cho các trường mô tả công trình/thiết bị PAAMS trên `Asset` (`paams_loai_cong_trinh`, `paams_dien_tich_san`, `paams_so_phong`, `paams_nam_su_dung`, `paams_serial_no`) + chạy `bench migrate` + `export-fixtures`.
+  - [x] Kiểm tra `pnpm lint` (0 lỗi), `pnpm test` (**210/210 passed**), `bench run-tests` (**24/24 passed**) và push lên PR #2.

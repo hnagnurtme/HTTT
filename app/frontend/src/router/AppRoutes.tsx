@@ -249,6 +249,20 @@ export function AppRoutes() {
               }
             />
             <Route
+              path="/ai-footprint"
+              element={
+                <RequireRole allowed={['PAAMS Admin', 'PAAMS Leader']}>
+                  <DocTypeListPage
+                    doctype="PAAMS AI Footprint"
+                    title="Dấu vết kiểm toán AI (AI Footprint)"
+                    description="Nhật ký bất biến truy vết mọi tác vụ AI (Digest, Tiền kiểm 6 chốt, RAG), số PII đã che và SHA-256 đầu vào/đầu ra."
+                    pinnedFields={['operation_type', 'status', 'source', 'pii_masked_count', 'latency_ms', 'event_time']}
+                    locationField="__none__"
+                  />
+                </RequireRole>
+              }
+            />
+            <Route
               path="/documents"
               element={
                 <DocTypeListPage
