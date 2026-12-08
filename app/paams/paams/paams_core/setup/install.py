@@ -393,19 +393,26 @@ def ensure_default_legal_policies():
 
     from paams.paams_core.policy import DEFAULT_POLICIES
 
-    for code, (val, dtype, ref) in DEFAULT_POLICIES.items():
-        if not frappe.db.exists("PAAMS Legal Policy", {"policy_code": code, "effective_from": "2026-01-01"}):
-            frappe.get_doc(
-                {
-                    "doctype": "PAAMS Legal Policy",
-                    "policy_code": code,
-                    "value": str(val),
-                    "data_type": dtype,
-                    "legal_ref": ref,
-                    "effective_from": "2026-01-01",
-                    "is_active": 1,
-                }
-            ).insert(ignore_permissions=True)
+    has_url_col = frappe.db.has_column("PAAMS Legal Policy", "legal_url")
+    for code, (val, dtype, ref, url) in DEFAULT_POLICIES.items():
+        existing = frappe.db.get_value(
+            "PAAMS Legal Policy", {"policy_code": code, "effective_from": "2026-01-01"}, "name"
+        )
+        if not existing:
+            payload = {
+                "doctype": "PAAMS Legal Policy",
+                "policy_code": code,
+                "value": str(val),
+                "data_type": dtype,
+                "legal_ref": ref,
+                "effective_from": "2026-01-01",
+                "is_active": 1,
+            }
+            if has_url_col:
+                payload["legal_url"] = url
+            frappe.get_doc(payload).insert(ignore_permissions=True)
+        elif has_url_col and not frappe.db.get_value("PAAMS Legal Policy", existing, "legal_url"):
+            frappe.db.set_value("PAAMS Legal Policy", existing, "legal_url", url)
 
 
 def ensure_pgvector_chunk_table():
