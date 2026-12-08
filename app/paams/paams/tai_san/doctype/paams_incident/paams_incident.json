@@ -15,7 +15,8 @@
   "bao_tri_dot_xuat",
   "section_detail",
   "mo_ta",
-  "anh_su_co"
+  "anh_su_co",
+  "geolocation"
  ],
  "fields": [
   {"fieldname": "asset", "fieldtype": "Link", "in_list_view": 1, "in_standard_filter": 1, "label": "Công trình / Thiết bị", "options": "Asset", "reqd": 1},
@@ -28,7 +29,8 @@
   {"fieldname": "bao_tri_dot_xuat", "fieldtype": "Link", "label": "Đợt bảo trì đột xuất", "options": "Asset Maintenance Log", "read_only": 1},
   {"fieldname": "section_detail", "fieldtype": "Section Break", "label": "Mô tả & Hình ảnh sự cố"},
   {"fieldname": "mo_ta", "fieldtype": "Small Text", "label": "Mô tả hỏng hóc", "reqd": 1},
-  {"fieldname": "anh_su_co", "fieldtype": "Attach Image", "label": "Ảnh hiện trường sự cố"}
+  {"fieldname": "anh_su_co", "fieldtype": "Attach Image", "label": "Ảnh hiện trường sự cố"},
+  {"fieldname": "geolocation", "fieldtype": "Geolocation", "label": "Vị trí hiện trường trên bản đồ"}
  ],
  "links": [],
  "modified": "2026-12-08 12:47:00.000000",

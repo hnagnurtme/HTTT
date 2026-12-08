@@ -20,6 +20,7 @@ export const DOCTYPE_VISIBLE_FIELDS: Record<string, ReadonlySet<string>> = {
     'paams_loai',
     'paams_loai_cong_trinh',
     'paams_dia_chi',
+    'paams_geolocation',
     'paams_don_vi_quan_ly',
     'paams_dien_tich_san',
     'paams_so_phong',

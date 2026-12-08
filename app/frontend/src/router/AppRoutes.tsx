@@ -7,6 +7,8 @@ import type { PaamsRole } from '@/types/auth.types';
 const AppLayout = lazy(() => import('@/layout/AppLayout').then(({ AppLayout }) => ({ default: AppLayout })));
 const LoginPage = lazy(() => import('@/features/auth/pages/LoginPage'));
 const HomePage = lazy(() => import('@/features/home/pages/HomePage'));
+const LandParcelsPage = lazy(() => import('@/features/land/pages/LandParcelsPage'));
+const LocationsPage = lazy(() => import('@/features/locations/pages/LocationsPage'));
 const DocTypeListPage = lazy(() =>
   import('@/features/doctype/components/DocTypeListPage').then(({ DocTypeListPage }) => ({ default: DocTypeListPage })),
 );
@@ -59,14 +61,8 @@ export function AppRoutes() {
             <Route
               path="/land-parcels"
               element={
-                <RequireRole allowed={['PAAMS Land Officer', 'PAAMS Leader']}>
-                  <DocTypeListPage
-                    doctype="PAAMS Land Parcel"
-                    title="Hồ sơ thửa đất 5%"
-                    description="Quản lý danh mục thửa đất công ích 5%, trạng thái pháp lý và hiện trạng thực tế."
-                    pinnedFields={['to_ban_do', 'so_thua', 'dia_ban', 'dien_tich', 'physical_status']}
-                    locationField="dia_ban"
-                  />
+                <RequireRole allowed={['PAAMS Land Officer', 'PAAMS Leader', 'PAAMS Admin']}>
+                  <LandParcelsPage />
                 </RequireRole>
               }
             />
@@ -384,6 +380,14 @@ export function AppRoutes() {
                   pinnedFields={['loai_tai_lieu', 'so_hieu', 'ngay_ban_hanh', 'dia_ban', 'integrity_status']}
                   locationField="dia_ban"
                 />
+              }
+            />
+            <Route
+              path="/locations"
+              element={
+                <RequireRole allowed={['PAAMS Admin', 'PAAMS Leader', 'PAAMS Land Officer']}>
+                  <LocationsPage />
+                </RequireRole>
               }
             />
             <Route

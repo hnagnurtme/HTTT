@@ -17,7 +17,8 @@
   "anh_thuy_loi_lien_ke",
   "phat_hien_vi_pham",
   "anh_hien_trang",
-  "ghi_chu"
+  "ghi_chu",
+  "geolocation"
  ],
  "fields": [
   {"fieldname": "hop_dong", "fieldtype": "Link", "in_list_view": 1, "label": "Hợp đồng", "options": "PAAMS Land Lease"},
@@ -32,7 +33,8 @@
   {"default": "0", "fieldname": "anh_thuy_loi_lien_ke", "fieldtype": "Check", "label": "Ảnh hưởng thủy lợi / thửa liền kề"},
   {"default": "Khong", "fieldname": "phat_hien_vi_pham", "fieldtype": "Select", "in_list_view": 1, "label": "Phát hiện vi phạm", "options": "Khong\nLan_Chiem\nSai_Muc_Dich\nCho_Thue_Lai\nBo_Hoang"},
   {"fieldname": "anh_hien_trang", "fieldtype": "Attach Image", "label": "Ảnh hiện trạng"},
-  {"fieldname": "ghi_chu", "fieldtype": "Small Text", "label": "Ghi chú"}
+  {"fieldname": "ghi_chu", "fieldtype": "Small Text", "label": "Ghi chú"},
+  {"fieldname": "geolocation", "fieldtype": "Geolocation", "label": "Vị trí kiểm tra thực địa trên bản đồ"}
  ],
  "links": [],
  "modified": "2026-12-08 12:44:00.000000",

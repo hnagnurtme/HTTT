@@ -36,6 +36,8 @@ Khi chuyển từ giai đoạn khảo sát (`docs/paams/`) sang đặc tả tri�
 | 02 | [02-functional-modules.md](./02-functional-modules.md) | Kiến trúc **5 Module chức năng** của app `paams`, danh sách chi tiết chức năng từng module, truy vết đề tài & `BR-L01..L16`, phân kỳ Phase 1 / Phase 2 |
 | 03 | [03-frappe-erpnext-reuse-and-gap.md](./03-frappe-erpnext-reuse-and-gap.md) | Ma trận tận dụng Frappe Framework & ERPNext v15 (Dùng ngay / Cấu hình / Mở rộng / Xây mới), danh sách những thứ **không dùng**, lưu ý kiến trúc DB |
 | 04 | [04-data-model-doctypes.md](./04-data-model-doctypes.md) | Toàn bộ Data Model (DocType mới, Child Table, Single DocType, Custom Field trên ERPNext, bảng vector `paams_chunk`), sơ đồ ER & vòng đời trạng thái |
+| 05 | [05-implementation-progress.md](./05-implementation-progress.md) | Theo dõi tiến độ triển khai theo từng Phase/Sprint |
+| 06 | [06-location-gis-and-land-map-plan.md](./06-location-gis-and-land-map-plan.md) | Kế hoạch triển khai Quản trị Địa bàn 2 cấp (VN API v2), trình vẽ đường bao Polygon (GeoJSON) và Bản đồ GIS / View theo loại đất |
 
 ---
 
