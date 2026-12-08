@@ -1,3 +1,4 @@
+import json
 import frappe
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 from frappe.permissions import add_permission, update_permission_property
@@ -27,6 +28,7 @@ def after_install():
     ensure_workflows()
     ensure_audit_immutability_trigger()
     ensure_pgvector_chunk_table()
+    ensure_paams_workspace()
 
 
 def after_migrate():
@@ -37,6 +39,7 @@ def after_migrate():
     ensure_workflows()
     ensure_audit_immutability_trigger()
     ensure_pgvector_chunk_table()
+    ensure_paams_workspace()
 
 
 def ensure_roles_and_permissions():
@@ -574,3 +577,259 @@ def ensure_pgvector_chunk_table():
         ON paams_chunk USING hnsw (embedding vector_cosine_ops);
         """
     )
+
+
+def ensure_paams_workspace():
+    """Create/update the PAAMS Desk Workspace, group PAAMS DocTypes into cards, and declutter Desk sidebar."""
+    if not frappe.db.exists("DocType", "Workspace"):
+        return
+
+    shortcuts = [
+        {
+            "label": "Mở PAAMS Web UI (5174)",
+            "type": "URL",
+            "url": "http://localhost:5174",
+            "color": "Blue",
+        },
+        {
+            "label": "Thửa đất 5%",
+            "type": "DocType",
+            "link_to": "PAAMS Land Parcel",
+            "color": "Green",
+        },
+        {
+            "label": "Hợp đồng thuê đất",
+            "type": "DocType",
+            "link_to": "PAAMS Land Lease",
+            "color": "Orange",
+        },
+        {
+            "label": "Tài sản công",
+            "type": "DocType",
+            "link_to": "Asset",
+            "color": "Cyan",
+        },
+        {
+            "label": "Nhiệm vụ rà soát",
+            "type": "DocType",
+            "link_to": "PAAMS Review Task",
+            "color": "Red",
+        },
+        {
+            "label": "Sự cố tài sản",
+            "type": "DocType",
+            "link_to": "PAAMS Incident",
+            "color": "Yellow",
+        },
+        {
+            "label": "Cấu hình PAAMS",
+            "type": "DocType",
+            "link_to": "PAAMS Settings",
+            "color": "Grey",
+        },
+        {
+            "label": "Nhật ký kiểm toán",
+            "type": "DocType",
+            "link_to": "PAAMS Audit Log",
+            "color": "Purple",
+        },
+    ]
+
+    # Filter out any DocType shortcuts whose DocType isn't synced yet
+    valid_shortcuts = [
+        s for s in shortcuts
+        if s["type"] == "URL" or frappe.db.exists("DocType", s["link_to"])
+    ]
+
+    card_groups = [
+        (
+            "Quỹ đất & Cho thuê (5%)",
+            [
+                ("Thửa đất công ích (5%)", "PAAMS Land Parcel"),
+                ("Bên thuê đất", "PAAMS Lessee"),
+                ("Hợp đồng thuê đất", "PAAMS Land Lease"),
+                ("Đấu giá quyền thuê đất", "PAAMS Land Auction"),
+                ("Biên bản bàn giao đất", "PAAMS Lease Handover"),
+                ("Bảng giá đất", "PAAMS Land Price Table"),
+                ("Hệ số K giá đất", "PAAMS Land Price K Factor"),
+            ],
+        ),
+        (
+            "Giám sát & Biến động đất",
+            [
+                ("Kiểm tra hiện trạng đất", "PAAMS Land Inspection"),
+                ("Vi phạm đất công ích", "PAAMS Land Violation"),
+                ("Thu hồi đất công ích", "PAAMS Land Recovery"),
+                ("Rà soát nguồn gốc đất", "PAAMS Land Origin Review"),
+                ("Biến động trạng thái đất", "PAAMS Land Status Change"),
+            ],
+        ),
+        (
+            "Tài sản công & Bảo trì",
+            [
+                ("Tài sản & Công trình công", "Asset"),
+                ("Kế hoạch bảo trì", "Asset Maintenance"),
+                ("Nhật ký bảo trì", "Asset Maintenance Log"),
+                ("Điều chuyển tài sản", "Asset Movement"),
+                ("Đánh giá xuống cấp", "PAAMS Condition Assessment"),
+                ("Sự cố tài sản", "PAAMS Incident"),
+            ],
+        ),
+        (
+            "Rà soát & Kiểm kê",
+            [
+                ("Nhiệm vụ rà soát / Cảnh báo", "PAAMS Review Task"),
+                ("Đợt kiểm kê định kỳ", "PAAMS Inventory Campaign"),
+            ],
+        ),
+        (
+            "Hồ sơ, Pháp lý & Kiểm toán",
+            [
+                ("Kho hồ sơ số hóa", "PAAMS Document"),
+                ("Quy định pháp lý (Versioning)", "PAAMS Legal Policy"),
+                ("Nhật ký kiểm toán (Bất biến)", "PAAMS Audit Log"),
+                ("Cấu hình PAAMS", "PAAMS Settings"),
+            ],
+        ),
+        (
+            "Trợ lý AI & Quản trị",
+            [
+                ("Bản tin tổng hợp AI", "PAAMS AI Digest"),
+                ("Nhật ký truy vết AI", "PAAMS AI Footprint"),
+                ("Địa bàn / Thôn", "Location"),
+                ("Người dùng (Users)", "User"),
+                ("Phân quyền (Roles)", "Role"),
+            ],
+        ),
+    ]
+
+    links = []
+    valid_card_names = []
+    for card_name, items in card_groups:
+        existing_items = [(label, dt) for label, dt in items if frappe.db.exists("DocType", dt)]
+        if not existing_items:
+            continue
+        valid_card_names.append(card_name)
+        links.append(
+            {
+                "type": "Card Break",
+                "label": card_name,
+                "link_count": len(existing_items),
+            }
+        )
+        for label, dt in existing_items:
+            links.append(
+                {
+                    "type": "Link",
+                    "label": label,
+                    "link_type": "DocType",
+                    "link_to": dt,
+                }
+            )
+
+    content_blocks = [
+        {
+            "type": "header",
+            "data": {
+                "text": '<span class="h4"><b>PAAMS — Quản trị Hệ thống &amp; Dữ liệu gốc (Port 8080)</b></span>',
+                "col": 12,
+            },
+        },
+        {
+            "type": "paragraph",
+            "data": {
+                "text": "Khu vực quản trị Frappe/ERPNext Desk của dự án PAAMS. Tất cả DocType được gom nhóm theo phân hệ bên dưới; bấm <b>Mở PAAMS Web UI (5174)</b> để sang giao diện nghiệp vụ chính.",
+                "col": 12,
+            },
+        },
+        {
+            "type": "header",
+            "data": {
+                "text": '<span class="h5"><b>Truy cập nhanh</b></span>',
+                "col": 12,
+            },
+        },
+    ]
+    for sc in valid_shortcuts:
+        content_blocks.append(
+            {
+                "type": "shortcut",
+                "data": {"shortcut_name": sc["label"], "col": 3},
+            }
+        )
+
+    content_blocks.append({"type": "spacer", "data": {"col": 12}})
+    content_blocks.append(
+        {
+            "type": "header",
+            "data": {
+                "text": '<span class="h5"><b>Phân hệ PAAMS</b></span>',
+                "col": 12,
+            },
+        }
+    )
+    for card_name in valid_card_names:
+        content_blocks.append(
+            {
+                "type": "card",
+                "data": {"card_name": card_name, "col": 4},
+            }
+        )
+
+    workspace_name = "PAAMS"
+    if frappe.db.exists("Workspace", workspace_name):
+        ws = frappe.get_doc("Workspace", workspace_name)
+        ws.shortcuts = []
+        ws.links = []
+    else:
+        ws = frappe.new_doc("Workspace")
+        ws.name = workspace_name
+        ws.label = workspace_name
+
+    ws.title = "PAAMS"
+    ws.module = "PAAMS Core"
+    ws.icon = "organization"
+    ws.public = 1
+    ws.is_hidden = 0
+    ws.sequence_id = 0.1
+    ws.content = json.dumps(content_blocks, ensure_ascii=False)
+
+    for sc in valid_shortcuts:
+        ws.append("shortcuts", sc)
+    for lnk in links:
+        ws.append("links", lnk)
+
+    ws.flags.ignore_permissions = True
+    ws.save(ignore_permissions=True)
+
+    # Hide noisy unrelated ERPNext workspaces so PAAMS stands out in the Desk sidebar
+    hidden_workspaces = [
+        "Accounting",
+        "Payables",
+        "Receivables",
+        "Buying",
+        "Financial Reports",
+        "Selling",
+        "Stock",
+        "Manufacturing",
+        "Quality",
+        "Projects",
+        "Support",
+        "CRM",
+        "Website",
+        "ERPNext Integrations",
+        "Welcome Workspace",
+    ]
+    for name in hidden_workspaces:
+        if frappe.db.exists("Workspace", name):
+            frappe.db.set_value("Workspace", name, "is_hidden", 1, update_modified=False)
+
+    # Set default workspace for Administrator so opening http://localhost:8080/app lands on PAAMS
+    if frappe.db.exists("User", "Administrator"):
+        frappe.db.set_value("User", "Administrator", "default_workspace", "PAAMS", update_modified=False)
+
+    # Update Website Settings app_name for clearer branding
+    if frappe.db.exists("DocType", "Website Settings"):
+        frappe.db.set_single_value("Website Settings", "app_name", "PAAMS Admin")
+
+    frappe.db.commit()
