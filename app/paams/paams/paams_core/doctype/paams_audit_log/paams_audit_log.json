@@ -1,0 +1,84 @@
+{
+ "actions": [],
+ "autoname": "AUD-.YYYY.-.######",
+ "creation": "2026-12-08 12:42:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "actor",
+  "action",
+  "target_doctype",
+  "target_name",
+  "column_break_main",
+  "event_time",
+  "details"
+ ],
+ "fields": [
+  {
+   "default": "__user",
+   "fieldname": "actor",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Người thực hiện",
+   "options": "User",
+   "reqd": 1
+  },
+  {
+   "fieldname": "action",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Hành động",
+   "reqd": 1
+  },
+  {
+   "fieldname": "target_doctype",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Loại hồ sơ",
+   "options": "DocType"
+  },
+  {
+   "fieldname": "target_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Mã hồ sơ"
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Now",
+   "fieldname": "event_time",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Thời điểm"
+  },
+  {
+   "fieldname": "details",
+   "fieldtype": "Small Text",
+   "label": "Chi tiết"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-08 12:42:00.000000",
+ "modified_by": "Administrator",
+ "module": "PAAMS Core",
+ "name": "PAAMS Audit Log",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "read": 1,
+   "role": "PAAMS Admin"
+  },
+  {
+   "read": 1,
+   "role": "PAAMS Leader"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

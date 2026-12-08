@@ -1,0 +1,264 @@
+{
+ "actions": [],
+ "autoname": "HD-.YYYY.-.####",
+ "creation": "2026-12-08 12:35:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "thua_dat",
+  "dia_ban",
+  "ben_thue",
+  "cccd_ben_thue",
+  "sdt_ben_thue",
+  "dia_chi_ben_thue",
+  "is_local_individual",
+  "column_break_main",
+  "muc_dich_su_dung",
+  "payment_mode",
+  "ngay_bat_dau",
+  "ngay_het_han",
+  "lease_term_years",
+  "gia_thue_nam",
+  "hop_dong_truoc",
+  "section_rent",
+  "rent_schedule",
+  "section_cpi_close",
+  "gia_thue_chu_ky_2",
+  "so_phu_luc_cpi",
+  "cpi_review_month_57_done",
+  "column_break_close",
+  "ly_do_ket_thuc",
+  "ly_do_thanh_ly",
+  "bien_ban_thanh_ly",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "thua_dat",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Thửa đất",
+   "options": "PAAMS Land Parcel",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "thua_dat.dia_ban",
+   "fieldname": "dia_ban",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Địa bàn",
+   "options": "Location",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ben_thue",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Họ tên bên thuê",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cccd_ben_thue",
+   "fieldtype": "Data",
+   "label": "Số CCCD bên thuê",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "sdt_ben_thue",
+   "fieldtype": "Data",
+   "label": "Số điện thoại bên thuê"
+  },
+  {
+   "fieldname": "dia_chi_ben_thue",
+   "fieldtype": "Data",
+   "label": "Địa chỉ bên thuê"
+  },
+  {
+   "default": "1",
+   "fieldname": "is_local_individual",
+   "fieldtype": "Check",
+   "label": "Cá nhân tại địa phương"
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "San_Xuat_NN",
+   "fieldname": "muc_dich_su_dung",
+   "fieldtype": "Select",
+   "label": "Mục đích sử dụng",
+   "options": "San_Xuat_NN\nNuoi_Trong_TS",
+   "reqd": 1
+  },
+  {
+   "default": "Annual",
+   "fieldname": "payment_mode",
+   "fieldtype": "Select",
+   "label": "Hình thức trả tiền",
+   "options": "Annual",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "ngay_bat_dau",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Ngày bắt đầu",
+   "reqd": 1
+  },
+  {
+   "fieldname": "ngay_het_han",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Ngày hết hạn",
+   "reqd": 1
+  },
+  {
+   "fieldname": "lease_term_years",
+   "fieldtype": "Float",
+   "label": "Thời hạn thuê (năm)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "gia_thue_nam",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Giá thuê/năm",
+   "reqd": 1
+  },
+  {
+   "fieldname": "hop_dong_truoc",
+   "fieldtype": "Link",
+   "label": "Hợp đồng chu kỳ trước",
+   "options": "PAAMS Land Lease"
+  },
+  {
+   "fieldname": "section_rent",
+   "fieldtype": "Section Break",
+   "label": "Lịch thu tiền thuê hằng năm (NSNN)"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "rent_schedule",
+   "fieldtype": "Table",
+   "label": "Kỳ thu tiền thuê",
+   "options": "PAAMS Rent Schedule"
+  },
+  {
+   "fieldname": "section_cpi_close",
+   "fieldtype": "Section Break",
+   "label": "Điều chỉnh CPI 5 năm & Thanh lý"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "gia_thue_chu_ky_2",
+   "fieldtype": "Currency",
+   "label": "Giá thuê chu kỳ 2 (sau CPI)"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "so_phu_luc_cpi",
+   "fieldtype": "Data",
+   "label": "Số phụ lục điều chỉnh CPI"
+  },
+  {
+   "allow_on_submit": 1,
+   "default": "0",
+   "fieldname": "cpi_review_month_57_done",
+   "fieldtype": "Check",
+   "label": "Đã rà soát CPI tháng thứ 57"
+  },
+  {
+   "fieldname": "column_break_close",
+   "fieldtype": "Column Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "ly_do_ket_thuc",
+   "fieldtype": "Select",
+   "label": "Lý do kết thúc",
+   "options": "\nHet_Han\nTra_Dat_Som_D82\nQua_Doi_Mat_NLHV\nThu_Hoi\nVi_Pham"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "ly_do_thanh_ly",
+   "fieldtype": "Small Text",
+   "label": "Ghi chú thanh lý"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "bien_ban_thanh_ly",
+   "fieldtype": "Attach",
+   "label": "Biên bản thanh lý / bàn giao"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "PAAMS Land Lease",
+   "print_hide": 1,
+   "read_only": 1
+  }
+ ],
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-12-08 12:35:00.000000",
+ "modified_by": "Administrator",
+ "module": "Dat Cong Ich",
+ "name": "PAAMS Land Lease",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "PAAMS Admin",
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "PAAMS Admin",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "PAAMS Land Officer",
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "PAAMS Land Officer",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "PAAMS Leader",
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "PAAMS Leader"
+  },
+  {
+   "read": 1,
+   "role": "PAAMS AI"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

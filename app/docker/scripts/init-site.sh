@@ -25,7 +25,8 @@ if [ "$DB_TYPE" = "postgres" ]; then
     --db-root-username postgres \
     --db-root-password "$DB_PASSWORD" \
     --admin-password "$ADMIN_PASSWORD" \
-    --install-app erpnext
+    --install-app erpnext \
+    --install-app paams
 
   # Bật extension pgvector trên chính database mới tạo của site
   DB_NAME=$(python3 -c "import json; print(json.load(open('sites/${SITE_NAME}/site_config.json'))['db_name'])")
@@ -36,7 +37,8 @@ else
     --mariadb-user-host-login-scope="%" \
     --db-root-password "$DB_PASSWORD" \
     --admin-password "$ADMIN_PASSWORD" \
-    --install-app erpnext
+    --install-app erpnext \
+    --install-app paams
 fi
 
 bench --site "$SITE_NAME" set-config enable_scheduler 1

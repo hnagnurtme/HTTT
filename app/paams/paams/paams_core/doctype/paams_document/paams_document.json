@@ -1,0 +1,127 @@
+{
+ "actions": [],
+ "autoname": "TL-.YYYY.-.####",
+ "creation": "2026-12-08 12:42:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "loai_tai_lieu",
+  "so_hieu",
+  "ngay_ban_hanh",
+  "dia_ban",
+  "column_break_main",
+  "file",
+  "sha256",
+  "integrity_status",
+  "section_links",
+  "lien_ket"
+ ],
+ "fields": [
+  {
+   "default": "Bien_Ban",
+   "fieldname": "loai_tai_lieu",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Loại tài liệu",
+   "options": "Quyet_Dinh\nHop_Dong\nBien_Ban\nAnh_Hien_Truong\nPhuong_An\nBao_Cao",
+   "reqd": 1
+  },
+  {
+   "fieldname": "so_hieu",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Số hiệu văn bản"
+  },
+  {
+   "default": "Today",
+   "fieldname": "ngay_ban_hanh",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Ngày ban hành"
+  },
+  {
+   "fieldname": "dia_ban",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Địa bàn",
+   "options": "Location"
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "file",
+   "fieldtype": "Attach",
+   "label": "Tệp đính kèm (Private)"
+  },
+  {
+   "fieldname": "sha256",
+   "fieldtype": "Data",
+   "label": "Mã băm SHA-256",
+   "read_only": 1
+  },
+  {
+   "default": "Hop_Le",
+   "fieldname": "integrity_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Trạng thái toàn vẹn",
+   "options": "Hop_Le\nSai_Lech\nThieu_File",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_links",
+   "fieldtype": "Section Break",
+   "label": "Liên kết đa hồ sơ"
+  },
+  {
+   "fieldname": "lien_ket",
+   "fieldtype": "Table",
+   "label": "Hồ sơ liên kết",
+   "options": "PAAMS Document Link"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-08 12:42:00.000000",
+ "modified_by": "Administrator",
+ "module": "PAAMS Core",
+ "name": "PAAMS Document",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "PAAMS Admin",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "PAAMS Land Officer",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "PAAMS Asset Officer",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "PAAMS Leader"
+  },
+  {
+   "read": 1,
+   "role": "PAAMS AI"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

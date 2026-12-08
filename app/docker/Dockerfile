@@ -11,6 +11,6 @@ RUN /home/frappe/frappe-bench/env/bin/pip install --no-cache-dir \
     pgvector \
     "qrcode[pil]"
 
-# [Sprint 1+] Khi có app `paams` trong `app/paams`, bỏ comment 2 dòng dưới để đóng gói vào image:
-# COPY --chown=frappe:0 ../paams /home/frappe/frappe-bench/apps/paams
-# RUN /home/frappe/frappe-bench/env/bin/pip install --no-cache-dir -e /home/frappe/frappe-bench/apps/paams
+# Đóng gói app `paams` vào image (build context là `app/`)
+COPY --chown=frappe:0 paams /home/frappe/frappe-bench/apps/paams
+RUN /home/frappe/frappe-bench/env/bin/pip install --no-cache-dir -e /home/frappe/frappe-bench/apps/paams

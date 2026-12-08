@@ -1,0 +1,152 @@
+{
+ "actions": [],
+ "autoname": "BD-.YYYY.-.####",
+ "creation": "2026-12-08 12:35:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "thua_dat",
+  "dia_ban",
+  "ngay_bien_dong",
+  "column_break_main",
+  "hien_trang_cu",
+  "hien_trang_moi",
+  "chuyen_sang_cong_trinh",
+  "dien_tich_chuyen_doi",
+  "ten_cong_trinh_moi",
+  "section_detail",
+  "ly_do",
+  "bien_ban",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "thua_dat",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Thửa đất",
+   "options": "PAAMS Land Parcel",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "thua_dat.dia_ban",
+   "fieldname": "dia_ban",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Địa bàn",
+   "options": "Location",
+   "read_only": 1
+  },
+  {
+   "default": "Today",
+   "fieldname": "ngay_bien_dong",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Ngày biến động",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "thua_dat.physical_status",
+   "fieldname": "hien_trang_cu",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Hiện trạng cũ",
+   "read_only": 1
+  },
+  {
+   "fieldname": "hien_trang_moi",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Hiện trạng mới",
+   "options": "Vacant_Clean\nLeased\nEncroached_Pre2014\nEncroached_Post2014\nExpired_Unreturned",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "chuyen_sang_cong_trinh",
+   "fieldtype": "Check",
+   "label": "Chuyển đổi sang công trình công cộng (Asset Conversion)"
+  },
+  {
+   "depends_on": "eval:doc.chuyen_sang_cong_trinh==1",
+   "fieldname": "dien_tich_chuyen_doi",
+   "fieldtype": "Float",
+   "label": "Diện tích chuyển đổi (m²)"
+  },
+  {
+   "depends_on": "eval:doc.chuyen_sang_cong_trinh==1",
+   "fieldname": "ten_cong_trinh_moi",
+   "fieldtype": "Data",
+   "label": "Tên công trình công cộng mới"
+  },
+  {
+   "fieldname": "section_detail",
+   "fieldtype": "Section Break",
+   "label": "Căn cứ & Biên bản"
+  },
+  {
+   "fieldname": "ly_do",
+   "fieldtype": "Small Text",
+   "label": "Lý do biến động",
+   "reqd": 1
+  },
+  {
+   "fieldname": "bien_ban",
+   "fieldtype": "Attach",
+   "label": "Biên bản đính kèm"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "PAAMS Land Status Change",
+   "print_hide": 1,
+   "read_only": 1
+  }
+ ],
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-12-08 12:35:00.000000",
+ "modified_by": "Administrator",
+ "module": "Dat Cong Ich",
+ "name": "PAAMS Land Status Change",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "PAAMS Admin",
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "PAAMS Land Officer",
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "PAAMS Leader",
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "PAAMS AI"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

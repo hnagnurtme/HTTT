@@ -1,0 +1,67 @@
+[
+ {
+  "desk_access": 1,
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Role",
+  "home_page": null,
+  "is_custom": 0,
+  "modified": "2026-12-08 11:40:18.192444",
+  "name": "PAAMS Land Officer",
+  "restrict_to_domain": null,
+  "role_name": "PAAMS Land Officer",
+  "two_factor_auth": 0
+ },
+ {
+  "desk_access": 1,
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Role",
+  "home_page": null,
+  "is_custom": 0,
+  "modified": "2026-12-08 11:40:18.416404",
+  "name": "PAAMS Asset Officer",
+  "restrict_to_domain": null,
+  "role_name": "PAAMS Asset Officer",
+  "two_factor_auth": 0
+ },
+ {
+  "desk_access": 1,
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Role",
+  "home_page": null,
+  "is_custom": 0,
+  "modified": "2026-12-08 11:40:18.419728",
+  "name": "PAAMS Leader",
+  "restrict_to_domain": null,
+  "role_name": "PAAMS Leader",
+  "two_factor_auth": 0
+ },
+ {
+  "desk_access": 1,
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Role",
+  "home_page": null,
+  "is_custom": 0,
+  "modified": "2026-12-08 11:40:18.422550",
+  "name": "PAAMS Admin",
+  "restrict_to_domain": null,
+  "role_name": "PAAMS Admin",
+  "two_factor_auth": 0
+ },
+ {
+  "desk_access": 0,
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Role",
+  "home_page": null,
+  "is_custom": 0,
+  "modified": "2026-12-08 11:40:18.425908",
+  "name": "PAAMS AI",
+  "restrict_to_domain": null,
+  "role_name": "PAAMS AI",
+  "two_factor_auth": 0
+ }
+]

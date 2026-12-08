@@ -1,0 +1,184 @@
+{
+ "actions": [],
+ "autoname": "format:THUA-{#####}",
+ "creation": "2026-12-08 12:35:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "to_ban_do",
+  "so_thua",
+  "dia_ban",
+  "unit_type",
+  "column_break_main",
+  "dien_tich",
+  "dien_tich_con_lai",
+  "loai_dat",
+  "is_rice_land",
+  "section_status",
+  "legal_status",
+  "physical_status",
+  "allow_red_book",
+  "column_break_status",
+  "converted_asset",
+  "geolocation",
+  "ghi_chu"
+ ],
+ "fields": [
+  {
+   "fieldname": "to_ban_do",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Tờ bản đồ",
+   "reqd": 1
+  },
+  {
+   "fieldname": "so_thua",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Số thửa",
+   "reqd": 1
+  },
+  {
+   "fieldname": "dia_ban",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Địa bàn",
+   "options": "Location",
+   "reqd": 1
+  },
+  {
+   "default": "Xa",
+   "fieldname": "unit_type",
+   "fieldtype": "Select",
+   "label": "Loại đơn vị hành chính",
+   "options": "Xa\nPhuong\nDacKhuDoThi",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "dien_tich",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Diện tích (m²)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "dien_tich_con_lai",
+   "fieldtype": "Float",
+   "label": "Diện tích quỹ 5% còn lại (m²)",
+   "read_only": 1
+  },
+  {
+   "default": "Đất trồng lúa",
+   "fieldname": "loai_dat",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Loại đất",
+   "options": "Đất trồng lúa\nĐất nông nghiệp khác\nĐất nuôi trồng thủy sản",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "is_rice_land",
+   "fieldtype": "Check",
+   "label": "Đất chuyên trồng lúa"
+  },
+  {
+   "fieldname": "section_status",
+   "fieldtype": "Section Break",
+   "label": "Trạng thái pháp lý & Hiện trạng"
+  },
+  {
+   "default": "Active_5Percent_Fund",
+   "fieldname": "legal_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Trạng thái pháp lý",
+   "options": "Active_5Percent_Fund\nOrigin_Unverified\nConverted_Public_Facility",
+   "reqd": 1
+  },
+  {
+   "default": "Vacant_Clean",
+   "fieldname": "physical_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Hiện trạng thực tế",
+   "options": "Vacant_Clean\nLeased\nEncroached_Pre2014\nEncroached_Post2014\nExpired_Unreturned",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "allow_red_book",
+   "fieldtype": "Check",
+   "label": "Cho phép cấp GCN (khóa)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_status",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "converted_asset",
+   "fieldtype": "Link",
+   "label": "Công trình sau chuyển đổi",
+   "options": "Asset",
+   "read_only": 1
+  },
+  {
+   "fieldname": "geolocation",
+   "fieldtype": "Geolocation",
+   "label": "Tọa độ ranh giới"
+  },
+  {
+   "fieldname": "ghi_chu",
+   "fieldtype": "Small Text",
+   "label": "Ghi chú"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-08 12:35:00.000000",
+ "modified_by": "Administrator",
+ "module": "Dat Cong Ich",
+ "name": "PAAMS Land Parcel",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "PAAMS Admin",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "PAAMS Land Officer",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "PAAMS Leader"
+  },
+  {
+   "read": 1,
+   "role": "PAAMS Asset Officer"
+  },
+  {
+   "read": 1,
+   "role": "PAAMS AI"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

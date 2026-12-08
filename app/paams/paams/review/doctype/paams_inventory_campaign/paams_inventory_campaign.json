@@ -1,0 +1,136 @@
+{
+ "actions": [],
+ "autoname": "format:KK-{dia_ban}-{ky}",
+ "creation": "2026-12-08 12:38:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "ky",
+  "loai_ky",
+  "dia_ban",
+  "ngay_lap",
+  "column_break_main",
+  "trang_thai",
+  "ty_le_hoan_thanh",
+  "so_sai_lech",
+  "section_items",
+  "inventory_items"
+ ],
+ "fields": [
+  {
+   "fieldname": "ky",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Kỳ kiểm kê",
+   "reqd": 1
+  },
+  {
+   "default": "Quy",
+   "fieldname": "loai_ky",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Loại kỳ",
+   "options": "Quy\nNam",
+   "reqd": 1
+  },
+  {
+   "fieldname": "dia_ban",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Địa bàn",
+   "options": "Location",
+   "reqd": 1
+  },
+  {
+   "default": "Today",
+   "fieldname": "ngay_lap",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Ngày lập đợt",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Dang_Ra_Soat",
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Trạng thái",
+   "options": "Dang_Ra_Soat\nHoan_Thanh",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "ty_le_hoan_thanh",
+   "fieldtype": "Percent",
+   "in_list_view": 1,
+   "label": "Tỷ lệ hoàn thành (%)",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "so_sai_lech",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Số sai lệch",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_items",
+   "fieldtype": "Section Break",
+   "label": "Danh mục tài sản kiểm kê (Đất 5% + Hạ tầng + Thiết bị)"
+  },
+  {
+   "fieldname": "inventory_items",
+   "fieldtype": "Table",
+   "label": "Danh sách tài sản",
+   "options": "PAAMS Inventory Item"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-08 12:38:00.000000",
+ "modified_by": "Administrator",
+ "module": "Review",
+ "name": "PAAMS Inventory Campaign",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "PAAMS Admin",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "PAAMS Land Officer",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "PAAMS Asset Officer",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "PAAMS Leader"
+  },
+  {
+   "read": 1,
+   "role": "PAAMS AI"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}
