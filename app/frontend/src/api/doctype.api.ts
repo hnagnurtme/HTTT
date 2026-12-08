@@ -148,11 +148,36 @@ export const doctypeApi = {
   },
 
   async searchLink(doctype: string, txt = ''): Promise<FrappeLinkOption[]> {
-    const res = await frappeClient.post<{ message: FrappeLinkOption[] }>('/api/method/frappe.desk.search.search_link', {
-      doctype,
-      txt,
-      page_length: 20,
-    });
-    return res.data?.message ?? [];
+    try {
+      const res = await frappeClient.get<{ message?: FrappeLinkOption[]; results?: FrappeLinkOption[] }>(
+        '/api/method/frappe.desk.search.search_link',
+        {
+          params: {
+            doctype,
+            txt,
+            page_length: 25,
+          },
+        },
+      );
+      const list = res.data?.message ?? res.data?.results ?? [];
+      if (Array.isArray(list) && list.length > 0) {
+        return list;
+      }
+    } catch {
+      // Fallback to /api/resource list below
+    }
+
+    try {
+      const filters: FrappeFilter[] = txt.trim() ? [['name', 'like', `%${txt.trim()}%`]] : [];
+      const rows = await this.list(doctype, {
+        fields: ['name'],
+        filters,
+        limitStart: 0,
+        pageLength: 25,
+      });
+      return rows.map((r) => ({ value: r.name, description: '' }));
+    } catch {
+      return [];
+    }
   },
 };

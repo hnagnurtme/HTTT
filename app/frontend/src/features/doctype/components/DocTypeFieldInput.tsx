@@ -1,49 +1,163 @@
-import { useId, useState } from 'react';
-import { Controller, type Control } from 'react-hook-form';
+import { useEffect, useRef, useState } from 'react';
+import { ChevronDown, Close, Link as LinkIcon, Warning } from '@carbon/icons-react';
+import { Controller, useWatch, type Control } from 'react-hook-form';
 import { Checkbox } from '@/components/ui/checkbox';
 import { FileAttachControl } from '@/components/file-attach-control';
 import { useLinkSearch } from '@/features/doctype/hooks/useDocType';
-import { getDisplayFieldLabel, getDisplayOptionLabel } from '@/features/doctype/lib/labels-vi';
+import {
+  getDisplayDoctypeLabel,
+  getDisplayFieldLabel,
+  getDisplayOptionLabel,
+  splitFieldLabelAndNote,
+} from '@/features/doctype/lib/labels-vi';
 import { parseSelectOptions, toPrimitiveString } from '@/features/doctype/lib/schema-helpers';
-import { Badge, Field, Input, Select, Textarea } from '@/shared/ui';
+import { Badge, Button, Field, IconButton, Input, Select, Textarea } from '@/shared/ui';
 import type { FrappeDocField } from '@/types/frappe.types';
 
 const EMPTY_SELECT = '__EMPTY__';
 
 function LinkInput({
+  targetDoctype,
+  value,
+  onChange,
+  disabled,
+}: {
+  targetDoctype?: string;
+  value: string;
+  onChange: (val: string) => void;
+  disabled: boolean;
+}) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [open, setOpen] = useState(false);
+  const [dirty, setDirty] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false);
+        setDirty(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, [open]);
+
+  const searchTxt = open && dirty ? value : '';
+  const { data: suggestions = [], isFetching } = useLinkSearch(targetDoctype, searchTxt, open && !disabled);
+  const targetLabel = getDisplayDoctypeLabel(targetDoctype);
+
+  return (
+    <div ref={containerRef} className="relative">
+      <Input
+        icon={<LinkIcon size={15} aria-hidden />}
+        value={value}
+        onChange={(e) => {
+          onChange(e.target.value);
+          setDirty(true);
+          if (!open) setOpen(true);
+        }}
+        onFocus={() => {
+          if (!disabled && targetDoctype) {
+            setDirty(false);
+            setOpen(true);
+          }
+        }}
+        disabled={disabled || !targetDoctype}
+        placeholder={targetDoctype ? `Chọn ${targetLabel}...` : 'Chọn loại hồ sơ trước...'}
+        autoComplete="off"
+        trailing={
+          !disabled && targetDoctype ? (
+            <span className="inline-flex items-center gap-0.5">
+              {value && (
+                <IconButton
+                  label="Xóa lựa chọn"
+                  size="sm"
+                  onClick={() => {
+                    onChange('');
+                    setDirty(false);
+                  }}
+                >
+                  <Close size={14} />
+                </IconButton>
+              )}
+              <IconButton
+                label={`Mở danh sách ${targetLabel}`}
+                size="sm"
+                onClick={() => {
+                  setDirty(false);
+                  setOpen((prev) => !prev);
+                }}
+              >
+                <ChevronDown size={15} className={open ? 'rotate-180 transition-transform' : 'transition-transform'} />
+              </IconButton>
+            </span>
+          ) : undefined
+        }
+      />
+
+      {open && !disabled && targetDoctype && (
+        <div
+          role="listbox"
+          className="absolute left-0 right-0 z-50 mt-1 max-h-56 overflow-y-auto rounded-control border border-border bg-popover p-1 shadow-floating"
+        >
+          {isFetching && suggestions.length === 0 ? (
+            <div className="px-2.5 py-2 text-caption text-muted-foreground">Đang tải danh sách {targetLabel}...</div>
+          ) : suggestions.length === 0 ? (
+            <div className="px-2.5 py-2 text-caption text-muted-foreground">Không tìm thấy {targetLabel} phù hợp</div>
+          ) : (
+            suggestions.map((opt) => {
+              const selected = opt.value === value;
+              return (
+                <Button
+                  key={opt.value}
+                  variant="ghost"
+                  size="sm"
+                  role="option"
+                  aria-selected={selected}
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    onChange(opt.value);
+                    setDirty(false);
+                    setOpen(false);
+                  }}
+                  className={`h-auto w-full flex-col items-start justify-start gap-0.5 px-2.5 py-1.5 text-left font-normal ${
+                    selected ? 'bg-accent/15 font-medium text-foreground' : ''
+                  }`}
+                >
+                  <span className="w-full truncate text-body">{opt.value}</span>
+                  {opt.description && opt.description !== opt.value && (
+                    <span className="w-full truncate text-caption text-muted-foreground">{opt.description}</span>
+                  )}
+                </Button>
+              );
+            })
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function DynamicLinkInput({
   field,
+  control,
   value,
   onChange,
   disabled,
 }: {
   field: FrappeDocField;
+  control: Control<Record<string, unknown>>;
   value: string;
   onChange: (val: string) => void;
   disabled: boolean;
 }) {
-  const listId = useId();
-  const [focused, setFocused] = useState(false);
-  const { data: suggestions = [] } = useLinkSearch(field.options, value, focused && !disabled);
-
-  return (
-    <>
-      <Input
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        onFocus={() => setFocused(true)}
-        list={listId}
-        disabled={disabled}
-        placeholder={field.options ? `Chọn ${field.options}...` : undefined}
-      />
-      <datalist id={listId}>
-        {suggestions.map((opt) => (
-          <option key={opt.value} value={opt.value}>
-            {opt.description || opt.value}
-          </option>
-        ))}
-      </datalist>
-    </>
-  );
+  const dynamicDoctype = useWatch({
+    control,
+    name: field.options || '__missing_doctype__',
+  });
+  const targetDoctype = typeof dynamicDoctype === 'string' && dynamicDoctype.trim() ? dynamicDoctype.trim() : undefined;
+  return <LinkInput targetDoctype={targetDoctype} value={value} onChange={onChange} disabled={disabled} />;
 }
 
 export function DocTypeFieldInput({
@@ -55,16 +169,33 @@ export function DocTypeFieldInput({
   control: Control<Record<string, unknown>>;
   disabled: boolean;
 }) {
-  const labelText = getDisplayFieldLabel(field);
+  const rawLabelText = getDisplayFieldLabel(field);
+  const { label: labelText, note: parenNote } = splitFieldLabelAndNote(rawLabelText);
+  const tooltipText = [parenNote, field.description].filter(Boolean).join(' — ') || undefined;
   const labelNode = (
     <span className="inline-flex items-center gap-1.5">
       <span>
         {labelText}
         {field.reqd === 1 && <span className="ml-0.5 text-danger">*</span>}
       </span>
+      {tooltipText && (
+        <span
+          className="group relative inline-flex cursor-help items-center text-muted-foreground hover:text-foreground"
+          title={tooltipText}
+          aria-label={tooltipText}
+        >
+          <Warning size={14} aria-hidden />
+          <span
+            role="tooltip"
+            className="pointer-events-none invisible absolute bottom-full left-1/2 z-50 mb-1.5 w-max max-w-xs -translate-x-1/2 rounded-control border border-border bg-popover px-2.5 py-1.5 text-caption font-normal text-popover-foreground opacity-0 shadow-floating transition-opacity group-hover:visible group-hover:opacity-100"
+          >
+            {tooltipText}
+          </span>
+        </span>
+      )}
       {field.is_custom_field === 1 && (
         <Badge variant="label" tone="info">
-          Custom
+          PAAMS
         </Badge>
       )}
     </span>
@@ -110,7 +241,7 @@ export function DocTypeFieldInput({
             ...rawOptions.map((o) => ({ value: o, label: getDisplayOptionLabel(o) })),
           ];
           return (
-            <Field label={labelNode} hint={field.description} error={errorMsg}>
+            <Field label={labelNode} error={errorMsg}>
               <Select
                 value={stringVal || (field.reqd !== 1 ? EMPTY_SELECT : undefined)}
                 onValueChange={(next) => rhf.onChange(next === EMPTY_SELECT ? '' : next)}
@@ -124,7 +255,7 @@ export function DocTypeFieldInput({
 
         if (field.fieldtype === 'Attach' || field.fieldtype === 'Attach Image') {
           return (
-            <Field label={labelNode} hint={field.description} error={errorMsg}>
+            <Field label={labelNode} error={errorMsg}>
               <FileAttachControl
                 value={stringVal}
                 onChange={rhf.onChange}
@@ -138,8 +269,27 @@ export function DocTypeFieldInput({
 
         if (field.fieldtype === 'Link') {
           return (
-            <Field label={labelNode} hint={field.description} error={errorMsg}>
-              <LinkInput field={field} value={stringVal} onChange={rhf.onChange} disabled={disabled} />
+            <Field label={labelNode} error={errorMsg}>
+              <LinkInput
+                targetDoctype={field.options}
+                value={stringVal}
+                onChange={rhf.onChange}
+                disabled={disabled}
+              />
+            </Field>
+          );
+        }
+
+        if (field.fieldtype === 'Dynamic Link') {
+          return (
+            <Field label={labelNode} error={errorMsg}>
+              <DynamicLinkInput
+                field={field}
+                control={control}
+                value={stringVal}
+                onChange={rhf.onChange}
+                disabled={disabled}
+              />
             </Field>
           );
         }
@@ -151,7 +301,7 @@ export function DocTypeFieldInput({
           field.fieldtype === 'Text Editor'
         ) {
           return (
-            <Field label={labelNode} hint={field.description} error={errorMsg}>
+            <Field label={labelNode} error={errorMsg}>
               <Textarea
                 value={stringVal}
                 onChange={(e) => rhf.onChange(e.target.value)}

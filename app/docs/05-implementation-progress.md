@@ -116,3 +116,35 @@
   - [x] Tạo danh sách trường trọng tâm (`DOCTYPE_VISIBLE_FIELDS` trong `field-visibility.ts`) cho các DocType ERPNext/Frappe nhiều trường thừa (`Asset`: 82 → ~19 trường, `User`: 100+ → 11 trường, `Asset Maintenance`, `Asset Maintenance Log`) và ẩn trường hệ thống `amended_from` / `naming_series` trên tất cả DocType.
   - [x] Bật `allow_on_submit = 1` cho các trường mô tả công trình/thiết bị PAAMS trên `Asset` (`paams_loai_cong_trinh`, `paams_dien_tich_san`, `paams_so_phong`, `paams_nam_su_dung`, `paams_serial_no`) + chạy `bench migrate` + `export-fixtures`.
   - [x] Kiểm tra `pnpm lint` (0 lỗi), `pnpm test` (**210/210 passed**), `bench run-tests` (**24/24 passed**) và push lên PR #2.
+
+---
+
+## Phase 5 — Audit Remediation & Data Model Refactor (P0 → P2) — HOÀN THÀNH
+
+> Khắc phục toàn bộ các điểm thiếu/sai/đứt gãy từ báo cáo thẩm định Ban Lãnh đạo UBND & Solution Architect ([report/paams-business-architecture-audit.md](../../report/paams-business-architecture-audit.md)).
+
+- [x] **P5.1 (P0) Sửa lỗi Cron Review, chống spam & bổ sung Scanners P2**
+  - [x] Nâng cấp `paams.review.common.create_task_ex` trả về `(task_name, is_new)`, chặn spam `Notification Log` hằng ngày lên `PAAMS Leader` ở `scan_lease_expiry` & `scan_maintenance_due`.
+  - [x] Sửa `scan_cpi_milestone` (mốc cố định `add_months(ngay_bat_dau, 57)`) và `scan_idle_land` (dùng `PAAMS Land Parcel.vacant_since_date` thay cho `modified` và mốc cố định `vacant_since + idle_days`) — triệt tiêu bug đẻ trùng task mỗi ngày.
+  - [x] Đặt `han_hoan_thanh = get_last_day(ref_date)` và `nguoi_phu_trach` trên `PAAMS Inventory Campaign`; thêm hook tự đóng `PAAMS Review Task` khi đợt kiểm kê `Hoan_Thanh` hoặc sự cố đã xác minh không cần sửa.
+  - [x] Bổ sung 2 job quét P2 vào `paams.review.tasks` & `hooks.py`: `scan_overdue_rent` (nợ tiền thuê quá hạn) và `scan_60_day_deadlines` (mốc 60 ngày thu hồi & 60 ngày khắc phục bỏ hoang Đ.24).
+- [x] **P5.2 (P0) Chuẩn hóa Workflow phê duyệt & Chốt chặn pháp lý**
+  - [x] Cập nhật Workflow `Vòng đời hợp đồng` (`PAAMS Land Lease`): `Dự thảo → Chờ duyệt ký (Land Officer) → Hiệu lực (Leader duyệt ký)` và `Hiệu lực → Chờ duyệt thanh lý (Land Officer) → Thanh lý (Leader duyệt)`.
+  - [x] Thêm Workflow `Duyệt kế hoạch bảo trì lớn` cho `Asset Maintenance` (vượt `PAAMS Settings.big_plan_threshold` bắt buộc trình `PAAMS Leader` duyệt).
+  - [x] Khóa `before_submit` trên `PAAMS Land Violation`: chặn `PAAMS Leader` ban hành QĐ xử phạt khi vượt trần thẩm quyền cấp xã (`Escalate_To_Provincial_Chairman`) và chặn xử phạt trên thửa `Origin_Unverified` / `Encroached_Pre2014` chưa hoàn thành `PAAMS Land Origin Review`.
+  - [x] Siết chặt `PAAMS Land Lease`: chỉ cho thuê thửa `Active_5Percent_Fund` + `Vacant_Clean`, đọc `MAX_LEASE_YEARS` từ `PAAMS Legal Policy`, tự sinh `rent_schedule` theo năm, bắt buộc kiểm tra kép (nợ = 0 + `PAAMS Lease Handover` đã Submit) khi thanh lý; tự chuyển `Expired_Unreturned` khi hết hạn chưa bàn giao/còn nợ.
+  - [x] Khóa thẩm quyền duyệt chuyển thiết bị sang `Đã thanh lý` trên `Asset` chỉ dành cho `PAAMS Leader` / `PAAMS Admin`.
+- [x] **P5.3 (P1) Hoàn thiện `Asset Conversion`, `PAAMS Incident`, Dời lịch & QR**
+  - [x] Hoàn thiện `PAAMS Land Status Change`: tự sinh bản ghi `Asset` khi `chuyen_sang_cong_trinh = 1` và liên kết `converted_asset`, tự mở `PAAMS Land Origin Review` khi `Encroached_Pre2014`, chặn biến động khi đang có HĐ hiệu lực, và bổ sung `on_cancel` hoàn lại trạng thái/diện tích thửa đất.
+  - [x] Sửa `PAAMS Incident` sinh đợt bảo trì đột xuất (`Asset Maintenance Log`) và liên kết vào `bao_tri_dot_xuat` để chảy chung luồng D2.3 & D2.4.
+  - [x] Đồng bộ `paams_ngay_du_kien_moi → due_date` trong `validate_maintenance_log` và sửa `paams_qr_code_url` trỏ đúng route React UI (`/#/equipment?search=...`, `/#/infra?search=...`).
+- [x] **P5.4 (P2) Chuẩn hóa Data Model & Custom Fields**
+  - [x] `PAAMS Land Parcel`: thêm `vacant_since_date`, `vi_tri_mo_ta`, `failed_auction_count` (read-only), đồng bộ 2 chiều `is_rice_land` theo `loai_dat`.
+  - [x] `PAAMS Land Lease`: thêm `so_hop_dong`, `tu_dau_gia` (`Link → PAAMS Land Auction`), `ben_thue_lessee` (`Link → PAAMS Lessee`, chặn người bị cấm ĐG), `dien_tich_cho_thue`, nâng `sdt_ben_thue` & `dia_chi_ben_thue` lên `permlevel=1`.
+  - [x] `PAAMS Land Auction`: tự tính `gia_khoi_diem` từ `bang_gia × he_so_k × dien_tich`, tính `failed_auction_count` tự động từ DB (`read_only=1`), bổ sung `ngay_to_chuc`, `so_qd_phe_duyet_pa`, `so_qd_cong_nhan_kq`.
+  - [x] `PAAMS Land Violation`: thêm `dien_tich_vi_pham_m2` (validate `<= parcel.dien_tich`, tự quy đổi `ha`), `ngay_lap_bien_ban`, `so_quyet_dinh_xu_phat`, `trang_thai_chap_hanh`, `so_bien_lai_nop_phat`.
+  - [x] `Asset` Custom Fields: đặt `paams_loai` `reqd=1`, `paams_muc_xuong_cap` `read_only=1`, bổ sung `paams_dia_chi`, `paams_don_vi_quan_ly`, `paams_model`, `paams_nguon_hinh_thanh` + export `fixtures/custom_field.json`.
+- [x] **P5.5 (P1/P2) Hoàn thiện Frontend Routes, Sidebar, Labels & Kiểm thử**
+  - [x] Bổ sung 9 màn hình còn thiếu trong `AppRoutes.tsx` & `nav-items.ts`: `/condition-assessments`, `/asset-movements`, `/audit-logs` (P1) và `/land-lessees`, `/land-origin-reviews`, `/land-inspections`, `/land-handovers`, `/land-price-tables`, `/land-k-factors` (P2); cập nhật `field-visibility.ts` & `labels-vi.ts`.
+  - [x] Đồng bộ `require/README.md` về mốc thời hạn thuê tối đa 10 năm theo Luật Đất đai 2024.
+  - [x] Bổ sung bộ test `test_phase5_audit_remediation.py` và kiểm chứng toàn bộ: `bench migrate` + `export-fixtures` OK, **29/29 backend tests OK**, frontend **0 lint errors, 16/16 files, 210/210 tests passed**.

@@ -1,20 +1,68 @@
 import frappe
 from frappe.model.document import Document
-from frappe.utils import date_diff, getdate
-
-MAX_LEASE_TERM_YEARS = 10.0
+from frappe.utils import date_diff, getdate, nowdate
+from paams.paams_core.policy import get_value
 
 
 class PAAMSLandLease(Document):
     def validate(self):
         self._sync_location()
+        self._sync_lessee_info()
+        self._validate_parcel_eligibility()
         self._validate_dates_and_terms()
+        self._auto_generate_rent_schedule()
         self._validate_rent_schedule()
         self._validate_no_overlapping_active_lease()
 
     def _sync_location(self):
         if self.thua_dat and not self.dia_ban:
             self.dia_ban = frappe.db.get_value("PAAMS Land Parcel", self.thua_dat, "dia_ban")
+
+    def _sync_lessee_info(self):
+        lessee_id = self.get("ben_thue_lessee")
+        if lessee_id and frappe.db.exists("PAAMS Lessee", lessee_id):
+            lessee = frappe.get_doc("PAAMS Lessee", lessee_id)
+            if lessee.is_auction_banned:
+                frappe.throw(
+                    f"Cá nhân {lessee.ho_ten} ({lessee.name}) đang trong thời hạn bị cấm đấu giá / thuê đất công ích "
+                    f"(đến {lessee.ban_until_date or 'không xác định'})."
+                )
+            self.ben_thue = lessee.ho_ten
+            self.cccd_ben_thue = lessee.cccd
+            self.sdt_ben_thue = lessee.sdt
+            self.dia_chi_ben_thue = lessee.dia_chi_thuong_tru
+            self.is_local_individual = lessee.is_local_individual
+
+    def _validate_parcel_eligibility(self):
+        if not self.thua_dat or self.docstatus != 0:
+            return
+        parcel = frappe.db.get_value(
+            "PAAMS Land Parcel",
+            self.thua_dat,
+            ["legal_status", "physical_status", "dien_tich_con_lai", "dien_tich"],
+            as_dict=True,
+        )
+        if not parcel:
+            return
+
+        if parcel.legal_status != "Active_5Percent_Fund":
+            frappe.throw(
+                f"Thửa đất {self.thua_dat} có trạng thái pháp lý '{parcel.legal_status}' — "
+                "chỉ được lập hợp đồng cho thuê đối với thửa thuộc quỹ đất 5% hợp lệ (Active_5Percent_Fund)."
+            )
+
+        if parcel.physical_status != "Vacant_Clean":
+            frappe.throw(
+                f"Thửa đất {self.thua_dat} hiện đang ở trạng thái '{parcel.physical_status}' — "
+                "chỉ được lập hợp đồng cho thuê đối với đất sạch đang trống (Vacant_Clean)."
+            )
+
+        area = float(self.get("dien_tich_cho_thue") or 0)
+        avail = float(parcel.dien_tich_con_lai if parcel.dien_tich_con_lai is not None else (parcel.dien_tich or 0))
+        if area > 0 and area > avail:
+            frappe.throw(
+                f"Diện tích cho thuê ({area} m²) vượt quá diện tích quỹ 5% còn lại của thửa đất ({avail} m²)."
+            )
 
     def _validate_dates_and_terms(self):
         start = getdate(self.ngay_bat_dau)
@@ -25,10 +73,11 @@ class PAAMSLandLease(Document):
         days = date_diff(end, start)
         self.lease_term_years = round(days / 365.25, 2)
 
-        # BR-L02: Thời hạn cho thuê đất công ích <= 10 năm, trả tiền hằng năm
-        if self.lease_term_years > MAX_LEASE_TERM_YEARS:
+        # BR-L02: Thời hạn cho thuê đất công ích <= MAX_LEASE_YEARS (từ PAAMS Legal Policy)
+        max_years = float(get_value("MAX_LEASE_YEARS", on_date=start, default=10.0))
+        if self.lease_term_years > max_years:
             frappe.throw(
-                f"Thời hạn thuê đất công ích ({self.lease_term_years} năm) vượt quá giới hạn pháp lý tối đa 10 năm (Đ.179 LĐĐ 2024)."
+                f"Thời hạn thuê đất công ích ({self.lease_term_years} năm) vượt quá giới hạn pháp lý tối đa {int(max_years)} năm (Đ.179 LĐĐ 2024)."
             )
 
         if self.payment_mode != "Annual":
@@ -40,6 +89,27 @@ class PAAMSLandLease(Document):
 
         if (self.gia_thue_nam or 0) <= 0:
             frappe.throw("Giá thuê hằng năm phải lớn hơn 0.")
+
+    def _auto_generate_rent_schedule(self):
+        if self.docstatus != 0 or self.rent_schedule:
+            return
+        if not self.ngay_bat_dau or not self.ngay_het_han or not self.gia_thue_nam:
+            return
+        start = getdate(self.ngay_bat_dau)
+        end = getdate(self.ngay_het_han)
+        for yr in range(start.year, end.year + 1):
+            due = start if yr == start.year else getdate(f"{yr}-03-31")
+            if due > end:
+                break
+            self.append(
+                "rent_schedule",
+                {
+                    "ky_thu": str(yr),
+                    "han_nop": due,
+                    "so_tien_phai_nop": self.gia_thue_nam,
+                    "trang_thai": "Chua_Nop",
+                },
+            )
 
     def _validate_rent_schedule(self):
         # BR-L09: Chặn chuyển Da_Nop nếu thiếu so_bien_lai_nsnn; Mien_Giam bắt buộc rent_exemption_decision_id
@@ -71,6 +141,20 @@ class PAAMSLandLease(Document):
                 "Không thể tạo hoặc kích hoạt thêm hợp đồng thứ hai."
             )
 
+    def _has_clean_handover(self) -> bool:
+        if not frappe.db.exists("DocType", "PAAMS Lease Handover"):
+            return True
+        return bool(
+            frappe.db.exists(
+                "PAAMS Lease Handover",
+                {
+                    "hop_dong": self.name,
+                    "loai_ban_giao": "Thu_Hoi_Mat_Bang_Sach",
+                    "docstatus": 1,
+                },
+            )
+        )
+
     def on_submit(self):
         self._update_parcel_status("Leased")
 
@@ -78,17 +162,29 @@ class PAAMSLandLease(Document):
         self._validate_rent_schedule()
         state = getattr(self, "workflow_state", None)
         if state in ("Hết hạn", "Thanh lý", "Lưu trữ"):
-            # Kiểm tra nợ chưa nộp trước khi đóng/thanh lý
             unpaid = [
                 row.ky_thu
                 for row in (self.rent_schedule or [])
                 if row.trang_thai in ("Chua_Nop", "Qua_Han")
             ]
-            if unpaid and state == "Thanh lý":
-                frappe.throw(
-                    f"Không thể thanh lý hợp đồng khi còn kỳ thu chưa nộp NSNN: {', '.join(unpaid)}."
-                )
-            self._update_parcel_status("Vacant_Clean")
+            has_handover = self._has_clean_handover()
+
+            if state == "Thanh lý":
+                if unpaid:
+                    frappe.throw(
+                        f"Không thể thanh lý hợp đồng khi còn kỳ thu chưa nộp NSNN: {', '.join(unpaid)}."
+                    )
+                if not has_handover and self.ly_do_ket_thuc != "Thu_Hoi":
+                    frappe.throw(
+                        "Không thể thanh lý hợp đồng khi chưa có Biên bản bàn giao mặt bằng sạch "
+                        "(PAAMS Lease Handover đã Submit, BR-L11)."
+                    )
+                self._update_parcel_status("Vacant_Clean")
+            elif state == "Hết hạn":
+                if not unpaid and has_handover:
+                    self._update_parcel_status("Vacant_Clean")
+                else:
+                    self._update_parcel_status("Expired_Unreturned")
 
     def on_cancel(self):
         self._update_parcel_status("Vacant_Clean")
@@ -99,4 +195,6 @@ class PAAMSLandLease(Document):
         parcel = frappe.get_doc("PAAMS Land Parcel", self.thua_dat)
         parcel.flags.allow_physical_status_change = True
         parcel.physical_status = new_status
+        if new_status == "Vacant_Clean" and hasattr(parcel, "vacant_since_date"):
+            parcel.vacant_since_date = nowdate()
         parcel.save(ignore_permissions=True)

@@ -98,7 +98,7 @@ flowchart LR
 
 | Mã | Chức năng | Mô tả | Tác nhân |
 | --- | --- | --- | --- |
-| D1.3.1 | Lập dự thảo hợp đồng | Chọn thửa đất, nhập người thuê, thời hạn, giá thuê. Thời hạn mỗi chu kỳ tối đa 5 năm | Cán bộ địa chính |
+| D1.3.1 | Lập dự thảo hợp đồng | Chọn thửa đất, nhập người thuê, thời hạn, giá thuê. Thời hạn mỗi chu kỳ tối đa 10 năm (theo Đ.179 Luật Đất đai 2024; điều chỉnh đơn giá CPI theo chu kỳ 5 năm) | Cán bộ địa chính |
 | D1.3.2 | Ký và kích hoạt hợp đồng | Chuyển hợp đồng sang hiệu lực. Thửa đất tự chuyển sang "đang cho thuê". Một thửa chỉ có một hợp đồng hiệu lực tại một thời điểm | Cán bộ địa chính |
 | D1.3.3 | Tra cứu hợp đồng | Lọc theo trạng thái, người thuê, thửa đất, khoảng ngày hết hạn | Cán bộ địa chính, Lãnh đạo |
 | D1.3.4 | Theo dõi tiền thuê | Ghi nhận số tiền phải nộp và trạng thái đã nộp hoặc chưa nộp. Không kết nối kho bạc | Cán bộ địa chính |

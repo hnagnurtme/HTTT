@@ -6,7 +6,7 @@ def build_dedup_key(reference_doctype: str, reference_name: str, level: str, due
     return f"{reference_doctype}|{reference_name}|{level}|{due_date}"
 
 
-def create_task(
+def create_task_ex(
     *,
     task_type: str,
     reference_doctype: str,
@@ -18,15 +18,15 @@ def create_task(
     escalated_to_leader: bool = False,
     notes: str | None = None,
     subject: str | None = None,
-) -> str:
+) -> tuple[str, bool]:
     """Idempotently create a PAAMS Review Task keyed by dedup_key.
 
-    Returns the existing or newly created PAAMS Review Task name.
+    Returns (task_name, is_new).
     """
     dedup_key = build_dedup_key(reference_doctype, reference_name, level, due_date)
     existing = frappe.db.get_value("PAAMS Review Task", {"dedup_key": dedup_key}, "name")
     if existing:
-        return existing
+        return existing, False
 
     doc = frappe.get_doc(
         {
@@ -49,7 +49,7 @@ def create_task(
     except frappe.DuplicateEntryError:
         existing = frappe.db.get_value("PAAMS Review Task", {"dedup_key": dedup_key}, "name")
         if existing:
-            return existing
+            return existing, False
         raise
 
     if assigned_to:
@@ -72,4 +72,13 @@ def create_task(
             }
         ).insert(ignore_permissions=True)
 
-    return doc.name
+    return doc.name, True
+
+
+def create_task(**kwargs) -> str:
+    """Idempotently create a PAAMS Review Task keyed by dedup_key.
+
+    Returns the existing or newly created PAAMS Review Task name.
+    """
+    task_name, _ = create_task_ex(**kwargs)
+    return task_name

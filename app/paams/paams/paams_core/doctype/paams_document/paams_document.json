@@ -53,9 +53,10 @@
    "fieldtype": "Column Break"
   },
   {
+   "description": "Tệp lưu trữ nội bộ có kiểm soát truy cập — chỉ cán bộ đã đăng nhập và có quyền địa bàn mới xem hoặc tải được.",
    "fieldname": "file",
    "fieldtype": "Attach",
-   "label": "Tệp đính kèm (Private)"
+   "label": "Tệp đính kèm"
   },
   {
    "fieldname": "sha256",

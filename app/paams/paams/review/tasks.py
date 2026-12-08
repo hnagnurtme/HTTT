@@ -1,6 +1,6 @@
 import frappe
-from frappe.utils import date_diff, getdate, nowdate
-from paams.review.common import create_task
+from frappe.utils import add_days, add_months, date_diff, get_last_day, getdate, nowdate
+from paams.review.common import create_task_ex
 
 
 def _get_settings():
@@ -86,7 +86,7 @@ def scan_lease_expiry(today=None) -> list[str]:
             continue
 
         assignee = _find_assignee_for_role_and_location("PAAMS Land Officer", lease.dia_ban)
-        task_name = create_task(
+        task_name, is_new = create_task_ex(
             task_type="Lease_Expiry",
             reference_doctype="PAAMS Land Lease",
             reference_name=lease.name,
@@ -99,7 +99,7 @@ def scan_lease_expiry(today=None) -> list[str]:
         )
         created_tasks.append(task_name)
 
-        if escalate:
+        if escalate and is_new:
             leader = _find_assignee_for_role_and_location("PAAMS Leader")
             if leader and leader != assignee:
                 frappe.get_doc(
@@ -152,7 +152,7 @@ def scan_maintenance_due(today=None) -> list[str]:
 
         location = frappe.db.get_value("Asset", log.asset_name, "location") if log.asset_name else None
         assignee = _find_assignee_for_role_and_location("PAAMS Asset Officer", location)
-        task_name = create_task(
+        task_name, is_new = create_task_ex(
             task_type="Maintenance_Due",
             reference_doctype="Asset Maintenance Log",
             reference_name=log.name,
@@ -165,7 +165,7 @@ def scan_maintenance_due(today=None) -> list[str]:
         )
         created_tasks.append(task_name)
 
-        if escalate:
+        if escalate and is_new:
             leader = _find_assignee_for_role_and_location("PAAMS Leader")
             if leader and leader != assignee:
                 frappe.get_doc(
@@ -240,29 +240,34 @@ def open_periodic_campaign(today=None) -> list[str]:
                 }
             )
 
-        campaign = frappe.get_doc(
-            {
-                "doctype": "PAAMS Inventory Campaign",
-                "ky": ky,
-                "loai_ky": period_type,
-                "dia_ban": loc,
-                "ngay_lap": ref_date,
-                "trang_thai": "Dang_Ra_Soat",
-                "inventory_items": items,
-            }
-        ).insert(ignore_permissions=True)
+        assignee = _find_assignee_for_role_and_location("PAAMS Land Officer", loc)
+        campaign_due = get_last_day(ref_date)
+        campaign_payload = {
+            "doctype": "PAAMS Inventory Campaign",
+            "ky": ky,
+            "loai_ky": period_type,
+            "dia_ban": loc,
+            "ngay_lap": ref_date,
+            "trang_thai": "Dang_Ra_Soat",
+            "inventory_items": items,
+        }
+        if frappe.db.has_column("PAAMS Inventory Campaign", "han_hoan_thanh"):
+            campaign_payload["han_hoan_thanh"] = campaign_due
+        if frappe.db.has_column("PAAMS Inventory Campaign", "nguoi_phu_trach") and assignee:
+            campaign_payload["nguoi_phu_trach"] = assignee
+
+        campaign = frappe.get_doc(campaign_payload).insert(ignore_permissions=True)
         created_campaigns.append(campaign.name)
 
-        assignee = _find_assignee_for_role_and_location("PAAMS Land Officer", loc)
-        create_task(
+        create_task_ex(
             task_type="Periodic_Inventory",
             reference_doctype="PAAMS Inventory Campaign",
             reference_name=campaign.name,
             level="Thong_Bao",
-            due_date=ref_date,
+            due_date=campaign_due,
             dia_ban=loc,
             assigned_to=assignee,
-            notes=f"Đợt kiểm kê định kỳ {ky} địa bàn {loc} ({len(parcels)} thửa đất, {len(assets)} tài sản).",
+            notes=f"Đợt kiểm kê định kỳ {ky} địa bàn {loc} ({len(parcels)} thửa đất, {len(assets)} tài sản). Hạn hoàn thành: {campaign_due}.",
         )
 
     return created_campaigns
@@ -288,49 +293,162 @@ def scan_cpi_milestone(today=None) -> list[str]:
     for lease in leases:
         if not lease.ngay_bat_dau:
             continue
-        elapsed_months = date_diff(ref_date, getdate(lease.ngay_bat_dau)) / 30.4375
-        if elapsed_months >= remind_month:
+        milestone_date = getdate(add_months(getdate(lease.ngay_bat_dau), remind_month))
+        if ref_date >= milestone_date:
+            elapsed_months = date_diff(ref_date, getdate(lease.ngay_bat_dau)) / 30.4375
             assignee = _find_assignee_for_role_and_location("PAAMS Land Officer", lease.dia_ban)
-            tname = create_task(
+            tname, _ = create_task_ex(
                 task_type="CPI_Milestone",
                 reference_doctype="PAAMS Land Lease",
                 reference_name=lease.name,
                 level="Canh_Bao",
-                due_date=ref_date,
+                due_date=milestone_date,
                 dia_ban=lease.dia_ban,
                 assigned_to=assignee,
-                notes=f"Hợp đồng {lease.name} đã đạt tháng thứ {int(elapsed_months)} (≥ {remind_month}) — cần rà soát điều chỉnh đơn giá theo CPI chu kỳ 5 năm (Đ.32 NĐ 103/2024).",
+                notes=f"Hợp đồng {lease.name} đã đạt tháng thứ {int(elapsed_months)} (mốc {milestone_date}) — cần rà soát điều chỉnh đơn giá theo CPI chu kỳ 5 năm (Đ.32 NĐ 103/2024).",
             )
             created.append(tname)
     return created
 
 
 def scan_idle_land(today=None) -> list[str]:
-    """Phase 2: Phát hiện thửa đất Vacant_Clean để trống > idle_land_days (mặc định 90 ngày)."""
+    """Phase 2: Phát hiện thửa đất Vacant_Clean để trống > idle_land_days (dùng vacant_since_date, không dùng modified)."""
     ref_date = getdate(today or nowdate())
     settings = _get_settings()
     idle_days = int(settings.get("idle_land_days") or 90)
 
+    has_vacant_col = frappe.db.has_column("PAAMS Land Parcel", "vacant_since_date")
+    fields = ["name", "dia_ban", "creation"]
+    if has_vacant_col:
+        fields.append("vacant_since_date")
+
     parcels = frappe.get_all(
         "PAAMS Land Parcel",
         filters={"legal_status": "Active_5Percent_Fund", "physical_status": "Vacant_Clean"},
-        fields=["name", "dia_ban", "modified"],
+        fields=fields,
     )
 
     created: list[str] = []
     for p in parcels:
-        vacant_days = date_diff(ref_date, getdate(p.modified))
+        vacant_since = getdate(p.get("vacant_since_date") or p.creation)
+        vacant_days = date_diff(ref_date, vacant_since)
         if vacant_days >= idle_days:
+            threshold_date = add_days(vacant_since, idle_days)
             assignee = _find_assignee_for_role_and_location("PAAMS Land Officer", p.dia_ban)
-            tname = create_task(
+            tname, _ = create_task_ex(
                 task_type="Idle_Land",
                 reference_doctype="PAAMS Land Parcel",
                 reference_name=p.name,
                 level="Canh_Bao",
-                due_date=ref_date,
+                due_date=threshold_date,
                 dia_ban=p.dia_ban,
                 assigned_to=assignee,
-                notes=f"Thửa đất sạch {p.name} để trống {vacant_days} ngày (≥ {idle_days} ngày) chưa có phương án đấu giá.",
+                notes=f"Thửa đất sạch {p.name} để trống {vacant_days} ngày kể từ {vacant_since} (≥ {idle_days} ngày) chưa có phương án đấu giá.",
             )
             created.append(tname)
+    return created
+
+
+def scan_overdue_rent(today=None) -> list[str]:
+    """Phase 5 (P2): Quét các kỳ thu tiền thuê đất quá hạn chưa nộp NSNN trên hợp đồng đang Hiệu lực."""
+    ref_date = getdate(today or nowdate())
+    lease_filters = {"docstatus": 1}
+    if frappe.db.has_column("PAAMS Land Lease", "workflow_state"):
+        lease_filters["workflow_state"] = "Hiệu lực"
+
+    active_leases = frappe.get_all(
+        "PAAMS Land Lease",
+        filters=lease_filters,
+        fields=["name", "dia_ban"],
+    )
+    if not active_leases:
+        return []
+
+    lease_loc = {l.name: l.dia_ban for l in active_leases}
+    overdue_rows = frappe.get_all(
+        "PAAMS Rent Schedule",
+        filters={
+            "parent": ["in", list(lease_loc.keys())],
+            "parenttype": "PAAMS Land Lease",
+            "trang_thai": ["in", ["Chua_Nop", "Qua_Han"]],
+            "han_nop": ["<", ref_date],
+        },
+        fields=["parent", "ky_thu", "han_nop", "so_tien_phai_nop"],
+    )
+
+    created: list[str] = []
+    for row in overdue_rows:
+        loc = lease_loc.get(row.parent)
+        assignee = _find_assignee_for_role_and_location("PAAMS Land Officer", loc)
+        tname, _ = create_task_ex(
+            task_type="Compliance_Notice",
+            reference_doctype="PAAMS Land Lease",
+            reference_name=row.parent,
+            level="Qua_Han",
+            due_date=row.han_nop,
+            dia_ban=loc,
+            assigned_to=assignee,
+            escalated_to_leader=True,
+            notes=f"Hợp đồng {row.parent} quá hạn nộp tiền thuê kỳ {row.ky_thu} (hạn {row.han_nop}, số tiền {row.so_tien_phai_nop}).",
+        )
+        created.append(tname)
+    return created
+
+
+def scan_60_day_deadlines(today=None) -> list[str]:
+    """Phase 5 (P2): Quét mốc 60 ngày thông báo thu hồi đất & mốc 60 ngày khắc phục bỏ hoang Đ.24."""
+    ref_date = getdate(today or nowdate())
+    created: list[str] = []
+
+    if frappe.db.exists("DocType", "PAAMS Land Recovery"):
+        recoveries = frappe.get_all(
+            "PAAMS Land Recovery",
+            filters={"docstatus": 1},
+            fields=["name", "thua_dat", "dia_ban", "ngay_du_kien_thu_hoi"],
+        )
+        for rec in recoveries:
+            if not rec.ngay_du_kien_thu_hoi:
+                continue
+            days_left = date_diff(getdate(rec.ngay_du_kien_thu_hoi), ref_date)
+            if 0 <= days_left <= 15:
+                assignee = _find_assignee_for_role_and_location("PAAMS Land Officer", rec.dia_ban)
+                tname, _ = create_task_ex(
+                    task_type="Compliance_Notice",
+                    reference_doctype="PAAMS Land Recovery",
+                    reference_name=rec.name,
+                    level="Sap_Den_Han",
+                    due_date=rec.ngay_du_kien_thu_hoi,
+                    dia_ban=rec.dia_ban,
+                    assigned_to=assignee,
+                    notes=f"Hồ sơ thu hồi {rec.name} (thửa {rec.thua_dat}) còn {days_left} ngày đến ngày dự kiến thu hồi ({rec.ngay_du_kien_thu_hoi}).",
+                )
+                created.append(tname)
+
+    if frappe.db.exists("DocType", "PAAMS Land Violation"):
+        violations = frappe.get_all(
+            "PAAMS Land Violation",
+            filters={
+                "docstatus": ["<", 2],
+                "nhom_vi_pham": "Bo_Hoang_D24",
+                "is_force_majeure": 0,
+                "da_chuyen_thu_hoi_d81": 0,
+                "ngay_het_han_60_ngay": ["<", ref_date],
+            },
+            fields=["name", "thua_dat", "dia_ban", "ngay_het_han_60_ngay"],
+        )
+        for v in violations:
+            assignee = _find_assignee_for_role_and_location("PAAMS Land Officer", v.dia_ban)
+            tname, _ = create_task_ex(
+                task_type="Compliance_Notice",
+                reference_doctype="PAAMS Land Violation",
+                reference_name=v.name,
+                level="Qua_Han",
+                due_date=v.ngay_het_han_60_ngay,
+                dia_ban=v.dia_ban,
+                assigned_to=assignee,
+                escalated_to_leader=True,
+                notes=f"Hồ sơ bỏ hoang Đ.24 {v.name} (thửa {v.thua_dat}) đã quá hạn 60 ngày khắc phục ({v.ngay_het_han_60_ngay}) — cần kiểm tra thực địa và xem xét thu hồi K.7 Đ.81.",
+            )
+            created.append(tname)
+
     return created

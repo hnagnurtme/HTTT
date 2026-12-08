@@ -17,9 +17,12 @@
   "section_status",
   "legal_status",
   "physical_status",
+  "vacant_since_date",
+  "failed_auction_count",
   "allow_red_book",
   "column_break_status",
   "converted_asset",
+  "vi_tri_mo_ta",
   "geolocation",
   "ghi_chu"
  ],
@@ -115,6 +118,19 @@
    "read_only": 1
   },
   {
+   "fieldname": "vacant_since_date",
+   "fieldtype": "Date",
+   "label": "Ngày bắt đầu trống",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "failed_auction_count",
+   "fieldtype": "Int",
+   "label": "Số lần ĐG không thành (tổng hợp)",
+   "read_only": 1
+  },
+  {
    "default": "0",
    "fieldname": "allow_red_book",
    "fieldtype": "Check",
@@ -131,6 +147,11 @@
    "label": "Công trình sau chuyển đổi",
    "options": "Asset",
    "read_only": 1
+  },
+  {
+   "fieldname": "vi_tri_mo_ta",
+   "fieldtype": "Small Text",
+   "label": "Mô tả vị trí / Tứ cận"
   },
   {
    "fieldname": "geolocation",

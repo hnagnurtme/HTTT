@@ -39,6 +39,8 @@ scheduler_events = {
         "paams.review.tasks.open_periodic_campaign",
         "paams.review.tasks.scan_cpi_milestone",
         "paams.review.tasks.scan_idle_land",
+        "paams.review.tasks.scan_overdue_rent",
+        "paams.review.tasks.scan_60_day_deadlines",
     ],
     "weekly": [
         "paams.paams_core.integrity.verify_documents_integrity",
@@ -61,5 +63,11 @@ doc_events = {
     "PAAMS Land Lease": {
         "on_update_after_submit": "paams.review.hooks.close_tasks_if_lease_ended",
         "on_cancel": "paams.review.hooks.close_tasks_if_lease_ended",
+    },
+    "PAAMS Inventory Campaign": {
+        "on_update": "paams.review.hooks.close_tasks_if_campaign_done",
+    },
+    "PAAMS Incident": {
+        "on_update": "paams.review.hooks.close_tasks_if_incident_resolved",
     },
 }
