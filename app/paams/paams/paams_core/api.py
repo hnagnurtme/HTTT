@@ -3,6 +3,8 @@ import urllib.error
 import urllib.request
 
 import frappe
+from paams.paams_core.rent import classify_rent_row
+from paams.paams_core.permissions import count_permitted, get_list_all, require_paams_user
 from frappe.utils import cint, date_diff, getdate, nowdate
 
 VN_ADMIN_API_BASE = "https://provinces.open-api.vn/api/v2"
@@ -17,12 +19,13 @@ def get_csrf_token() -> str:
 @frappe.whitelist()
 def get_dashboard_summary(location: str | None = None) -> dict:
     """Return rich executive KPI, finance, breakdown, and action-queue summary for PAAMS HomePage."""
+    require_paams_user()
     loc_filter = {"dia_ban": location} if location else {}
     asset_loc_filter = {"location": location} if location else {}
     today = getdate(nowdate())
 
     # 1. Land Parcels breakdown & by_location
-    parcels = frappe.get_all(
+    parcels = get_list_all(
         "PAAMS Land Parcel",
         filters=loc_filter,
         fields=["name", "dia_ban", "dien_tich", "dien_tich_con_lai", "legal_status", "physical_status"],
@@ -62,7 +65,7 @@ def get_dashboard_summary(location: str | None = None) -> dict:
     lease_filters = {**loc_filter, "docstatus": 1}
     if frappe.db.has_column("PAAMS Land Lease", "workflow_state"):
         lease_filters["workflow_state"] = "Hiệu lực"
-    leases = frappe.get_all(
+    leases = get_list_all(
         "PAAMS Land Lease",
         filters=lease_filters,
         fields=["name", "ngay_het_han"],
@@ -86,7 +89,7 @@ def get_dashboard_summary(location: str | None = None) -> dict:
             expiry_buckets["safe"] += 1
 
     # 3. Finance: Rent collection NSNN & Maintenance cost & Violations
-    all_submitted_leases = frappe.get_all(
+    all_submitted_leases = get_list_all(
         "PAAMS Land Lease", filters={**loc_filter, "docstatus": 1}, pluck="name"
     )
     rent_paid = 0.0
@@ -99,16 +102,14 @@ def get_dashboard_summary(location: str | None = None) -> dict:
             filters={"parent": ["in", all_submitted_leases]},
             fields=["trang_thai", "so_tien_phai_nop", "tien_cham_nop", "han_nop"],
         )
-        for s in schedules:
-            amt = float(s.so_tien_phai_nop or 0)
-            if s.trang_thai == "Da_Nop":
+        for sched in schedules:
+            bucket, amt = classify_rent_row(sched, today)
+            if bucket == "paid":
                 rent_paid += amt
-            elif s.trang_thai == "Mien_Giam":
+            elif bucket == "exempt":
                 rent_exempt += amt
-            elif s.trang_thai == "Qua_Han" or (
-                s.trang_thai == "Chua_Nop" and s.han_nop and getdate(s.han_nop) < today
-            ):
-                rent_overdue += amt + float(s.tien_cham_nop or 0)
+            elif bucket == "overdue":
+                rent_overdue += amt
             else:
                 rent_unpaid += amt
 
@@ -123,7 +124,7 @@ def get_dashboard_summary(location: str | None = None) -> dict:
         asset_fields.append("paams_loai")
     if has_cond:
         asset_fields.append("paams_muc_xuong_cap")
-    assets = frappe.get_all("Asset", filters={**asset_loc_filter, "docstatus": ["<", 2]}, fields=asset_fields)
+    assets = get_list_all("Asset", filters={**asset_loc_filter, "docstatus": ["<", 2]}, fields=asset_fields)
     asset_total = len(assets)
     infra_count = 0
     equip_count = 0
@@ -141,9 +142,13 @@ def get_dashboard_summary(location: str | None = None) -> dict:
         elif a.get("paams_loai") == "Thiet_bi":
             equip_count += 1
 
-    maint_logs = frappe.get_all(
+    maint_filters: dict = {"docstatus": ["<", 2]}
+    if location:
+        loc_assets = get_list_all("Asset", filters={"location": location}, pluck="name")
+        maint_filters["asset_name"] = ["in", loc_assets or ["__none__"]]
+    maint_logs = get_list_all(
         "Asset Maintenance Log",
-        filters={"docstatus": ["<", 2]},
+        filters=maint_filters,
         fields=["maintenance_status", "due_date", "paams_chi_phi"],
     )
     maint_status = {"planned": 0, "overdue": 0, "completed": 0}
@@ -161,55 +166,63 @@ def get_dashboard_summary(location: str | None = None) -> dict:
             maint_status["planned"] += 1
 
     open_incidents = (
-        frappe.db.count(
+        count_permitted(
             "PAAMS Incident", {**asset_loc_filter, "ket_luan": ["in", ["Cho_Xac_Minh", "Can_Sua"]]}
         )
         if frappe.db.exists("DocType", "PAAMS Incident")
         else 0
     )
     violations_open = (
-        frappe.db.count("PAAMS Land Violation", {**loc_filter, "docstatus": ["<", 2]})
+        count_permitted(
+            "PAAMS Land Violation",
+            {**loc_filter, "docstatus": ["<", 2], "trang_thai_chap_hanh": ["in", ["Chua_Nop_Phat", "Chuyen_Tinh"]]},
+        )
         if frappe.db.exists("DocType", "PAAMS Land Violation")
         else 0
     )
     violations_escalated = (
-        frappe.db.count(
+        count_permitted(
             "PAAMS Land Violation",
-            {**loc_filter, "docstatus": ["<", 2], "tham_quyen": "Escalate_To_Provincial_Chairman"},
+            {
+                **loc_filter,
+                "docstatus": ["<", 2],
+                "tham_quyen": "Escalate_To_Provincial_Chairman",
+                "trang_thai_chap_hanh": ["in", ["Chua_Nop_Phat", "Chuyen_Tinh"]],
+            },
         )
         if frappe.db.exists("DocType", "PAAMS Land Violation")
         else 0
     )
 
     # 5. Review tasks, Urgent queue, Campaigns & AI Digest
-    open_tasks = frappe.db.count("PAAMS Review Task", {**loc_filter, "status": ["in", ["Mo", "Dang_Xu_Ly"]]})
-    urgent_tasks = frappe.db.count(
+    open_tasks = count_permitted("PAAMS Review Task", {**loc_filter, "status": ["in", ["Mo", "Dang_Xu_Ly"]]})
+    urgent_tasks = count_permitted(
         "PAAMS Review Task",
         {**loc_filter, "status": ["in", ["Mo", "Dang_Xu_Ly"]], "level": ["in", ["Qua_Han", "Tre_Han", "Khan_Cap"]]},
     )
-    urgent_queue = frappe.get_all(
+    urgent_queue = get_list_all(
         "PAAMS Review Task",
         filters={**loc_filter, "status": ["in", ["Mo", "Dang_Xu_Ly"]]},
         fields=["name", "task_type", "level", "due_date", "reference_doctype", "reference_name", "dia_ban", "notes"],
         order_by="due_date asc",
         limit_page_length=6,
     )
-    active_campaigns = frappe.db.count("PAAMS Inventory Campaign", {**loc_filter, "trang_thai": "Dang_Ra_Soat"})
-    latest_campaigns = frappe.get_all(
+    active_campaigns = count_permitted("PAAMS Inventory Campaign", {**loc_filter, "trang_thai": "Dang_Ra_Soat"})
+    latest_campaigns = get_list_all(
         "PAAMS Inventory Campaign",
         filters=loc_filter,
         fields=["name", "ky", "dia_ban", "trang_thai", "ty_le_hoan_thanh", "so_sai_lech"],
         order_by="ngay_lap desc",
         limit_page_length=4,
     )
-    recent_digests = frappe.db.count("PAAMS AI Digest")
-    latest_digests = frappe.get_all(
+    recent_digests = count_permitted("PAAMS AI Digest")
+    latest_digests = get_list_all(
         "PAAMS AI Digest",
         fields=["name", "ngay_gui", "source", "model", "nguoi_nhan"],
         order_by="ngay_gui desc, creation desc",
         limit_page_length=1,
     )
-    documents_count = frappe.db.count("PAAMS Document", loc_filter)
+    documents_count = count_permitted("PAAMS Document", loc_filter)
 
     return {
         "land": {
@@ -335,6 +348,8 @@ def sync_vn_admin_locations(
         code = str(raw_code).strip()
         if not code:
             continue
+        if not code.isdigit():
+            frappe.throw(f"Mã tỉnh/thành không hợp lệ: {code!r}.")
         depth_q = "?depth=2" if with_wards else ""
         prov = _http_get_json(f"{VN_ADMIN_API_BASE}/p/{code}{depth_q}")
         prov_name = (prov.get("name") or "").strip()
@@ -415,6 +430,7 @@ def get_land_parcel_map_data(
     legal_status: str | None = None,
 ) -> dict:
     """Return land parcels with GeoJSON boundaries, location boundaries, and land-type rollups."""
+    require_paams_user()
     filters: dict = {}
     if location:
         filters["dia_ban"] = location
@@ -425,7 +441,7 @@ def get_land_parcel_map_data(
     if legal_status:
         filters["legal_status"] = legal_status
 
-    parcels = frappe.get_all(
+    parcels = get_list_all(
         "PAAMS Land Parcel",
         filters=filters,
         fields=[
@@ -455,7 +471,7 @@ def get_land_parcel_map_data(
         lease_filters: dict = {"thua_dat": ["in", parcel_names], "docstatus": 1}
         if frappe.db.has_column("PAAMS Land Lease", "workflow_state"):
             lease_filters["workflow_state"] = "Hiệu lực"
-        leases = frappe.get_all(
+        leases = get_list_all(
             "PAAMS Land Lease",
             filters=lease_filters,
             fields=["name", "thua_dat", "ben_thue", "ngay_bat_dau", "ngay_het_han", "gia_thue_nam"],
@@ -516,7 +532,7 @@ def get_land_parcel_map_data(
         b["remaining_area_m2"] = round(b["remaining_area_m2"], 1)
 
     loc_filters = {"name": location} if location else {}
-    locations = frappe.get_all(
+    locations = get_list_all(
         "Location",
         filters=loc_filters,
         fields=["name", "location_name", "parent_location", "is_group", "latitude", "longitude", "location"],
@@ -540,40 +556,43 @@ def get_land_parcel_map_data(
 @frappe.whitelist()
 def get_land_parcel_detail(parcel_name: str) -> dict:
     """Return consolidated profile of a single PAAMS Land Parcel and its related records."""
+    require_paams_user()
     if not parcel_name or not frappe.db.exists("PAAMS Land Parcel", parcel_name):
         frappe.throw(f"Không tìm thấy thửa đất '{parcel_name}'.")
 
-    parcel = frappe.get_doc("PAAMS Land Parcel", parcel_name).as_dict()
+    parcel_doc = frappe.get_doc("PAAMS Land Parcel", parcel_name)
+    parcel_doc.check_permission("read")
+    parcel = parcel_doc.as_dict()
 
-    leases = frappe.get_all(
+    leases = get_list_all(
         "PAAMS Land Lease",
         filters={"thua_dat": parcel_name, "docstatus": ["<", 2]},
         fields=["name", "ben_thue", "ngay_bat_dau", "ngay_het_han", "gia_thue_nam", "docstatus"],
         order_by="ngay_bat_dau desc",
         limit_page_length=20,
     )
-    status_changes = frappe.get_all(
+    status_changes = get_list_all(
         "PAAMS Land Status Change",
         filters={"thua_dat": parcel_name},
         fields=["name", "ngay_bien_dong", "hien_trang_cu", "hien_trang_moi", "ly_do", "docstatus"],
         order_by="ngay_bien_dong desc",
         limit_page_length=20,
     )
-    inspections = frappe.get_all(
+    inspections = get_list_all(
         "PAAMS Land Inspection",
         filters={"thua_dat": parcel_name},
         fields=["name", "ngay_kiem_tra", "is_rice_land", "phat_hien_vi_pham", "ghi_chu"],
         order_by="ngay_kiem_tra desc",
         limit_page_length=20,
     )
-    violations = frappe.get_all(
+    violations = get_list_all(
         "PAAMS Land Violation",
         filters={"thua_dat": parcel_name},
         fields=["name", "nhom_vi_pham", "muc_phat_de_xuat", "tham_quyen", "docstatus"],
         order_by="creation desc",
         limit_page_length=20,
     )
-    auctions = frappe.get_all(
+    auctions = get_list_all(
         "PAAMS Land Auction",
         filters={"thua_dat": parcel_name},
         fields=["name", "gia_khoi_diem", "so_nguoi_hop_le", "ket_qua_phien", "docstatus"],

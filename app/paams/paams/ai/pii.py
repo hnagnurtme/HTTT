@@ -1,11 +1,11 @@
 import re
 
 CCCD_PATTERN = re.compile(r"\b\d{12}\b")
-PHONE_PATTERN = re.compile(r"(?:\+84|0)(?:3|5|7|8|9)\d{8}\b")
+PHONE_PATTERN = re.compile(r"(?<![\w+])(?:\+84|0)(?:3|5|7|8|9)\d{8}(?!\d)")
 
 
 def mask_pii(text: str, extra_values: list[str] | None = None) -> tuple[str, dict[str, str]]:
-    """Mask PII (names, addresses, 12-digit CCCD, Vietnamese phone numbers) with reversible tokens."""
+    """Mask PII with reversible tokens: caller-supplied literals (names, addresses), 12-digit CCCD, VN phones."""
     token_map: dict[str, str] = {}
     masked = text or ""
     idx = 1

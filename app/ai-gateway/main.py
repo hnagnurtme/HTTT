@@ -1,9 +1,10 @@
 """Standalone FastAPI AI Gateway for PAAMS (PII masking & masked audit logging - DoD-7)."""
 
 import logging
+import os
 import re
 import uuid
-from fastapi import FastAPI
+from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel
 
 logging.basicConfig(level=logging.INFO)
@@ -12,7 +13,8 @@ logger = logging.getLogger("paams-ai-gateway")
 app = FastAPI(title="PAAMS AI Gateway", version="1.0.0")
 
 CCCD_RE = re.compile(r"\b\d{12}\b")
-PHONE_RE = re.compile(r"(?:\+84|0)(?:3|5|7|8|9)\d{8}\b")
+PHONE_RE = re.compile(r"(?<![\w+])(?:\+84|0)(?:3|5|7|8|9)\d{8}(?!\d)")
+GATEWAY_TOKEN = os.environ.get("PAAMS_GATEWAY_TOKEN", "")
 
 
 class DigestRequest(BaseModel):
@@ -32,7 +34,9 @@ def health():
 
 
 @app.post("/v1/digest")
-def create_digest(req: DigestRequest):
+def create_digest(req: DigestRequest, x_paams_token: str | None = Header(default=None)):
+    if GATEWAY_TOKEN and x_paams_token != GATEWAY_TOKEN:
+        raise HTTPException(status_code=401, detail="invalid token")
     request_id = str(uuid.uuid4())
     tasks = req.payload.get("tasks") or []
     sanitized_tasks = [

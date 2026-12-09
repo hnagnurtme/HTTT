@@ -23,6 +23,16 @@ def _local_hash_embedding(text: str, dim: int = EMBEDDING_DIM) -> list[float]:
     return [round(v / norm, 6) for v in vec]
 
 
+def _allowed_locations() -> list[str] | None:
+    """Locations the user is restricted to via User Permission; None = unrestricted."""
+    from frappe.core.doctype.user_permission.user_permission import get_user_permissions
+
+    if frappe.session.user == "Administrator" or "System Manager" in frappe.get_roles():
+        return None
+    perms = get_user_permissions(frappe.session.user).get("Location") or []
+    return [p.get("doc") for p in perms if p.get("doc")] or None
+
+
 def _vec_literal(vec: list[float]) -> str:
     return "[" + ",".join(f"{float(x):.6f}" for x in vec) + "]"
 
@@ -73,21 +83,36 @@ def search_chunks(
     if frappe.db.db_type != "postgres":
         return {"insufficient_evidence": True, "citations": [], "message": "pgvector không khả dụng."}
 
-    vec = query_embedding or _local_hash_embedding(query)
+    if query_embedding is not None and len(query_embedding) != EMBEDDING_DIM:
+        frappe.throw(f"query_embedding phải có đúng {EMBEDDING_DIM} chiều.")
+    # Nhúng truy vấn đã che PII, không nhúng văn bản gốc
+    vec = query_embedding or _local_hash_embedding(masked_query)
     vec_str = _vec_literal(vec)
-    limit = max(1, min(int(top_k or 5) * 3, 30))
+    limit = max(1, min(int(top_k or 5) * 10, 100))
 
-    if location:
+    # Phạm vi địa bàn lấy từ User Permission của người dùng, không tin tham số client
+    allowed = _allowed_locations()
+    scope = [location] if location else None
+    if allowed is not None:
+        scope = [loc for loc in (scope or allowed) if loc in allowed]
+        if not scope:
+            return {
+                "insufficient_evidence": True,
+                "citations": [],
+                "message": "Không tìm thấy căn cứ văn bản trong phạm vi quyền truy cập hiện tại.",
+            }
+
+    if scope:
         rows = frappe.db.sql(
             """
             SELECT id, source_doctype, source_name, page, content, location,
                    (1 - (embedding <=> %s::vector)) AS score
             FROM paams_chunk
-            WHERE location = %s
+            WHERE location IN %s
             ORDER BY embedding <=> %s::vector
             LIMIT %s;
             """,
-            (vec_str, location, vec_str, limit),
+            (vec_str, tuple(scope), vec_str, limit),
             as_dict=True,
         )
     else:

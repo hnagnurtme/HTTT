@@ -58,6 +58,9 @@ def record_footprint(
 @frappe.whitelist()
 def get_footprint_stats() -> dict:
     """Return aggregate AI observability metrics for governance & leader oversight."""
+    from paams.paams_core.permissions import require_paams_user
+
+    require_paams_user()
     rows = frappe.get_all(
         "PAAMS AI Footprint",
         fields=["operation_type", "status", "latency_ms", "pii_masked_count"],

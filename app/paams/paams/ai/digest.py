@@ -40,10 +40,14 @@ def score_task(task: dict) -> float:
 
 
 def _call_ai_gateway(gateway_url: str, model: str, payload: dict, timeout_s: int) -> dict:
+    headers = {"Content-Type": "application/json"}
+    token = frappe.conf.get("paams_ai_gateway_token")
+    if token:
+        headers["X-Paams-Token"] = token
     req = urllib.request.Request(
         gateway_url,
         data=json.dumps({"model": model, "payload": payload}).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
+        headers=headers,
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=timeout_s) as resp:
@@ -70,6 +74,21 @@ def _build_template_digest(ranked_tasks: list[dict]) -> tuple[str, list[dict]]:
         )
     lines.append("</ul>")
     return "".join(lines), items
+
+
+def _collect_pii_values(ranked_tasks: list[dict]) -> list[str]:
+    """Names/addresses of parties referenced by tasks, so they are masked before leaving the VPC."""
+    values: set[str] = set()
+    for t in ranked_tasks:
+        ref_dt, ref_name = t.get("reference_doctype"), t.get("reference_name")
+        if ref_dt == "PAAMS Land Lease" and ref_name:
+            row = frappe.db.get_value(
+                "PAAMS Land Lease", ref_name, ["ben_thue", "dia_chi_ben_thue"], as_dict=True
+            )
+            if row:
+                values.update(v for v in (row.ben_thue, row.dia_chi_ben_thue) if v)
+    # Longest first so "Nguyen Van A" is masked before "Nguyen"
+    return sorted(values, key=len, reverse=True)
 
 
 def generate_digest_for_user(user: str, today=None) -> str | None:
@@ -103,7 +122,7 @@ def generate_digest_for_user(user: str, today=None) -> str | None:
 
     if gateway_url:
         # Mask PII before sending outside VPC
-        extra_pii = []
+        extra_pii = _collect_pii_values(ranked)
         raw_payload = {"tasks": []}
         for t in ranked:
             masked_note, note_tokens = mask_pii(t.get("notes") or "", extra_pii)
