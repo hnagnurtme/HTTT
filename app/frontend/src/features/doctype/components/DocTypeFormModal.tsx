@@ -5,6 +5,7 @@ import { extractFrappeError } from '@/api/doctype.api';
 import { useDocDetail, useDocMutations } from '@/features/doctype/hooks/useDocType';
 import { getDisplayDoctypeLabel } from '@/features/doctype/lib/labels-vi';
 import {
+  coerceFieldValue,
   getEditableFormSections,
   getStatusBadge,
   isFieldDisabled,
@@ -68,7 +69,7 @@ export function DocTypeFormModal({
     for (const section of sections) {
       for (const f of section.fields) {
         if (!isFieldDisabled(f, mode, docstatus) && values[f.fieldname] !== undefined) {
-          payload[f.fieldname] = values[f.fieldname];
+          payload[f.fieldname] = coerceFieldValue(f.fieldtype, values[f.fieldname]);
         }
       }
     }
