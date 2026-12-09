@@ -70,7 +70,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Trạng thái toàn vẹn",
-   "options": "Hop_Le\nSai_Lech\nThieu_File",
+   "options": "Hop_Le\nSai_Lech\nThieu_File\nChua_Co_Hash",
    "read_only": 1
   },
   {

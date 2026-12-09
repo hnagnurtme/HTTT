@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  coerceFieldValue,
   getEditableFormSections,
   getStatusBadge,
   getVisibleListFields,
@@ -62,5 +63,22 @@ describe('schema-helpers', () => {
     expect(getStatusBadge(1, 'Submitted').tone).toBe('ok');
     expect(getStatusBadge(0, 'Draft').tone).toBe('warn');
     expect(getStatusBadge(2, 'Cancelled').tone).toBe('crit');
+  });
+});
+
+describe('coerceFieldValue', () => {
+  it('turns "0"/"1" strings of Check fields into 0/1', () => {
+    expect(coerceFieldValue('Check', '0')).toBe(0);
+    expect(coerceFieldValue('Check', '1')).toBe(1);
+    expect(coerceFieldValue('Check', true)).toBe(1);
+    expect(coerceFieldValue('Check', false)).toBe(0);
+  });
+  it('turns numeric strings into numbers and empty into 0', () => {
+    expect(coerceFieldValue('Currency', '20000000')).toBe(20000000);
+    expect(coerceFieldValue('Int', '')).toBe(0);
+    expect(coerceFieldValue('Float', 'abc')).toBe(0);
+  });
+  it('leaves other field types untouched', () => {
+    expect(coerceFieldValue('Data', '0')).toBe('0');
   });
 });

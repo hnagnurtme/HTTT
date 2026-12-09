@@ -4,6 +4,12 @@ from paams.review.tasks import open_periodic_campaign, scan_lease_expiry
 
 
 class TestPAAMSReviewEngine(FrappeTestCase):
+    def setUp(self):
+        frappe.flags.skip_auction_link = True
+
+    def tearDown(self):
+        frappe.flags.skip_auction_link = False
+
     def test_scan_lease_expiry_levels_and_dedup(self):
         if not frappe.db.exists("Location", "Thon 1"):
             if not frappe.db.exists("Location", "UBND Xa A"):

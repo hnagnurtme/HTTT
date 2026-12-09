@@ -9,6 +9,8 @@
   "thua_dat",
   "dia_ban",
   "tu_dau_gia",
+  "cho_thue_khong_dau_gia_12m",
+  "so_vb_chap_thuan_khong_dg",
   "ben_thue_lessee",
   "ben_thue",
   "cccd_ben_thue",
@@ -245,6 +247,18 @@
    "options": "PAAMS Land Lease",
    "print_hide": 1,
    "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "cho_thue_khong_dau_gia_12m",
+   "fieldtype": "Check",
+   "label": "Thuê không đấu giá theo cửa sổ 12 tháng (K.6 Đ.124)"
+  },
+  {
+   "depends_on": "eval:doc.cho_thue_khong_dau_gia_12m==1",
+   "fieldname": "so_vb_chap_thuan_khong_dg",
+   "fieldtype": "Data",
+   "label": "Số văn bản chấp thuận cho thuê không đấu giá"
   }
  ],
  "is_submittable": 1,

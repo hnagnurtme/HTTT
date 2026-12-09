@@ -41,6 +41,12 @@ def _make_parcel(to_bd: str, so_thua: str, dien_tich: float = 1200, unit_type: s
 
 
 class TestPhase5AuditRemediation(FrappeTestCase):
+    def setUp(self):
+        frappe.flags.skip_auction_link = True
+
+    def tearDown(self):
+        frappe.flags.skip_auction_link = False
+
     def test_p0_idle_and_cpi_scanners_no_daily_duplicates(self):
         parcel = _make_parcel("55", "501")
         frappe.db.set_value("PAAMS Land Parcel", parcel.name, "vacant_since_date", "2026-01-01")
@@ -205,6 +211,7 @@ class TestPhase5AuditRemediation(FrappeTestCase):
                 "ty_le_dat_truoc": 10,
                 "so_nguoi_hop_le": 1,
                 "ket_qua_phien": "Khong_Thanh",
+                "ly_do_khong_thanh": "Khong_Co_Nguoi_Hoac_1_Nguoi_DK",
                 "failed_auction_count": 2,
             }
         ).insert(ignore_permissions=True)

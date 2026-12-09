@@ -123,8 +123,8 @@ class TestPhase2LegalRules(FrappeTestCase):
                 "ket_qua_phien": "Bo_Coc",
                 "nguoi_trung_dau_gia": lessee1.name,
                 "bidders": [
-                    {"lessee": lessee1.name, "da_nop_dat_truoc": 1, "du_dieu_kien": 1},
-                    {"lessee": lessee2.name, "da_nop_dat_truoc": 1, "du_dieu_kien": 1},
+                    {"lessee": lessee1.name, "da_nop_dat_truoc": 1, "du_dieu_kien": 1, "du_phien": 1, "gia_tra_cao_nhat": 11000000},
+                    {"lessee": lessee2.name, "da_nop_dat_truoc": 1, "du_dieu_kien": 1, "du_phien": 1, "gia_tra_cao_nhat": 10000000},
                 ],
             }
         ).insert(ignore_permissions=True)

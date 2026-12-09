@@ -10,6 +10,7 @@
   "dia_ban",
   "ngay_thong_bao",
   "ngay_du_kien_thu_hoi",
+  "dien_tich_thu_hoi",
   "land_compensation",
   "column_break_main",
   "calc_mode",
@@ -32,31 +33,173 @@
   "amended_from"
  ],
  "fields": [
-  {"fieldname": "thua_dat", "fieldtype": "Link", "in_list_view": 1, "label": "Thửa đất", "options": "PAAMS Land Parcel", "reqd": 1},
-  {"fieldname": "hop_dong", "fieldtype": "Link", "in_list_view": 1, "label": "Hợp đồng đang thuê", "options": "PAAMS Land Lease"},
-  {"fetch_from": "thua_dat.dia_ban", "fieldname": "dia_ban", "fieldtype": "Link", "in_list_view": 1, "label": "Địa bàn", "options": "Location", "read_only": 1},
-  {"fieldname": "ngay_thong_bao", "fieldtype": "Date", "in_list_view": 1, "label": "Ngày thông báo thu hồi", "reqd": 1},
-  {"fieldname": "ngay_du_kien_thu_hoi", "fieldtype": "Date", "in_list_view": 1, "label": "Ngày dự kiến thu hồi (≥ 60 ngày)", "reqd": 1},
-  {"default": "0", "fieldname": "land_compensation", "fieldtype": "Currency", "label": "Bồi thường về đất (khóa = 0)", "read_only": 1},
-  {"fieldname": "column_break_main", "fieldtype": "Column Break"},
-  {"default": "Has_Vouchers", "fieldname": "calc_mode", "fieldtype": "Select", "label": "Chế độ tính chi phí đầu tư", "options": "Has_Vouchers\nNo_Vouchers_Provincial_Rate", "reqd": 1},
-  {"default": "0", "fieldname": "p1_san_lap", "fieldtype": "Currency", "label": "P1 - Chi phí san lấp mặt bằng"},
-  {"default": "0", "fieldname": "p2_cai_tao", "fieldtype": "Currency", "label": "P2 - Chi phí cải tạo độ màu mỡ / thau chua"},
-  {"default": "0", "fieldname": "p3_chong_xoi_mon", "fieldtype": "Currency", "label": "P3 - Chi phí gia cố chống xói mòn"},
-  {"default": "0", "fieldname": "p4_khac", "fieldtype": "Currency", "label": "P4 - Chi phí hợp lý khác"},
-  {"default": "0", "fieldname": "gia_tri_quy_doi_thi_truong", "fieldtype": "Currency", "label": "Tổng P1..P4 quy đổi giá thị trường"},
-  {"default": "0", "fieldname": "dinh_muc_tinh_ap_dung", "fieldtype": "Currency", "label": "Định mức UBND tỉnh áp dụng (No_Vouchers)"},
-  {"fieldname": "section_calc", "fieldtype": "Section Break", "label": "Tính toán quyết toán bồi thường (NĐ 88/2024 & NĐ 226/2025)"},
-  {"fieldname": "ngay_dau_tu", "fieldtype": "Date", "label": "Ngày thực tế đầu tư vào đất"},
-  {"default": "0", "fieldname": "t1_days", "fieldtype": "Int", "label": "Tổng thời hạn sử dụng T1 (ngày)"},
-  {"default": "0", "fieldname": "t2_remaining_days", "fieldtype": "Int", "label": "Thời hạn còn lại T2 (ngày)"},
-  {"default": "0", "fieldname": "chi_phi_dau_tu_con_lai", "fieldtype": "Currency", "in_list_view": 1, "label": "Chi phí đầu tư vào đất còn lại (P)", "read_only": 1},
-  {"fieldname": "column_break_calc", "fieldtype": "Column Break"},
-  {"default": "0", "fieldname": "hoan_tra_tien_thue_tra_truoc", "fieldtype": "Currency", "label": "Hoàn trả tiền thuê trả trước chưa dùng"},
-  {"default": "0", "fieldname": "boi_thuong_cay_trong_vat_nuoi", "fieldtype": "Currency", "label": "Bồi thường cây trồng, vật nuôi"},
-  {"default": "0", "fieldname": "tong_chi_tra", "fieldtype": "Currency", "in_list_view": 1, "label": "Tổng quyết toán chi trả", "read_only": 1},
-  {"fieldname": "quyet_dinh_thu_hoi", "fieldtype": "Attach", "label": "Quyết định thu hồi"},
-  {"fieldname": "amended_from", "fieldtype": "Link", "label": "Amended From", "no_copy": 1, "options": "PAAMS Land Recovery", "print_hide": 1, "read_only": 1}
+  {
+   "fieldname": "thua_dat",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Thửa đất",
+   "options": "PAAMS Land Parcel",
+   "reqd": 1
+  },
+  {
+   "fieldname": "hop_dong",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Hợp đồng đang thuê",
+   "options": "PAAMS Land Lease"
+  },
+  {
+   "fetch_from": "thua_dat.dia_ban",
+   "fieldname": "dia_ban",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Địa bàn",
+   "options": "Location",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ngay_thong_bao",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Ngày thông báo thu hồi",
+   "reqd": 1
+  },
+  {
+   "fieldname": "ngay_du_kien_thu_hoi",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Ngày dự kiến thu hồi (≥ 60 ngày)",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "land_compensation",
+   "fieldtype": "Currency",
+   "label": "Bồi thường về đất (khóa = 0)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Has_Vouchers",
+   "fieldname": "calc_mode",
+   "fieldtype": "Select",
+   "label": "Chế độ tính chi phí đầu tư",
+   "options": "Has_Vouchers\nNo_Vouchers_Provincial_Rate",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "p1_san_lap",
+   "fieldtype": "Currency",
+   "label": "P1 - Chi phí san lấp mặt bằng"
+  },
+  {
+   "default": "0",
+   "fieldname": "p2_cai_tao",
+   "fieldtype": "Currency",
+   "label": "P2 - Chi phí cải tạo độ màu mỡ / thau chua"
+  },
+  {
+   "default": "0",
+   "fieldname": "p3_chong_xoi_mon",
+   "fieldtype": "Currency",
+   "label": "P3 - Chi phí gia cố chống xói mòn"
+  },
+  {
+   "default": "0",
+   "fieldname": "p4_khac",
+   "fieldtype": "Currency",
+   "label": "P4 - Chi phí hợp lý khác"
+  },
+  {
+   "default": "0",
+   "fieldname": "gia_tri_quy_doi_thi_truong",
+   "fieldtype": "Currency",
+   "label": "Tổng P1..P4 quy đổi giá thị trường"
+  },
+  {
+   "default": "0",
+   "fieldname": "dinh_muc_tinh_ap_dung",
+   "fieldtype": "Currency",
+   "label": "Định mức UBND tỉnh áp dụng (No_Vouchers)"
+  },
+  {
+   "fieldname": "section_calc",
+   "fieldtype": "Section Break",
+   "label": "Tính toán quyết toán bồi thường (NĐ 88/2024 & NĐ 226/2025)"
+  },
+  {
+   "fieldname": "ngay_dau_tu",
+   "fieldtype": "Date",
+   "label": "Ngày thực tế đầu tư vào đất"
+  },
+  {
+   "default": "0",
+   "fieldname": "t1_days",
+   "fieldtype": "Int",
+   "label": "Tổng thời hạn sử dụng T1 (ngày)"
+  },
+  {
+   "default": "0",
+   "fieldname": "t2_remaining_days",
+   "fieldtype": "Int",
+   "label": "Thời hạn còn lại T2 (ngày)"
+  },
+  {
+   "default": "0",
+   "fieldname": "chi_phi_dau_tu_con_lai",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Chi phí đầu tư vào đất còn lại (P)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_calc",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "hoan_tra_tien_thue_tra_truoc",
+   "fieldtype": "Currency",
+   "label": "Hoàn trả tiền thuê trả trước chưa dùng"
+  },
+  {
+   "default": "0",
+   "fieldname": "boi_thuong_cay_trong_vat_nuoi",
+   "fieldtype": "Currency",
+   "label": "Bồi thường cây trồng, vật nuôi"
+  },
+  {
+   "default": "0",
+   "fieldname": "tong_chi_tra",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Tổng quyết toán chi trả",
+   "read_only": 1
+  },
+  {
+   "fieldname": "quyet_dinh_thu_hoi",
+   "fieldtype": "Attach",
+   "label": "Quyết định thu hồi"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "PAAMS Land Recovery",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "dien_tich_thu_hoi",
+   "fieldtype": "Float",
+   "label": "Diện tích thu hồi (m²) (0 = toàn bộ còn lại)"
+  }
  ],
  "is_submittable": 1,
  "links": [],
@@ -67,10 +210,31 @@
  "naming_rule": "Expression (old style)",
  "owner": "Administrator",
  "permissions": [
-  {"cancel": 1, "create": 1, "delete": 1, "read": 1, "role": "PAAMS Admin", "submit": 1, "write": 1},
-  {"create": 1, "read": 1, "role": "PAAMS Land Officer", "submit": 1, "write": 1},
-  {"read": 1, "role": "PAAMS Leader", "submit": 1, "write": 1},
-  {"read": 1, "role": "PAAMS AI"}
+  {
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "PAAMS Admin",
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "PAAMS Land Officer",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "PAAMS Leader",
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "PAAMS AI"
+  }
  ],
  "sort_field": "modified",
  "sort_order": "DESC",

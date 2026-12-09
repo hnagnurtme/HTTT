@@ -86,7 +86,11 @@ def ensure_roles_and_permissions():
     for master_dt in ("Company", "Item", "Asset Category", "Asset Maintenance Team", "Department", "User"):
         if not frappe.db.exists("DocType", master_dt):
             continue
-        for role_name in ("PAAMS Land Officer", "PAAMS Asset Officer", "PAAMS Leader", "PAAMS Admin"):
+        # User chứa email/SĐT toàn site: chỉ Lãnh đạo và Quản trị được đọc (nguyên tắc quyền tối thiểu)
+        roles = ("PAAMS Leader", "PAAMS Admin") if master_dt == "User" else (
+            "PAAMS Land Officer", "PAAMS Asset Officer", "PAAMS Leader", "PAAMS Admin"
+        )
+        for role_name in roles:
             add_permission(master_dt, role_name, 0)
             update_permission_property(master_dt, role_name, 0, "read", 1)
 
@@ -437,7 +441,7 @@ def ensure_workflows():
                 "action": "Kích hoạt kế hoạch",
                 "next_state": "Đã duyệt",
                 "allowed": "PAAMS Asset Officer",
-                "condition": "(doc.paams_chi_phi_du_kien or 0) <= (frappe.db.get_single_value('PAAMS Settings', 'big_plan_threshold') or 50000000)",
+                "condition": "(doc.paams_chi_phi_du_kien or 0) <= (frappe.db.get_value('PAAMS Settings', None, 'big_plan_threshold') or 50000000)",
             },
             {
                 "state": "Dự thảo",

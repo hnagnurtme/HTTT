@@ -18,10 +18,13 @@
   "chi_phi_dau_gia",
   "ty_le_dat_truoc",
   "so_nguoi_hop_le",
+  "so_nguoi_dang_ky_hop_le",
   "failed_auction_count",
   "open_12m_window",
+  "window_12m_expires_on",
   "section_result",
   "ket_qua_phien",
+  "ly_do_khong_thanh",
   "so_qd_cong_nhan_kq",
   "nguoi_trung_dau_gia",
   "gia_trung",
@@ -117,7 +120,8 @@
    "fieldname": "so_nguoi_hop_le",
    "fieldtype": "Int",
    "in_list_view": 1,
-   "label": "Số người hợp lệ"
+   "label": "Số người dự phiên & trả giá hợp lệ",
+   "read_only": 1
   },
   {
    "default": "0",
@@ -185,6 +189,26 @@
    "options": "PAAMS Land Auction",
    "print_hide": 1,
    "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "so_nguoi_dang_ky_hop_le",
+   "fieldtype": "Int",
+   "label": "Số người đăng ký hợp lệ",
+   "read_only": 1
+  },
+  {
+   "fieldname": "window_12m_expires_on",
+   "fieldtype": "Date",
+   "label": "Hạn cửa sổ 12 tháng",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.ket_qua_phien=='Khong_Thanh'",
+   "fieldname": "ly_do_khong_thanh",
+   "fieldtype": "Select",
+   "label": "Lý do không thành (K.6 Đ.125)",
+   "options": "\nKhong_Co_Nguoi_Hoac_1_Nguoi_DK\nChi_1_Nguoi_Du_Hoac_Tra_Gia\nRut_Gia_Hoac_Ly_Do_Khac"
   }
  ],
  "is_submittable": 1,
@@ -196,10 +220,31 @@
  "naming_rule": "Expression (old style)",
  "owner": "Administrator",
  "permissions": [
-  {"cancel": 1, "create": 1, "delete": 1, "read": 1, "role": "PAAMS Admin", "submit": 1, "write": 1},
-  {"create": 1, "read": 1, "role": "PAAMS Land Officer", "write": 1},
-  {"read": 1, "role": "PAAMS Leader", "submit": 1, "write": 1},
-  {"read": 1, "role": "PAAMS AI"}
+  {
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "PAAMS Admin",
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "PAAMS Land Officer",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "PAAMS Leader",
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "PAAMS AI"
+  }
  ],
  "sort_field": "modified",
  "sort_order": "DESC",

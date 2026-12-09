@@ -177,3 +177,22 @@ export function formatDocFieldValue(value: unknown, field: FrappeDocField): stri
   if (field.fieldtype === 'Select') return getDisplayOptionLabel(str);
   return str;
 }
+
+const NUMERIC_FIELDTYPES = new Set(['Int', 'Float', 'Currency', 'Percent']);
+
+/**
+ * Normalizes a form value to the type Frappe expects so the backend never receives
+ * strings like "0" for Check (truthy in Python) or numeric fields.
+ */
+export function coerceFieldValue(fieldtype: string, value: unknown): unknown {
+  if (fieldtype === 'Check') {
+    if (typeof value === 'string') return value === '1' || value.toLowerCase() === 'true' ? 1 : 0;
+    return value ? 1 : 0;
+  }
+  if (NUMERIC_FIELDTYPES.has(fieldtype)) {
+    if (value === '' || value === null || value === undefined) return 0;
+    const n = typeof value === 'number' ? value : Number(typeof value === 'string' ? value.replace(/,/g, '') : NaN);
+    return Number.isFinite(n) ? n : 0;
+  }
+  return value;
+}

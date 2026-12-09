@@ -8,6 +8,8 @@
   "ky_thu",
   "han_nop",
   "so_tien_phai_nop",
+  "tien_dat_coc_doi_tru",
+  "so_tien_thuc_nop",
   "trang_thai",
   "so_bien_lai_nsnn",
   "ngay_nop",
@@ -71,6 +73,19 @@
    "fieldname": "rent_exemption_decision_id",
    "fieldtype": "Data",
    "label": "Số QĐ miễn/giảm"
+  },
+  {
+   "default": "0",
+   "fieldname": "tien_dat_coc_doi_tru",
+   "fieldtype": "Currency",
+   "label": "Tiền đặt cọc đối trừ (kỳ 1)"
+  },
+  {
+   "default": "0",
+   "fieldname": "so_tien_thuc_nop",
+   "fieldtype": "Currency",
+   "label": "Số tiền thực nộp",
+   "read_only": 1
   }
  ],
  "istable": 1,

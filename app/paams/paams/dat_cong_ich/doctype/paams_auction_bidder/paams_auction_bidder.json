@@ -10,6 +10,7 @@
   "da_nop_dat_truoc",
   "so_tien_dat_truoc",
   "du_dieu_kien",
+  "du_phien",
   "gia_tra_cao_nhat"
  ],
  "fields": [
@@ -56,6 +57,13 @@
    "fieldtype": "Currency",
    "in_list_view": 1,
    "label": "Giá trả cao nhất"
+  },
+  {
+   "default": "0",
+   "fieldname": "du_phien",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Dự phiên đấu giá"
   }
  ],
  "istable": 1,

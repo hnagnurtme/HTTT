@@ -467,6 +467,7 @@ def run():
                 "ty_le_dat_truoc": dep,
                 "failed_auction_count": fails,
                 "ket_qua_phien": res,
+                "ly_do_khong_thanh": "Khong_Co_Nguoi_Hoac_1_Nguoi_DK" if res == "Khong_Thanh" else None,
                 "nguoi_trung_dau_gia": winner,
                 "gia_trung": gtrung,
                 "tien_dat_coc": gkd * (dep / 100.0),
@@ -476,6 +477,7 @@ def run():
                         "da_nop_dat_truoc": 1,
                         "so_tien_dat_truoc": gkd * (dep / 100.0),
                         "du_dieu_kien": 1,
+                        "du_phien": 1,
                         "gia_tra_cao_nhat": gtrung if b == winner else gkd,
                     }
                     for b in b_list
@@ -553,7 +555,10 @@ def run():
                 "ban_scan_hop_dong": contract_pdf_url,
                 "rent_schedule": rent_rows,
             }
-        ).insert(ignore_permissions=True)
+        )
+        # Dữ liệu demo lịch sử: hợp đồng cũ không gắn phiên đấu giá
+        lease.flags.skip_auction_link = True
+        lease.insert(ignore_permissions=True)
         lease.submit()
         if frappe.db.has_column("PAAMS Land Lease", "workflow_state"):
             target_state = "Thanh lý" if i == 23 else ("Hết hạn" if i == 24 else "Hiệu lực")
@@ -667,7 +672,7 @@ def run():
                     "nhom_vi_pham": grp,
                     "loai_chu_the": subj,
                     "doi_tuong": target,
-                    "dien_tich_vi_pham_ha": 0.15,
+                    "dien_tich_vi_pham_m2": round(float(frappe.db.get_value("PAAMS Land Parcel", p_name, "dien_tich") or 0) * 0.5, 1),
                     "so_thang_bo_hoang": 14 if grp == "Bo_Hoang_D24" else 0,
                     "is_force_majeure": fm,
                     "ngay_bat_dau_60_ngay_khac_phuc": add_days(today, -15) if grp == "Bo_Hoang_D24" else None,
@@ -677,7 +682,11 @@ def run():
                 }
             ).insert(ignore_permissions=True)
             run_precheck("PAAMS Land Violation", v.name)
-            v.submit()
+            if v.tham_quyen == "Escalate_To_Provincial_Chairman":
+                # Vượt trần cấp xã: giữ Draft, chuyển hồ sơ lên Chủ tịch UBND tỉnh (BR-L15)
+                frappe.db.set_value("PAAMS Land Violation", v.name, "trang_thai_chap_hanh", "Chuyen_Tinh")
+            else:
+                v.submit()
 
     # 9. Seed Module 2: 6 Infrastructure Assets + 30 Equipment Assets
     infra_assets = []
