@@ -15,6 +15,12 @@ def _ensure_test_location():
 
 
 class TestPAAMSLandLease(FrappeTestCase):
+    def setUp(self):
+        frappe.flags.skip_auction_link = True
+
+    def tearDown(self):
+        frappe.flags.skip_auction_link = False
+
     def _make_parcel(self, to_ban_do="99", so_thua="101"):
         loc = _ensure_test_location()
         existing = frappe.db.exists(

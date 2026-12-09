@@ -1,6 +1,6 @@
 import time
 import frappe
-from frappe.utils import getdate, nowdate
+from frappe.utils import cint, flt, getdate, nowdate
 from paams.ai.footprint import record_footprint
 from paams.paams_core.policy import VBPL_BASE, get_policy, get_value
 
@@ -15,6 +15,7 @@ def run_precheck(doctype: str, name: str) -> dict:
         frappe.throw("Tiền kiểm pháp lý chỉ áp dụng cho PAAMS Land Auction hoặc PAAMS Land Violation.")
 
     doc = frappe.get_doc(doctype, name)
+    doc.check_permission("read")
     checks: list[dict] = []
 
     if doctype == "PAAMS Land Auction":
@@ -49,14 +50,14 @@ def run_precheck(doctype: str, name: str) -> dict:
             }
         )
 
-        bidders_ok = not ((doc.so_nguoi_hop_le or 0) < 2 and doc.ket_qua_phien == "Thanh_Cong")
+        bidders_ok = not (flt(doc.so_nguoi_hop_le) < 2 and doc.ket_qua_phien == "Thanh_Cong")
         checks.append(
             {
                 "code": "CHECK_3_MIN_BIDDERS",
                 "passed": bidders_ok,
                 "legal_ref": "BR-L07 / Luật Đấu giá TS",
                 "legal_url": deposit_pol.get("legal_url") or f"{VBPL_BASE}37%2F2024%2FQH15",
-                "message": "Đủ ≥ 2 người hợp lệ hoặc đã chuyển Không thành."
+                "message": "Đủ ≥ 2 người dự phiên & trả giá hợp lệ hoặc đã chuyển Không thành."
                 if bidders_ok
                 else "Cấm trao đất khi có < 2 người hợp lệ.",
             }
@@ -69,34 +70,42 @@ def run_precheck(doctype: str, name: str) -> dict:
 
         is_urban = (doc.unit_type or "Xa") != "Xa"
         expected_mult = 2 if (is_urban and doc.nhom_vi_pham in URBAN_DOUBLE_GROUPS) else 1
-        mult_ok = (doc.he_so_dia_ban or 1) == expected_mult or bool(doc.is_force_majeure)
+        expected_subject = 2 if doc.loai_chu_the == "To_Chuc" else 1
+        mult_ok = bool(cint(doc.is_force_majeure)) or (
+            cint(doc.he_so_dia_ban or 1) == expected_mult and cint(doc.he_so_chu_the or 1) == expected_subject
+        )
         checks.append(
             {
                 "code": "CHECK_4_URBAN_MULTIPLIER",
                 "passed": mult_ok,
                 "legal_ref": "73/2026/VBHN (Đ.8, Đ.10, Đ.13)",
                 "legal_url": fine_law_url,
-                "message": f"Hệ số địa bàn ({doc.he_so_dia_ban}) khớp địa bàn {doc.unit_type} và nhóm {doc.nhom_vi_pham}."
+                "message": f"Hệ số địa bàn ({doc.he_so_dia_ban}) và hệ số chủ thể ({doc.he_so_chu_the}) khớp địa bàn {doc.unit_type}, nhóm {doc.nhom_vi_pham}, chủ thể {doc.loai_chu_the}."
                 if mult_ok
-                else f"Sai hệ số địa bàn: phải là {expected_mult} (chỉ ×2 tại Phường/Đặc khu cho Đ.8, Đ.10, Đ.13).",
+                else f"Sai hệ số: địa bàn phải là {expected_mult} (chỉ ×2 tại Phường/Đặc khu cho Đ.8, Đ.10, Đ.13), chủ thể phải là {expected_subject} (Tổ chức ×2, K.2 Đ.5).",
             }
         )
 
         cap_ind = float(get_value("COMMUNE_FINE_CAP_IND", default=250000000.0))
         cap_org = float(get_value("COMMUNE_FINE_CAP_ORG", default=500000000.0))
         cap = cap_org if doc.loai_chu_the == "To_Chuc" else cap_ind
-        spouse_ok = True
+        # CHECK_5: trần theo loại chủ thể (vợ chồng chung QSDĐ gom như 1 cá nhân; tổ chức 500tr) phải khớp thẩm quyền
+        spouse_ok = bool(cint(doc.is_force_majeure)) or (
+            (doc.tham_quyen == "Escalate_To_Provincial_Chairman") == (flt(doc.muc_phat_de_xuat) > cap)
+        )
         checks.append(
             {
                 "code": "CHECK_5_SPOUSE_AS_INDIVIDUAL",
                 "passed": spouse_ok,
                 "legal_ref": "BR-L15",
                 "legal_url": fine_law_url,
-                "message": "Áp dụng trần cá nhân (250tr) cho Cá nhân / Vợ chồng chung QSDĐ; trần 500tr cho Tổ chức.",
+                "message": "Áp dụng trần cá nhân (250tr) cho Cá nhân / Vợ chồng chung QSDĐ; trần 500tr cho Tổ chức; thẩm quyền khớp mức phạt."
+                if spouse_ok
+                else "Thẩm quyền xử phạt không khớp trần theo loại chủ thể (250tr cá nhân/vợ chồng, 500tr tổ chức).",
             }
         )
 
-        exceeds_cap = (doc.muc_phat_de_xuat or 0) > cap
+        exceeds_cap = flt(doc.muc_phat_de_xuat) > cap
         escalation_ok = (not exceeds_cap) or (doc.tham_quyen == "Escalate_To_Provincial_Chairman")
         force_majeure_ok = not (doc.is_force_majeure and (doc.da_chuyen_thu_hoi_d81 or (doc.muc_phat_de_xuat or 0) > 0))
         d24_ok = not (
