@@ -148,3 +148,20 @@
   - [x] Bổ sung 9 màn hình còn thiếu trong `AppRoutes.tsx` & `nav-items.ts`: `/condition-assessments`, `/asset-movements`, `/audit-logs` (P1) và `/land-lessees`, `/land-origin-reviews`, `/land-inspections`, `/land-handovers`, `/land-price-tables`, `/land-k-factors` (P2); cập nhật `field-visibility.ts` & `labels-vi.ts`.
   - [x] Đồng bộ `require/README.md` về mốc thời hạn thuê tối đa 10 năm theo Luật Đất đai 2024.
   - [x] Bổ sung bộ test `test_phase5_audit_remediation.py` và kiểm chứng toàn bộ: `bench migrate` + `export-fixtures` OK, **29/29 backend tests OK**, frontend **0 lint errors, 16/16 files, 210/210 tests passed**.
+
+---
+
+## Phase 7 — Remediation theo báo cáo thẩm định `report/paams-full-review-2026.md`
+
+> Trạng thái: **đã sửa code, CHƯA chạy `bench run-tests` / dựng Docker** (stack PAAMS không chạy khi sửa). Các mục P2.3, P2.5, P2.6, P2.7, P3.4 ở trên chỉ nên coi là "hoàn thành" sau khi bộ test dưới đây xanh và người có chuyên môn pháp lý xác nhận ngưỡng/hệ số.
+
+- [x] **P0-01/02 Đấu giá:** `du_phien`, `so_nguoi_dang_ky_hop_le`, `so_nguoi_hop_le` = dự phiên + trả giá ≥ giá khởi điểm; `Thanh_Cong` cần ≥ 2; `ly_do_khong_thanh` + `window_12m_expires_on`; chỉ lý do điểm b K.6 Đ.125 mới cộng dồn cửa sổ 12 tháng; `Bo_Coc` không bị ghi đè; patch `backfill_auction_failure_reason`.
+- [x] **P0-03 Hợp đồng:** bắt buộc `tu_dau_gia` hợp lệ (hoặc cửa sổ 12 tháng + số văn bản); kỳ thu theo chu kỳ tròn năm (HĐ 10 năm = 10 kỳ); `tien_dat_coc_doi_tru`/`so_tien_thuc_nop`; lưu lại HĐ cũ không còn ghi đè trạng thái thửa.
+- [x] **P0-04 Thu hồi:** luôn tính lại T1/T2/P khi Draft; `dien_tich_thu_hoi`; `on_submit`/`on_cancel` (thanh lý HĐ `Thu_Hoi`, giảm quỹ 5%, đóng task, Audit Log); bỏ quyền `submit` của Land Officer.
+- [x] **P0-05 Xử phạt:** `he_so_chu_the` (Tổ chức ×2), `so_loi_phai_nop`; `CHECK_3/4/5` trong `compliance.py` kiểm thật. **Chưa làm:** bảng khung phạt theo bậc diện tích (cần dữ liệu pháp lý đã xác nhận).
+- [x] **Phân quyền:** `paams_core/permissions.py` (`require_paams_user`, `get_list_all`, `count_permitted`) áp cho `api.py`, `reports.py`, `get_footprint_stats`, `run_precheck`; `User` chỉ đọc được bởi Leader/Admin; RAG lấy phạm vi địa bàn từ User Permission, validate embedding, nhúng query đã che PII.
+- [x] **PII/AI:** che tên/địa chỉ bên thuê trong digest, regex SĐT có biên, gateway kiểm `X-Paams-Token` (`PAAMS_GATEWAY_TOKEN` / `paams_ai_gateway_token`).
+- [x] **Số liệu:** helper `paams_core/rent.py` dùng chung dashboard + báo cáo; bảo trì lọc theo địa bàn; vi phạm "đang mở" loại hồ sơ đã chấp hành.
+- [x] **Toàn vẹn:** `Chua_Co_Hash`, Audit Log khi thiếu tệp; validate mã tỉnh; workflow bảo trì dùng `frappe.db.get_value`.
+- [x] **Frontend:** `coerceFieldValue` trong `schema-helpers.ts` ép `Check`/số trước khi POST (7/7 test `schema-helpers` xanh).
+- [ ] **Còn lại:** input Child Table trên React (`bidders`, `rent_schedule`); bảng khung phạt; chạy `bench migrate` + `bench run-tests --app paams` + dựng Docker clean-install; kiểm 2 user khác địa bàn.
