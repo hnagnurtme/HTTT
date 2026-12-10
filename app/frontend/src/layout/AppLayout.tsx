@@ -4,6 +4,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { Menu } from '@carbon/icons-react';
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { APP_NAME, NAV_GROUPS, navEntryOf } from '@/components/nav-items';
+import { FloatingChatDrawer } from '@/features/ai/components/FloatingChatDrawer';
 import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
 import { useMinWidth } from '@/lib/use-media-query';
@@ -52,6 +53,7 @@ export function AppLayout() {
   );
 
   return (
+    <>
     <Sheet open={isMenuOpen} onOpenChange={setMenuOpen}>
       <div className="flex h-dvh overflow-hidden bg-background">
         {isWide && (
@@ -80,5 +82,7 @@ export function AppLayout() {
         </div>
       </div>
     </Sheet>
+    <FloatingChatDrawer />
+    </>
   );
 }

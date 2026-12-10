@@ -331,12 +331,20 @@ def ensure_default_settings():
         "campaign_day": 15,
         "big_plan_threshold": 50000000,
         "ai_timeout_s": 15,
+        "ai_runtime_mode": "cloud_hybrid",
+        "ai_local_model": "qwen3:1.7b",
+        "ai_embedding_model": "gemini-embedding-001",
+        "ai_rag_min_score": 0.35,
+        "ai_max_history_turns": 6,
     }
     changed = False
     for key, val in defaults.items():
         if settings.get(key) in (None, "", 0):
             settings.set(key, val)
             changed = True
+    if frappe.db.get_value("Singles", {"doctype": "PAAMS Settings", "field": "ai_chat_enabled"}, "value", order_by=None) is None:
+        settings.set("ai_chat_enabled", 1)
+        changed = True
     if changed:
         settings.save(ignore_permissions=True)
 
@@ -580,6 +588,18 @@ def ensure_pgvector_chunk_table():
         CREATE INDEX IF NOT EXISTS idx_paams_chunk_embedding_hnsw
         ON paams_chunk USING hnsw (embedding vector_cosine_ops);
         """
+    )
+    frappe.db.sql("ALTER TABLE paams_chunk ADD COLUMN IF NOT EXISTS search_tsv tsvector;")
+    frappe.db.sql("ALTER TABLE paams_chunk ADD COLUMN IF NOT EXISTS allowed_roles TEXT[];")
+    frappe.db.sql("ALTER TABLE paams_chunk ADD COLUMN IF NOT EXISTS external_url TEXT;")
+    frappe.db.sql(
+        "CREATE INDEX IF NOT EXISTS idx_paams_chunk_tsv ON paams_chunk USING gin (search_tsv);"
+    )
+    frappe.db.sql(
+        "CREATE INDEX IF NOT EXISTS idx_paams_chunk_model ON paams_chunk (model_version);"
+    )
+    frappe.db.sql(
+        "UPDATE paams_chunk SET search_tsv = to_tsvector('simple', coalesce(content, '')) WHERE search_tsv IS NULL;"
     )
 
 

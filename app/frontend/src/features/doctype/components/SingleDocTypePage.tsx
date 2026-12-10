@@ -1,9 +1,9 @@
-import { useEffect, useId, useState } from 'react';
+import { type ReactNode, useEffect, useId, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { Save } from '@carbon/icons-react';
 import { extractFrappeError } from '@/api/doctype.api';
 import { useDocDetail, useDocMutations, useDocTypeMeta } from '@/features/doctype/hooks/useDocType';
-import { getEditableFormSections, isFieldDisabled, isFieldVisible } from '@/features/doctype/lib/schema-helpers';
+import { coerceFieldValue, getEditableFormSections, isFieldDisabled, isFieldVisible } from '@/features/doctype/lib/schema-helpers';
 import { notify } from '@/lib/notify';
 import { Alert, Button, Card, CardBody, CardHeader, PageHeader, PageSkeleton } from '@/shared/ui';
 import { DocTypeFieldInput } from './DocTypeFieldInput';
@@ -12,10 +12,12 @@ export function SingleDocTypePage({
   doctype,
   title,
   description,
+  headerExtra,
 }: {
   doctype: string;
   title: string;
   description?: string;
+  headerExtra?: ReactNode;
 }) {
   const formId = useId();
   const metaQuery = useDocTypeMeta(doctype);
@@ -54,7 +56,7 @@ export function SingleDocTypePage({
     for (const section of sections) {
       for (const f of section.fields) {
         if (!isFieldDisabled(f, 'edit', 0) && values[f.fieldname] !== undefined) {
-          payload[f.fieldname] = values[f.fieldname];
+          payload[f.fieldname] = coerceFieldValue(f.fieldtype, values[f.fieldname]);
         }
       }
     }
@@ -78,6 +80,8 @@ export function SingleDocTypePage({
           </Button>
         }
       />
+
+      {headerExtra}
 
       {submitError ? (
         <Alert tone="danger" title="Không thể lưu cấu hình">

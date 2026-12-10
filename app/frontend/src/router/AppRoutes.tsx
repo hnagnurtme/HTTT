@@ -9,6 +9,10 @@ const LoginPage = lazy(() => import('@/features/auth/pages/LoginPage'));
 const HomePage = lazy(() => import('@/features/home/pages/HomePage'));
 const LandParcelsPage = lazy(() => import('@/features/land/pages/LandParcelsPage'));
 const LocationsPage = lazy(() => import('@/features/locations/pages/LocationsPage'));
+const AiChatPage = lazy(() => import('@/features/ai/pages/AiChatPage'));
+const GatewayStatusBar = lazy(() =>
+  import('@/features/ai/components/GatewayStatusBar').then(({ GatewayStatusBar }) => ({ default: GatewayStatusBar })),
+);
 const DocTypeListPage = lazy(() =>
   import('@/features/doctype/components/DocTypeListPage').then(({ DocTypeListPage }) => ({ default: DocTypeListPage })),
 );
@@ -344,6 +348,7 @@ export function AppRoutes() {
                 />
               }
             />
+            <Route path="/ai-chat" element={<AiChatPage />} />
             <Route
               path="/ai-assistant"
               element={
@@ -398,6 +403,7 @@ export function AppRoutes() {
                     doctype="PAAMS Settings"
                     title="Tham số vận hành PAAMS"
                     description="Cấu hình các ngưỡng rà soát hợp đồng, bảo trì, kiểm kê định kỳ và AI Gateway."
+                    headerExtra={<GatewayStatusBar />}
                   />
                 </RequireRole>
               }

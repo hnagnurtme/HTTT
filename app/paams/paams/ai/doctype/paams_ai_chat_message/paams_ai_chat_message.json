@@ -1,0 +1,100 @@
+{
+ "actions": [],
+ "creation": "2026-12-10 22:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "role",
+  "status",
+  "source",
+  "served_by_model",
+  "latency_ms",
+  "created_at",
+  "content",
+  "tools_called",
+  "citations_json",
+  "structured_cards_json",
+  "footprint_id"
+ ],
+ "fields": [
+  {
+   "fieldname": "role",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Vai trò",
+   "options": "User\nAssistant",
+   "reqd": 1
+  },
+  {
+   "default": "Success",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Trạng thái",
+   "options": "Success\nRefused\nAccess_Denied\nOut_Of_Scope\nFallback\nError"
+  },
+  {
+   "default": "AI_Hybrid",
+   "fieldname": "source",
+   "fieldtype": "Select",
+   "label": "Nguồn phản hồi",
+   "options": "AI_Hybrid\nAI_Local\nDeterministic_Fallback\nGuardrail"
+  },
+  {
+   "fieldname": "served_by_model",
+   "fieldtype": "Data",
+   "label": "Model xử lý"
+  },
+  {
+   "default": "0",
+   "fieldname": "latency_ms",
+   "fieldtype": "Int",
+   "label": "Độ trễ (ms)"
+  },
+  {
+   "default": "Now",
+   "fieldname": "created_at",
+   "fieldtype": "Datetime",
+   "label": "Thời điểm"
+  },
+  {
+   "fieldname": "content",
+   "fieldtype": "Long Text",
+   "in_list_view": 1,
+   "label": "Nội dung"
+  },
+  {
+   "fieldname": "tools_called",
+   "fieldtype": "Small Text",
+   "label": "Công cụ đã gọi"
+  },
+  {
+   "fieldname": "citations_json",
+   "fieldtype": "Long Text",
+   "label": "Trích dẫn JSON"
+  },
+  {
+   "fieldname": "structured_cards_json",
+   "fieldtype": "Long Text",
+   "label": "Thẻ dữ liệu cấu trúc JSON"
+  },
+  {
+   "fieldname": "footprint_id",
+   "fieldtype": "Link",
+   "label": "Dấu vết kiểm toán AI",
+   "options": "PAAMS AI Footprint"
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-10 22:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "AI",
+ "name": "PAAMS AI Chat Message",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

@@ -20,10 +20,16 @@
   "column_break_inventory",
   "campaign_day",
   "section_ai",
+  "ai_chat_enabled",
+  "ai_runtime_mode",
+  "ai_local_model",
   "ai_timeout_s",
   "ai_model_name",
   "column_break_ai",
-  "ai_gateway_url"
+  "ai_gateway_url",
+  "ai_embedding_model",
+  "ai_rag_min_score",
+  "ai_max_history_turns"
  ],
  "fields": [
   {
@@ -123,6 +129,27 @@
    "label": "Cấu hình AI Agent & Gateway"
   },
   {
+   "default": "1",
+   "fieldname": "ai_chat_enabled",
+   "fieldtype": "Check",
+   "label": "Bật AI Chatbot hỏi đáp nội bộ"
+  },
+  {
+   "default": "cloud_hybrid",
+   "description": "Chọn 'on_premise' để chuyển nhanh sang AI Local (Ollama), ngắt hoàn toàn kết nối Cloud.",
+   "fieldname": "ai_runtime_mode",
+   "fieldtype": "Select",
+   "label": "Chế độ vận hành AI (Cloud Hybrid / On-Premise)",
+   "options": "cloud_hybrid\non_premise"
+  },
+  {
+   "default": "qwen3:1.7b",
+   "depends_on": "eval:doc.ai_runtime_mode=='on_premise'",
+   "fieldname": "ai_local_model",
+   "fieldtype": "Data",
+   "label": "Model AI Local (Ollama)"
+  },
+  {
    "default": "15",
    "fieldname": "ai_timeout_s",
    "fieldtype": "Int",
@@ -142,6 +169,24 @@
    "fieldname": "ai_gateway_url",
    "fieldtype": "Data",
    "label": "URL AI Gateway"
+  },
+  {
+   "default": "gemini-embedding-001",
+   "fieldname": "ai_embedding_model",
+   "fieldtype": "Data",
+   "label": "Model Embedding (1024 chiều)"
+  },
+  {
+   "default": "0.35",
+   "fieldname": "ai_rag_min_score",
+   "fieldtype": "Float",
+   "label": "Ngưỡng tin cậy tối thiểu RAG"
+  },
+  {
+   "default": "6",
+   "fieldname": "ai_max_history_turns",
+   "fieldtype": "Int",
+   "label": "Số lượt hội thoại nhớ ngữ cảnh"
   }
  ],
  "issingle": 1,

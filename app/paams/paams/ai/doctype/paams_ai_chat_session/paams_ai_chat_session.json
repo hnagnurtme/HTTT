@@ -1,0 +1,106 @@
+{
+ "actions": [],
+ "autoname": "AICHAT-.YYYY.-.#####",
+ "creation": "2026-12-10 22:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "user",
+  "title",
+  "column_break_main",
+  "started_at",
+  "last_message_at",
+  "section_messages",
+  "messages"
+ ],
+ "fields": [
+  {
+   "default": "__user",
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Cán bộ hỏi đáp",
+   "options": "User",
+   "reqd": 1
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Tiêu đề hội thoại"
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Now",
+   "fieldname": "started_at",
+   "fieldtype": "Datetime",
+   "label": "Bắt đầu lúc"
+  },
+  {
+   "default": "Now",
+   "fieldname": "last_message_at",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Cập nhật lần cuối"
+  },
+  {
+   "fieldname": "section_messages",
+   "fieldtype": "Section Break",
+   "label": "Lịch sử hỏi đáp"
+  },
+  {
+   "fieldname": "messages",
+   "fieldtype": "Table",
+   "label": "Tin nhắn",
+   "options": "PAAMS AI Chat Message"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-10 22:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "AI",
+ "name": "PAAMS AI Chat Session",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "PAAMS Admin",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "if_owner": 1,
+   "read": 1,
+   "role": "PAAMS Land Officer",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "if_owner": 1,
+   "read": 1,
+   "role": "PAAMS Asset Officer",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "if_owner": 1,
+   "read": 1,
+   "role": "PAAMS Leader",
+   "write": 1
+  }
+ ],
+ "sort_field": "last_message_at",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

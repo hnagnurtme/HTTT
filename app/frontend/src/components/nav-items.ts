@@ -105,6 +105,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { key: '/review-tasks', icon: CheckboxChecked, label: 'Việc cần xử lý' },
       { key: '/inventory-campaigns', icon: Calendar, label: 'Kiểm kê định kỳ' },
+      { key: '/ai-chat', icon: Bot, label: 'Trợ lý hỏi đáp AI' },
       { key: '/ai-assistant', icon: Bot, label: 'AI Agent nhắc việc' },
       {
         key: '/ai-footprint',
