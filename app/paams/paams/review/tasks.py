@@ -68,10 +68,9 @@ def scan_lease_expiry(today=None) -> list[str]:
         if days_left < 0:
             level = "Qua_Han"
             escalate = True
-            # Nhắc lại theo tuần khi quá hạn: gắn năm-tuần vào due_date hoặc giữ ngày hết hạn
-            iso_year, iso_week, _ = ref_date.isocalendar()
-            due_key_date = f"{lease.ngay_het_han}"
-            notes = f"Hợp đồng {lease.name} đã quá hạn {abs(days_left)} ngày (tuần {iso_year}-W{iso_week:02d})."
+            # Một việc Qua_Han cho mỗi hợp đồng (dedup theo ngày hết hạn);
+            # nhắc lại hằng tuần do _remind_overdue_weekly xử lý bên dưới.
+            notes = f"Hợp đồng {lease.name} đã quá hạn {abs(days_left)} ngày."
         elif days_left <= urgent_days:
             level = "Khan_Cap"
             notes = f"Hợp đồng {lease.name} còn {days_left} ngày đến hạn (mốc khẩn cấp ≤ {urgent_days} ngày)."
@@ -112,8 +111,53 @@ def scan_lease_expiry(today=None) -> list[str]:
                         "subject": f"[QUÁ HẠN] Hợp đồng thuê đất {lease.name} đã quá hạn {abs(days_left)} ngày",
                     }
                 ).insert(ignore_permissions=True)
+        elif escalate:
+            _remind_overdue_weekly(task_name, lease.name, abs(days_left), ref_date)
 
     return created_tasks
+
+
+def _remind_overdue_weekly(task_name: str, lease_name: str, days_overdue: int, ref_date) -> None:
+    """D1.4.4: Nhắc lại mỗi tuần ISO cho cán bộ được giao và lãnh đạo khi việc quá hạn còn mở.
+
+    Idempotent trong tuần: tiêu đề chứa mã tuần, đã có Notification Log cùng tiêu đề thì bỏ qua.
+    """
+    task = frappe.db.get_value(
+        "PAAMS Review Task", task_name, ["status", "assigned_to", "creation"], as_dict=True
+    )
+    if not task or task.status not in ("Mo", "Dang_Xu_Ly"):
+        return
+
+    iso_year, iso_week, _ = ref_date.isocalendar()
+    created_year, created_week, _ = getdate(task.creation).isocalendar()
+    if (iso_year, iso_week) == (created_year, created_week):
+        return  # Tuần đầu đã có thông báo lúc tạo việc.
+
+    week_tag = f"{iso_year}-W{iso_week:02d}"
+    subject = f"[QUÁ HẠN - nhắc lại {week_tag}] Hợp đồng thuê đất {lease_name} đã quá hạn {days_overdue} ngày"
+    recipients = {u for u in (task.assigned_to, _find_assignee_for_role_and_location("PAAMS Leader")) if u}
+    for user in recipients:
+        already = frappe.db.exists(
+            "Notification Log",
+            {
+                "for_user": user,
+                "document_type": "PAAMS Review Task",
+                "document_name": task_name,
+                "subject": ["like", f"[QUÁ HẠN - nhắc lại {week_tag}]%"],
+            },
+        )
+        if already:
+            continue
+        frappe.get_doc(
+            {
+                "doctype": "Notification Log",
+                "for_user": user,
+                "type": "Alert",
+                "document_type": "PAAMS Review Task",
+                "document_name": task_name,
+                "subject": subject,
+            }
+        ).insert(ignore_permissions=True)
 
 
 def scan_maintenance_due(today=None) -> list[str]:
