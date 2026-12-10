@@ -26,9 +26,9 @@
   "summary"
  ],
  "fields": [
-  {"fieldname": "operation_type", "fieldtype": "Select", "in_list_view": 1, "in_standard_filter": 1, "label": "Loại tác vụ AI", "options": "Digest\nCompliance_Precheck\nRAG_Search", "reqd": 1},
-  {"default": "Success", "fieldname": "status", "fieldtype": "Select", "in_list_view": 1, "in_standard_filter": 1, "label": "Trạng thái", "options": "Success\nFallback\nRefused\nError", "reqd": 1},
-  {"default": "Rule_Engine", "fieldname": "source", "fieldtype": "Select", "in_list_view": 1, "in_standard_filter": 1, "label": "Nguồn xử lý", "options": "AI\nTemplate\nRule_Engine\npgvector_RAG", "reqd": 1},
+  {"fieldname": "operation_type", "fieldtype": "Select", "in_list_view": 1, "in_standard_filter": 1, "label": "Loại tác vụ AI", "options": "Digest\nCompliance_Precheck\nRAG_Search\nRAG_Chat", "reqd": 1},
+  {"default": "Success", "fieldname": "status", "fieldtype": "Select", "in_list_view": 1, "in_standard_filter": 1, "label": "Trạng thái", "options": "Success\nFallback\nRefused\nAccess_Denied\nOut_Of_Scope\nError", "reqd": 1},
+  {"default": "Rule_Engine", "fieldname": "source", "fieldtype": "Select", "in_list_view": 1, "in_standard_filter": 1, "label": "Nguồn xử lý", "options": "AI\nTemplate\nRule_Engine\npgvector_RAG\nAI_Hybrid\nAI_Local\nDeterministic_Fallback\nGuardrail", "reqd": 1},
   {"default": "__user", "fieldname": "actor", "fieldtype": "Link", "in_list_view": 1, "label": "Tác nhân", "options": "User"},
   {"default": "Now", "fieldname": "event_time", "fieldtype": "Datetime", "in_list_view": 1, "label": "Thời điểm"},
   {"fieldname": "column_break_main", "fieldtype": "Column Break"},

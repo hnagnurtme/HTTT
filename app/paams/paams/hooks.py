@@ -70,4 +70,7 @@ doc_events = {
     "PAAMS Incident": {
         "on_update": "paams.review.hooks.close_tasks_if_incident_resolved",
     },
+    "PAAMS Document": {
+        "on_update": "paams.ai.rag.enqueue_document_ingest",
+    },
 }
