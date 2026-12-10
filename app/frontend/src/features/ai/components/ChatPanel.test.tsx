@@ -92,4 +92,42 @@ describe('ChatPanel role-scoped UI', () => {
     expect(screen.getByText('Yêu cầu vượt phạm vi địa bàn.')).toBeTruthy();
     await waitFor(() => expect(mockAsk).toHaveBeenCalledTimes(1));
   });
+  it('renders markdown headings, numbered lists and inline marks without mangling field names', async () => {
+    mockUseAuth.mockReturnValue({
+      user: {
+        id: 'lanhdao@xa-a.local',
+        email: 'lanhdao@xa-a.local',
+        fullName: 'Chủ tịch UBND Xã',
+        roles: ['PAAMS Leader'],
+        primaryRole: 'PAAMS Leader',
+        locations: [],
+        defaultLocation: null,
+      },
+    });
+
+    mockAsk.mockResolvedValueOnce({
+      session_id: 'AICHAT-2026-00002',
+      status: 'Success',
+      source: 'RAG',
+      answer_markdown: '### 1. Quỹ Đất 5%\n1. Tổng số thửa: **40 thửa** [E1]\n- Tỷ lệ thu (collection_rate_pct): *54.6%*',
+      structured_cards: [],
+      citations: [],
+      tools_called: [],
+      served_by_model: 'gemini:test',
+      failover_trace: [],
+      deployment_mode: 'cloud_hybrid',
+      pii_masked_count: 0,
+      latency_ms: 10,
+    });
+
+    renderPanel(<ChatPanel sessionId={null} />);
+    fireEvent.change(screen.getByPlaceholderText(/Nhập câu hỏi/), { target: { value: 'KPI' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Gửi' }));
+
+    const heading = await screen.findByText('1. Quỹ Đất 5%');
+    expect(heading.textContent).not.toContain('#');
+    expect(screen.getByText('40 thửa').tagName).toBe('STRONG');
+    expect(screen.getByText('54.6%').tagName).toBe('EM');
+    expect(screen.getByText(/collection_rate_pct/)).toBeTruthy();
+  });
 });
