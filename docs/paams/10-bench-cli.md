@@ -72,7 +72,7 @@ flowchart LR
 | Cài app (S0, S1) | `bench --site xa-a.local install-app erpnext` rồi `install-app paams` | Ghi lại lỗi SQL nếu có: đây là nội dung cổng quyết định S0 |
 | Đồng bộ DocType, fixtures (S1–S3) | `bench --site xa-a.local migrate` | Mỗi khi sửa DocType JSON hoặc `fixtures` trong `hooks.py`. Nạp lại một DocType: `reload-doc` [HÌNH]. Xuất fixtures từ site ra mã: `bench --site xa-a.local export-fixtures` [CẦN KIỂM] |
 | Patch dữ liệu (S2–S6) | `patches.txt` của app `paams` | Viết bằng `frappe.qb`/`frappe.db.get_all`, không SQL riêng, khớp nguyên tắc ở 08 mục 3 |
-| Chạy job tay để demo (S4, S7) | `bench --site xa-a.local execute paams.review.scan_lease_expiry` | Có thể truyền tham số, ví dụ `--kwargs "{'today': '2026-03-15'}"` nếu hàm nhận `today` (08 mục 7) [CẦN KIỂM cú pháp `--kwargs`] |
+| Chạy job tay để demo (S4, S7) | `bench --site xa-a.local execute paams.review.tasks.scan_lease_expiry` | Có thể truyền tham số, ví dụ `--kwargs "{'today': '2026-03-15'}"` nếu hàm nhận `today` (08 mục 7) [CẦN KIỂM cú pháp `--kwargs`] |
 | Kích sự kiện scheduler (S4) | `bench --site xa-a.local trigger-scheduler-event daily` | Chạy đủ các job `daily` trong `hooks.py` [CẦN KIỂM tồn tại ở v15]. Scheduler phải bật: `bench --site xa-a.local scheduler enable` [CẦN KIỂM] |
 | Quan sát job (S4, S5) | `bench doctor` · `bench --site xa-a.local console` | `doctor` có trong ảnh (Check workers and queues) [HÌNH]. Console để thử hàm trong shell [DOC] |
 | Test (S1 trở đi, CI) | `bench --site xa-a.local run-tests --app paams` | Dùng cho `test_lease_scan.py` v.v. Chạy test cần bật `allow_tests` trong cấu hình [CẦN KIỂM]. Test của ERPNext Assets: `run-tests --module ...` (tên module [CẦN KIỂM], theo 08 mục 3) |
@@ -153,7 +153,7 @@ Hệ quả cho nhóm: ở S0 nên dựng cả hai đường (bench dev và Compo
 | Mục | Nội dung |
 |---|---|
 | Vấn đề | Scheduler chạy hằng ngày, không thể đợi trong buổi demo 10 phút |
-| Lựa chọn | Dùng `bench --site xa-a.local execute paams.review.scan_lease_expiry` với ngày giả lập (08, kịch bản bước 4–6). Hàm nhận tham số `today` thay vì làm giả đồng hồ hệ thống [SL] |
+| Lựa chọn | Dùng `bench --site xa-a.local execute paams.review.tasks.scan_lease_expiry` với ngày giả lập (08, kịch bản bước 4–6). Hàm nhận tham số `today` thay vì làm giả đồng hồ hệ thống [SL] |
 | Phương án khác | `trigger-scheduler-event daily` (chạy mọi job daily, khó giả ngày); đợi thật (không khả thi) |
 | Đánh đổi | `execute` bỏ qua Scheduler và hàng đợi, nên không chứng minh Scheduler hoạt động. Vì vậy cần thêm một lần chạy thật qua `scheduler enable` và `bench doctor` để chứng minh đường tự động [SL] |
 

@@ -56,7 +56,7 @@ Giống Hình 4: dải tóm tắt, bảng 5 cột, hàng ★ là D2.4, khung "Đ
 | D2.3.5 | Ghi kết quả (ngày, chi phí, biên bản) | Log: `completion_date`, `actions_performed`, `certificate_attachement` | Custom Field `chi_phi`; nộp biên bản qua Attach |
 | D2.3.6 | Tự sinh đợt kế | `update_maintenance_task` + `calculate_next_due_date` [DOC] | Dùng nguyên |
 | D2.3.7 | Lịch sử bảo trì | List Log theo `asset_name` | Cấu hình |
-| D2.4.1 | Quét hằng ngày | `scheduler_events.daily` | `paams.review.scan_maintenance_due` quét Log chưa Completed/Cancelled |
+| D2.4.1 | Quét hằng ngày | `scheduler_events.daily` | `paams.review.tasks.scan_maintenance_due` quét Log chưa Completed/Cancelled |
 | D2.4.2 | Sắp đến hạn ≤ 15 ngày | `PAAMS Settings` | Mức `sap_den_han` khi `due_date - today <= 15` |
 | D2.4.3 | Trễ hạn, báo lãnh đạo | `ToDo`, `Notification Log` | Mức `tre_han`; giao thêm role PAAMS Leader |
 | D2.4.4 | Một việc mỗi mức; dời thì cảnh báo lại | Khóa unique | Khóa (doctype, docname, mức, **ngày hạn**): ngày mới tạo khóa mới |
@@ -84,7 +84,7 @@ Giống Hình 4: dải tóm tắt, bảng 5 cột, hàng ★ là D2.4, khung "Đ
 | DocType | **PAAMS Incident** | `asset`, `mo_ta`, `anh`, `muc_khan`, `ket_luan`, `bao_tri_dot_xuat` (Link) |
 | Dùng chung | **PAAMS Review Task**, **PAAMS Settings** | Xem Hình 4; thêm `nguong_sap_den_han`=15, `nguong_ke_hoach_lon` |
 | Workflow | Asset Maintenance (kế hoạch lớn), Asset (thanh lý) | Role duyệt PAAMS Leader |
-| Hook | `scheduler_events.daily` | `paams.review.scan_maintenance_due` |
+| Hook | `scheduler_events.daily` | `paams.review.tasks.scan_maintenance_due` |
 | Hook | `doc_events["Asset"]` | `validate`: `serial_no` duy nhất; `on_update`: gợi ý kế hoạch khi nghiêm trọng |
 | Hook | `doc_events["Asset Maintenance Log"]` | `validate`: lý do khi dời/hủy; `on_submit`, `on_cancel`: đóng Review Task |
 | Print Format | Tem QR thiết bị | Jinja + QR |
