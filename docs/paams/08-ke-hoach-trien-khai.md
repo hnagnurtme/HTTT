@@ -11,7 +11,7 @@ Mục tiêu: một bản demo chạy được, chứng minh ba chức năng cố
 | Mã | Tiêu chí hoàn thành (Definition of Done của dự án) | Đo bằng |
 |---|---|---|
 | DoD-1 | Quản lý được thửa đất, hợp đồng thuê, công trình, thiết bị, kế hoạch bảo trì của 1 xã trên giao diện | Kịch bản demo mục 9, bước 1–4 |
-| DoD-2 | D1.4: job hằng ngày sinh đúng việc rà soát ở mốc 90/60/30/quá hạn, mỗi mốc chỉ một việc, quá hạn báo lãnh đạo | Test tự động `test_lease_scan.py` |
+| DoD-2 | D1.4: job hằng ngày sinh đúng việc rà soát ở mốc 90/60/30/quá hạn, mỗi mốc chỉ một việc, quá hạn báo lãnh đạo và nhắc lại mỗi tuần | Test tự động `test_lease_scan.py` |
 | DoD-3 | D2.4: cảnh báo ≤ 15 ngày và trễ hạn; dời lịch thì cảnh báo lại theo ngày mới | Test `test_maintenance_scan.py` |
 | DoD-4 | D3.1: đúng ngày cấu hình tự lập một đợt rà soát/kỳ, gom đủ đất + công trình + thiết bị, nhắc cán bộ địa chính | Test `test_inventory_campaign.py` |
 | DoD-5 | D3.2: mỗi cán bộ nhận một bản nhắc do AI soạn; AI lỗi hoặc quá thời gian thì vẫn nhận bản nhắc theo mẫu | Test `test_ai_digest_fallback.py` |
@@ -99,15 +99,16 @@ apps/paams/paams/
 ```python
 scheduler_events = {
     "daily": [
-        "paams.review.scan_lease_expiry",          # D1.4
-        "paams.review.scan_maintenance_due",    # D2.4
-        "paams.review.open_periodic_campaign",    # D3.1
+        "paams.review.tasks.scan_lease_expiry",       # D1.4
+        "paams.review.tasks.scan_maintenance_due",    # D2.4
+        "paams.review.tasks.open_periodic_campaign",  # D3.1
+        # D1.5.8 (mở rộng): scan_cpi_milestone, scan_idle_land, scan_overdue_rent, scan_60_day_deadlines
     ],
     "cron": {"0 7 * * *": ["paams.ai.digest.enqueue_all"]},  # D3.2, 7h sáng
 }
 doc_events = {
-    "PAAMS Land Lease": {"on_update_after_submit": "paams.review.hooks.close_tasks_if_ended"},
-    "Asset Maintenance Log": {"on_update": "paams.review.hooks.close_tasks_if_done"},
+    "PAAMS Land Lease": {"on_update_after_submit": "paams.review.hooks.close_tasks_if_lease_ended"},
+    "Asset Maintenance Log": {"on_update": "paams.review.hooks.close_tasks_if_maintenance_done"},  # cũng đóng việc theo ngày cũ khi dời lịch
 }
 fixtures = ["Role", "Workflow", "Workflow State", "Custom Field", "Property Setter", "Print Format", "Workspace"]
 ```
@@ -132,8 +133,8 @@ fixtures = ["Role", "Workflow", "Workflow State", "Custom Field", "Property Sett
 | 2.1 | **PAAMS Land Parcel**: `so_to`, `so_thua`, `dien_tich`, `loai_dat`, `hien_trang` (Select: Đang cho thuê / Đất trống / Bị lấn chiếm / Sử dụng công cộng), `location`, `geolocation`; `track_changes=1`; unique (`so_to`, `so_thua`, `location`) | D1.1.1–D1.1.4 | Form, list, filter, tổng diện tích |
 | 2.2 | **PAAMS Land Status Change** (submittable): `parcel`, `tu`, `den`, `ly_do` (bắt buộc), attach; `on_submit` cập nhật parcel | D1.2.1–D1.2.2 | Không đổi hiện trạng thửa trực tiếp được (field read-only trên parcel) |
 | 2.3 | Script Report "Thống kê hiện trạng quỹ đất" | D1.2.3 | Số thửa, diện tích theo hiện trạng |
-| 2.4 | **PAAMS Land Lease** (submittable): `parcel`, `nguoi_thue`, `cccd` (đánh dấu dữ liệu cá nhân), `ngay_bat_dau`, `ngay_ket_thuc`, `gia_thue`, `hop_dong_truoc`, child **PAAMS Rent Schedule** | D1.3.1, D1.3.3, D1.3.4, D1.3.7 | Validate ≤ 5 năm; thửa đã có hợp đồng hiệu lực thì chặn |
-| 2.5 | Workflow "Vòng đời hợp đồng": Dự thảo (0) → Hiệu lực (1) → Hết hạn (1) / Thanh lý (1, Leader duyệt) → Lưu trữ (1) | D1.3.2, D1.3.5, D1.3.6 | Hiệu lực thì thửa thành "Đang cho thuê"; Hết hạn/Thanh lý thì thửa về "Đất trống" |
+| 2.4 | **PAAMS Land Lease** (submittable): `parcel`, `nguoi_thue`, `cccd` (đánh dấu dữ liệu cá nhân), `ngay_bat_dau`, `ngay_ket_thuc`, `gia_thue`, `hop_dong_truoc`, child **PAAMS Rent Schedule** | D1.3.1, D1.3.3, D1.3.4, D1.3.7 | Validate ≤ `MAX_LEASE_YEARS` (10 năm, Đ.179 LĐĐ 2024); thửa đã có hợp đồng hiệu lực thì chặn; phải từ phiên đấu giá thành công hoặc văn bản chấp thuận không đấu giá |
+| 2.5 | Workflow "Vòng đời hợp đồng": Dự thảo (0) → Chờ duyệt ký (0, Land Officer trình) → Hiệu lực (1, Leader duyệt ký) → Hết hạn (1), hoặc Chờ duyệt thanh lý (1) → Thanh lý (1, Leader duyệt) → Lưu trữ (1); Leader trả lại được: Chờ duyệt ký → Dự thảo, Chờ duyệt thanh lý → Hiệu lực | D1.3.2, D1.3.5, D1.3.6 | Hiệu lực thì thửa thành "Đang cho thuê"; Hết hạn/Thanh lý thì thửa về "Đất trống" |
 | 2.6 | Print Format hợp đồng | D1.3 | In PDF |
 
 **Lưu ý thiết kế:** mốc 90/60/30 không phải trạng thái hợp đồng. Không thêm state "Đang cảnh báo" vào Workflow (README mục 8).
@@ -177,10 +178,10 @@ flowchart TD
 
 | # | Việc | Chức năng | Test bắt buộc |
 |---|---|---|---|
-| 4.1 | `scan_lease_expiry`: hợp đồng state Hiệu lực; tính `days_left`; chọn mức cao nhất đạt; `create_task` | D1.4.1–D1.4.4 | Chạy 3 lần cùng ngày ra 1 task; đi qua 90→60 ra task mới; quá hạn có Leader trong người nhận |
+| 4.1 | `scan_lease_expiry`: hợp đồng state Hiệu lực; tính `days_left`; chọn mức cao nhất đạt; `create_task`; quá hạn còn mở thì `_remind_overdue_weekly` nhắc lại mỗi tuần ISO | D1.4.1–D1.4.4 | Chạy 3 lần cùng ngày ra 1 task; đi qua 90→60 ra task mới; quá hạn có Leader trong người nhận; sang tuần mới có đúng một thông báo nhắc lại cho mỗi người |
 | 4.2 | Form xử lý task D1.4.5: `outcome` (Chuẩn bị thanh lý / Chuẩn bị đấu giá / Đã thu hồi / Đề xuất cho thuê tiếp) | D1.4.5 | Thiếu outcome không đóng được |
 | 4.3 | Hook tự đóng task khi hợp đồng Thanh lý/Hết hạn | D1.4.6 | Task mở chuyển Đã xong, ghi "tự đóng" |
-| 4.4 | `scan_maintenance_due`: Log chưa Completed/Cancelled; ≤ 15 ngày, trễ hạn | D2.4.1–D2.4.5 | Dời lịch → task mới theo ngày mới; hủy đợt → task tự đóng |
+| 4.4 | `scan_maintenance_due`: Log chưa Completed/Cancelled; ≤ 15 ngày, trễ hạn | D2.4.1–D2.4.5 | Dời lịch → task theo ngày cũ tự chuyển Bỏ qua, lần quét sau tạo task theo ngày mới; hủy đợt → task tự đóng |
 | 4.5 | **PAAMS Inventory Campaign** + child **PAAMS Inventory Item** (Dynamic Link Land Parcel/Asset; `ket_qua` Khớp/Sai lệch/Không tìm thấy; `qr_confirmed`) | D3.1.2–D3.1.5 | Unique (`ky`, `location`) |
 | 4.6 | `open_periodic_campaign` + báo cáo đợt (tỷ lệ, sai lệch) | D3.1.1–D3.1.6 | Ngày 15/3 tạo đợt Q1; chạy lại không tạo thêm |
 | 4.7 | Ràng buộc: job không có quyền ghi Land Lease, Asset | README D1.4 ràng buộc | Test: gọi `frappe.set_user("paams-ai")` rồi `save()` Land Lease phải lỗi PermissionError |
@@ -259,9 +260,9 @@ Chọn model: một LLM có API, hỗ trợ tiếng Việt tốt; cấu hình t�
 **Kịch bản demo (10 phút):**
 
 1. Cán bộ địa chính mở hồ sơ thửa, xem lịch sử biến động (D1.1, D1.2).
-2. Lập hợp đồng, Workflow chuyển Hiệu lực, thửa tự thành "Đang cho thuê" (D1.3).
+2. Lập hợp đồng từ phiên đấu giá thành công, cán bộ trình ký, Lãnh đạo duyệt ký, hợp đồng Hiệu lực, thửa tự thành "Đang cho thuê" (D1.5.1, D1.3).
 3. Cán bộ cơ sở vật chất quét QR trên thiết bị, mở hồ sơ; xem kế hoạch bảo trì nhà văn hóa (D2.2, D2.3).
-4. Chạy tay `bench --site xa-a.local execute paams.review.scan_lease_expiry` với ngày giả lập: sinh việc 90/60/30/quá hạn; chạy lại không sinh thêm (D1.4).
+4. Chạy tay `bench --site xa-a.local execute paams.review.tasks.scan_lease_expiry` với ngày giả lập: sinh việc 90/60/30/quá hạn; chạy lại không sinh thêm (D1.4).
 5. Dời lịch một đợt bảo trì, chạy `scan_maintenance`: cảnh báo lại theo ngày mới (D2.4).
 6. Đặt ngày 15 tháng cuối quý: đợt rà soát tự lập, cán bộ địa chính nhận nhắc (D3.1).
 7. Mở hộp thư: bản nhắc AI gom việc, xếp ưu tiên. Tắt mạng ra LLM: bản nhắc theo mẫu vẫn đến (D3.2).
@@ -295,7 +296,7 @@ Chọn model: một LLM có API, hỗ trợ tiếng Việt tốt; cấu hình t�
 |---|---|
 | D2.5 báo sự cố có trong phạm vi chính? | Không, để mở rộng |
 | Ai nhận cảnh báo bảo trì? | Role `PAAMS Asset Officer`; xã nhỏ gán cùng người với `PAAMS Land Officer` |
-| Hợp đồng quá hạn nhắc một lần hay định kỳ? | Nhắc lại mỗi 7 ngày: `dedup_key` mức quá hạn thêm số tuần [SL] |
+| Hợp đồng quá hạn nhắc một lần hay định kỳ? | Đã chọn: một việc Qua_Han duy nhất (`dedup_key` giữ ngày hết hạn); mỗi tuần ISO gửi lại `Notification Log` cho cán bộ được giao và lãnh đạo đến khi việc đóng (`review/tasks.py`, `_remind_overdue_weekly`) |
 | Làm D3.7 trong demo? | Chỉ khi S5 xong trước thứ 4 của S7 |
 | Tiêu chí "kế hoạch bảo trì lớn"? | Theo chi phí, ngưỡng trong PAAMS Settings |
 

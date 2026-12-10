@@ -60,6 +60,17 @@ Theo lý thuyết HTTT: D3.3, D3.5 giống MIS/báo cáo; D3.6 thuộc kiểm so
 - Dữ liệu gửi cho AI phải che thông tin cá nhân (xem mục kiến trúc, Hình 7). Phụ thuộc phiên bản và dịch vụ LLM ngoài: [CẦN KIỂM].
 - D3.7 cần dữ liệu tài liệu đã số hóa tốt (D3.4); chất lượng truy hồi chưa kiểm chứng.
 
+## 6b. Mức cài đặt trong app `paams` (rà soát 12/2026)
+
+Sơ đồ là phân rã nghiệp vụ, không đổi. Bảng dưới chỉ ghi các lá mà giao diện React chưa phủ.
+
+| Lá | Hiện trạng | Ghi chú |
+|---|---|---|
+| D3.3.1, D3.3.2 Hộp thư, đánh dấu đã đọc | Dùng Desk | Thông báo là `Notification Log` của Frappe, xem và đánh dấu đã đọc ở chuông thông báo trên Desk. React chưa có hộp thư; trang `/review-tasks` phủ D3.3.3, D3.3.4. |
+| D3.5.1–D3.5.4 Bảng tổng quan | Một phần | Trang chủ React dùng `get_dashboard_summary`. Các báo cáo trong `paams_core/reports.py` đã whitelist nhưng chưa có màn hình; xem chi tiết trên Desk (Report View). |
+| D3.5.5 Phê duyệt | Dùng workflow | Duyệt ký, duyệt thanh lý hợp đồng và duyệt kế hoạch bảo trì lớn qua Workflow của Frappe. |
+| D3.7 Hỏi đáp (mở rộng) | Chưa làm xong | Có `paams.ai.rag.search_chunks` (lọc quyền theo địa bàn, từ chối khi điểm thấp), nhưng embedding còn là hash cục bộ, chưa có bước LLM soạn câu trả lời và chưa có giao diện. |
+
 ## 7. Câu hỏi phản biện thường gặp
 
 <details><summary>1. Sao không để D3.1 trong D1 vì cán bộ địa chính nhận nhắc?</summary>

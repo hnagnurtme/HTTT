@@ -54,6 +54,8 @@ Theo lý thuyết HTTT: D2.1–D2.3 là TPS (ghi nhận giao dịch tài sản),
 
 - Cán bộ cơ sở vật chất có thể trùng cán bộ địa chính: README để mở trong câu hỏi mở; ảnh ghi đúng tên tác nhân theo README.
 - Ngưỡng 15 ngày và ngưỡng "kế hoạch lớn" phải cấu hình được (D3.6.4); ảnh không thể hiện giá trị.
+- D2.3.3 và D2.3.6 dùng nguyên cơ chế của ERPNext, đã đọc mã nguồn v15 trong image `paams-erpnext:v15-sprint0` [DOC]: submit `Asset Maintenance Log` với trạng thái Completed thì `update_maintenance_task` tính `next_due_date` = ngày hoàn thành + chu kỳ, lưu lại `Asset Maintenance`, và `sync_maintenance_tasks` tạo log Planned mới cho đợt kế tiếp. Log chỉ đổi Completed mà chưa submit thì chưa sinh đợt mới.
+- Rủi ro đã thấy: mỗi lần lưu `Asset Maintenance`, ERPNext ghi đè `due_date` của log đang Planned/Overdue bằng `next_due_date` của task. App giữ ngày đã dời nhờ `paams_ngay_du_kien_moi`; nhưng nếu log chưa từng dời lịch thì hook `validate_maintenance_log` sẽ chặn lần lưu đó vì thiếu lý do dời lịch. [CẦN KIỂM] trên site chạy thật.
 - D2.1.3 gợi ý lập kế hoạch là gợi ý, không tự lập (ranh giới giữa hệ thống và con người). [SL]
 
 ## 7. Câu hỏi phản biện thường gặp

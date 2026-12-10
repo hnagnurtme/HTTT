@@ -8,12 +8,13 @@ FIT = {"config": ("Cấu hình", "fit-config"), "extend": ("Mở rộng", "fit-e
 
 DATA = {
  "D1": dict(fig="Hình 4b", title="Gap D1 · Quỹ đất công ích 5% với ERPNext",
-   takeaway="ERPNext không có nghiệp vụ đất. Xây DocType mới trên nền Frappe, tận dụng Workflow, Scheduler, File.",
+   takeaway="ERPNext không có nghiệp vụ đất. Xây DocType mới trên nền Frappe, tận dụng Workflow, Scheduler, File. D1.5 pháp lý là mở rộng.",
    rows=[
     ("D1.1", "Hồ sơ thửa đất", False, ["Location", "File", "Version"], ["PAAMS Land Parcel"], ["build"]),
     ("D1.2", "Biến động hiện trạng", False, ["Version"], ["PAAMS Land Status Change"], ["extend"]),
-    ("D1.3", "Hợp đồng cho thuê", False, ["Workflow", "Print Format"], ["PAAMS Land Lease", "Rent Schedule"], ["build"]),
+    ("D1.3", "Hợp đồng cho thuê", False, ["Workflow duyệt ký", "Print Format"], ["PAAMS Land Lease", "Rent Schedule"], ["build"]),
     ("D1.4", "Rà soát hạn hợp đồng", True, ["Scheduler", "ToDo", "Notification Log"], ["PAAMS Review Task", "job quét 90/60/30"], ["extend"]),
+    ("D1.5", "Xử lý pháp lý (mở rộng)", False, ["Workflow", "Geolocation", "Scheduler"], ["Land Auction", "Violation, Recovery", "Legal Policy"], ["build"]),
    ],
    note="Không dùng <b>Contract</b> của ERPNext: job hằng ngày tự đổi trạng thái hợp đồng, trái quy tắc rà soát."),
  "D2": dict(fig="Hình 5b", title="Gap D2 · Tài sản công với ERPNext",

@@ -76,25 +76,25 @@ Ba tầng trung tâm là: Configuration Layer (trái), Multi-Tenant Layer (giữ
 | Jobs queue | Redis queue (RQ) | D1.4, D2.4, D3.1, D3.2 |
 | Background workers | RQ Workers short/default; AI Worker queue `long` | `scan_*`, `open_periodic_campaign`, `ai.digest` |
 
-### 4.2. Luồng PAAMS đi qua các tầng: cán bộ kích hoạt hợp đồng (D1.3)
+### 4.2. Luồng PAAMS đi qua các tầng: lãnh đạo duyệt ký, hợp đồng hiệu lực (D1.3.2)
 
 Luồng chạy qua tầng giao diện, định tuyến, multi-tenant, ứng dụng, dữ liệu, rồi sang tầng lập lịch (việc nền). Tên Workflow và hook theo [đặc tả chung](_dac-ta-chung.md) và [kế hoạch](08-ke-hoach-trien-khai.md).
 
 ```mermaid
 sequenceDiagram
-    participant CB as Cán bộ địa chính
+    participant LD as Lãnh đạo UBND
     participant UI as Desk (trình duyệt)
     participant NG as NGINX
     participant GU as Gunicorn + app paams
     participant DB as PostgreSQL (DB của xã A)
     participant RD as Redis
     participant WK as RQ Worker
-    CB->>UI: Bấm hành động Workflow "Hiệu lực"
+    LD->>UI: Bấm hành động Workflow "Phê duyệt & Ký HĐ" (Chờ duyệt ký → Hiệu lực)
     UI->>NG: HTTPS, tên miền của xã A
     NG->>GU: Chuyển tiếp, kèm Host
     GU->>GU: Chọn site xã A theo Host, nạp site_config
-    GU->>GU: Kiểm quyền Role và User Permission theo Location
-    GU->>GU: validate: thời hạn tối đa 5 năm, mỗi thửa một hợp đồng hiệu lực
+    GU->>GU: Kiểm quyền Role (chỉ PAAMS Leader được chuyển) và User Permission theo Location
+    GU->>GU: validate: thời hạn ≤ MAX_LEASE_YEARS (10 năm), mỗi thửa một hợp đồng hiệu lực, có phiên đấu giá thành công
     GU->>DB: Một giao dịch: ghi PAAMS Land Lease, cập nhật thửa thành Đang cho thuê
     DB-->>GU: Commit
     GU->>RD: Đưa job gửi thông báo vào queue
@@ -103,7 +103,7 @@ sequenceDiagram
     WK->>DB: Ghi Notification Log
     WK-->>UI: Đẩy realtime qua Socket.IO (chuông)
 ```
-*Hình 9.1. Kích hoạt hợp đồng: phần ghi dữ liệu đồng bộ, phần thông báo chạy nền.*
+*Hình 9.1. Lãnh đạo duyệt ký, hợp đồng chuyển Hiệu lực: phần ghi dữ liệu đồng bộ, phần thông báo chạy nền. Trước đó cán bộ địa chính đã trình ký (Dự thảo → Chờ duyệt ký).*
 *Nguồn: Tổng hợp từ `Frappe.png` `[HÌNH]`, thẻ 02 `[DOC]`, đặc tả PAAMS mục D1.3 `[SL]`. Chi tiết nội bộ của một request Frappe (hook, thứ tự `validate`/`on_submit`): `[CẦN KIỂM]` theo docs version-15.*
 
 Điểm cần nhớ: người dùng **không** chờ bước thông báo. Việc ghi hợp đồng và đổi trạng thái thửa nằm trong **một giao dịch** (tính nguyên tử, ACID). Thông báo là việc nền nên lỗi gửi thông báo không làm hỏng hợp đồng.

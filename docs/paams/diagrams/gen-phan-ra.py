@@ -5,19 +5,23 @@ def L(code,name,*actors,ext=False): return dict(code=code,name=name,actors=list(
 D={}
 D['1']=dict(w=1800,badge="Hình 1",root=("D1","Quản lý Quỹ đất công ích 5%"),
  title="Phân rã chức năng D1: Quản lý Quỹ đất công ích 5%",
- sub="Mục tiêu: nắm chắc từng thửa đất, không bỏ sót hợp đồng thuê sắp hết hạn hoặc quá hạn. Tác nhân chính: Cán bộ địa chính. 4 nhóm, 20 chức năng lá.",
- src="require/README.md, mục 3 (D1)",
+ sub="Mục tiêu: nắm chắc từng thửa đất, không bỏ sót hợp đồng thuê sắp hết hạn hoặc quá hạn. Tác nhân chính: Cán bộ địa chính. 5 nhóm, 28 chức năng lá (20 bắt buộc theo đề bài, 8 mở rộng pháp lý ở D1.5).",
+ foot="Mã D1.1–D1.4 theo đề bài; tên D1.3.1, D1.3.2, D1.4.4 ghi rõ theo cách app paams cài đặt; D1.5 là nhóm mở rộng thêm.",
+ src="require/README.md, mục 3 (D1); app paams (workflow \u201cVòng đời hợp đồng\u201d, nhóm DocType pháp lý)",
  groups=[
  dict(code="D1.1",name="Hồ sơ thửa đất",leaves=[L("D1.1.1","Thêm thửa đất",CB),L("D1.1.2","Cập nhật thửa đất",CB),L("D1.1.3","Tra cứu danh sách thửa đất",CB,LD),L("D1.1.4","Xem hồ sơ thửa đất",CB,LD)]),
  dict(code="D1.2",name="Biến động hiện trạng đất",leaves=[L("D1.2.1","Ghi nhận biến động hiện trạng",CB),L("D1.2.2","Xem lịch sử biến động",CB,LD),L("D1.2.3","Thống kê hiện trạng quỹ đất",CB,LD)]),
- dict(code="D1.3",name="Hợp đồng cho thuê đất",leaves=[L("D1.3.1","Lập dự thảo hợp đồng",CB),L("D1.3.2","Ký và kích hoạt hợp đồng",CB),L("D1.3.3","Tra cứu hợp đồng",CB,LD),L("D1.3.4","Theo dõi tiền thuê",CB),L("D1.3.5","Thanh lý hợp đồng trước hạn",CB,"Lãnh đạo duyệt"),L("D1.3.6","Kết thúc hợp đồng hết hạn",CB),L("D1.3.7","Lập hợp đồng chu kỳ mới",CB)]),
- dict(code="D1.4",name="Rà soát hạn hợp đồng",core=True,leaves=[L("D1.4.1","Quét hạn hợp đồng hằng ngày",HT),L("D1.4.2","Phân loại mức cảnh báo",HT),L("D1.4.3","Tạo việc rà soát",HT),L("D1.4.4","Báo quá hạn lên lãnh đạo",HT),L("D1.4.5","Xử lý việc rà soát",CB),L("D1.4.6","Tự đóng việc khi hợp đồng kết thúc",HT)]),
+ dict(code="D1.3",name="Hợp đồng cho thuê đất",leaves=[L("D1.3.1","Lập dự thảo hợp đồng từ kết quả đấu giá",CB),L("D1.3.2","Trình ký và kích hoạt hợp đồng",CB,"Lãnh đạo duyệt ký"),L("D1.3.3","Tra cứu hợp đồng",CB,LD),L("D1.3.4","Theo dõi tiền thuê",CB),L("D1.3.5","Thanh lý hợp đồng trước hạn",CB,"Lãnh đạo duyệt"),L("D1.3.6","Kết thúc hợp đồng hết hạn",CB),L("D1.3.7","Lập hợp đồng chu kỳ mới",CB)]),
+ dict(code="D1.4",name="Rà soát hạn hợp đồng",core=True,leaves=[L("D1.4.1","Quét hạn hợp đồng hằng ngày",HT),L("D1.4.2","Phân loại mức cảnh báo",HT),L("D1.4.3","Tạo việc rà soát",HT),L("D1.4.4","Báo quá hạn lên lãnh đạo, nhắc lại hằng tuần",HT),L("D1.4.5","Xử lý việc rà soát",CB),L("D1.4.6","Tự đóng việc khi hợp đồng kết thúc",HT)]),
+ dict(code="D1.5",name="Xử lý pháp lý quỹ đất (mở rộng)",ext=True,leaves=[L("D1.5.1","Tổ chức đấu giá cho thuê đất",CB,"Lãnh đạo duyệt"),L("D1.5.2","Xác minh nguồn gốc sử dụng đất",CB,"Lãnh đạo duyệt"),L("D1.5.3","Kiểm tra thực địa",CB),L("D1.5.4","Lập biên bản, xử phạt vi phạm",CB,"Lãnh đạo duyệt"),L("D1.5.5","Thu hồi đất, tính khoản chi trả",CB,"Lãnh đạo duyệt"),L("D1.5.6","Bàn giao mặt bằng",CB),L("D1.5.7","Quản lý bảng giá đất, hệ số K",QT),L("D1.5.8","Nhắc mốc pháp lý: CPI, đất trống, nợ tiền thuê, hạn 60 ngày",HT)]),
  ],
  band=("Vòng đời hợp đồng và quy tắc then chốt",
- '''<div class="life"><span class="st">Dự thảo</span><span class="ar">→</span><span class="st">Hiệu lực</span><span class="ar">→</span><span class="st">Hết hạn / Thanh lý</span><span class="ar">→</span><span class="st">Lưu trữ</span></div>
- <div class="notes"><div class="nt"><b>Mốc 90/60/30 ngày không phải trạng thái hợp đồng.</b> Đây là kết quả rà soát của D1.4: còn ≤ 90 ngày thông báo, ≤ 60 cảnh báo, ≤ 30 khẩn cấp, qua hạn là quá hạn.</div>
- <div class="nt"><b>Ràng buộc.</b> Rà soát tự động không tự gia hạn, tự thanh lý hay tự chuyển hợp đồng sang hết hạn. Chỉ cán bộ có thẩm quyền làm được.</div>
- <div class="nt"><b>Mỗi hợp đồng, mỗi mức chỉ một việc rà soát</b>, dù hệ thống quét nhiều lần. Một thửa chỉ có một hợp đồng hiệu lực.</div></div>'''))
+ '''<div class="life"><span class="st">Dự thảo</span><span class="ar">→</span><span class="st ap">Chờ duyệt ký</span><span class="ar">→</span><span class="st">Hiệu lực</span><span class="ar">→</span><span class="st">Hết hạn</span><span class="sep">hoặc</span><span class="st ap">Chờ duyệt thanh lý</span><span class="ar">→</span><span class="st">Thanh lý</span><span class="ar">→</span><span class="st">Lưu trữ</span>
+ <span class="lk"><span class="st ap mini">&nbsp;&nbsp;&nbsp;</span> Ô nền cam: bước chờ Lãnh đạo duyệt. Lãnh đạo trả lại: Chờ duyệt ký → Dự thảo. Từ chối thanh lý: Chờ duyệt thanh lý → Hiệu lực.</span></div>
+ <div class="notes"><div class="nt"><b>Mốc 90/60/30 ngày không phải trạng thái hợp đồng.</b> Đây là kết quả rà soát của D1.4: còn ≤ 90 ngày thông báo, ≤ 60 cảnh báo, ≤ 30 khẩn cấp, qua hạn là quá hạn (báo lãnh đạo, nhắc lại mỗi tuần đến khi xử lý).</div>
+ <div class="nt"><b>Ràng buộc.</b> Rà soát tự động không tự gia hạn, tự thanh lý hay tự chuyển hợp đồng sang hết hạn. Cán bộ lập và trình, Lãnh đạo duyệt ký và duyệt thanh lý.</div>
+ <div class="nt"><b>Mỗi hợp đồng, mỗi mức chỉ một việc rà soát.</b> Một thửa chỉ có một hợp đồng hiệu lực. Hợp đồng chỉ lập từ phiên đấu giá thành công (D1.5.1) hoặc văn bản chấp thuận cho thuê không đấu giá.</div>
+ <div class="nt"><b>Hiện trạng (D1.2):</b> đất trống sạch, đang cho thuê, bị lấn chiếm (trước/sau 2014), hết hạn chưa trả đất. Chuyển sang công trình công cộng là biến động pháp lý của thửa, không phải hiện trạng.</div></div>'''))
 D['2']=dict(w=1800,badge="Hình 2",root=("D2","Quản lý Tài sản công (hạ tầng và thiết bị)"),
  title="Phân rã chức năng D2: Quản lý Tài sản công",
  sub="Mục tiêu: nắm chắc công trình và thiết bị của UBND, bảo trì theo kế hoạch thay vì chờ hỏng. Tác nhân chính: Cán bộ phụ trách cơ sở vật chất. 5 nhóm, 27 chức năng lá.",
@@ -72,7 +76,10 @@ CSS='''
 .life .st{border:1.5px solid var(--ink);background:#fff;padding:7px 14px;font-size:13px;font-weight:700}
 .life .st.alt{border-style:dashed;font-weight:400;color:var(--ink-2)}
 .life .ar{font-size:18px;font-weight:700}
-.life .sep{width:18px}
+.life .st.ap{border-color:var(--orange);background:#FFF7E8}
+.life .st.mini{padding:1px 6px;font-size:11px}
+.life .lk{font-size:12px;color:var(--ink-2);margin-left:8px}
+.life .sep{min-width:18px;font-size:13px;color:var(--ink-2);padding:0 2px}
 .notes{display:flex;gap:14px;margin-top:12px}
 .nt{flex:1;font-size:13px;line-height:1.4;border-left:4px solid var(--orange);background:#fff;padding:8px 12px}
 .ai{display:flex;gap:14px}
@@ -113,7 +120,7 @@ for k,d in D.items():
 <div class="cols">{cols}</div></div>
 <div class="band"><h3>{d['band'][0]}</h3>{d['band'][1]}</div>
 {LEG}
-<div class="footer">Nguồn: {d['src']}. Mã và tên chức năng giữ nguyên theo đề bài. Cảnh báo là kết quả rà soát, không phải trạng thái của đối tượng.</div>
+<div class="footer">Nguồn: {d['src']}. {d.get('foot','Mã và tên chức năng giữ nguyên theo đề bài.')} Cảnh báo là kết quả rà soát, không phải trạng thái của đối tượng.</div>
 </div>
 <script>
 window.drawWires=()=>{{
