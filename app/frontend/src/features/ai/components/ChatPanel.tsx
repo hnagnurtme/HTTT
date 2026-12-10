@@ -44,16 +44,29 @@ function buildRoleSuggestions(
   return out.slice(0, 4);
 }
 
-function renderInlineBold(text: string): ReactNode[] {
-  const parts = text.split(/(\*\*[^*]+\*\*|\[E\d+\])/g);
-  return parts.map((part, pos) => {
+// Single * or _ italicise only at word edges, so field names like collection_rate_pct stay intact.
+const INLINE_TOKEN = /(\*\*[^*]+\*\*|`[^`]+`|(?<![\w*])\*[^*\s][^*]*\*(?![\w*])|(?<!\w)_[^_\s][^_]*_(?!\w)|\[E\d+\])/g;
+
+/** Inline markdown the model uses: **bold**, *italic* / _italic_, `code` and [E1] citation tags. Text only, never HTML. */
+function renderInline(text: string): ReactNode[] {
+  return text.split(INLINE_TOKEN).map((part, pos) => {
     const key = `seg-${pos}-${part.slice(0, 12)}`;
-    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+    if (part.length > 4 && part.startsWith('**') && part.endsWith('**')) {
       return (
         <strong key={key} className="font-semibold text-foreground">
           {part.slice(2, -2)}
         </strong>
       );
+    }
+    if (part.length > 2 && part.startsWith('`') && part.endsWith('`')) {
+      return (
+        <code key={key} className="rounded-inner bg-sunken px-1 font-mono text-caption">
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    if (part.length > 2 && ((part.startsWith('*') && part.endsWith('*')) || (part.startsWith('_') && part.endsWith('_')))) {
+      return <em key={key}>{part.slice(1, -1)}</em>;
     }
     if (/^\[E\d+\]$/.test(part)) {
       return (
@@ -69,6 +82,13 @@ function renderInlineBold(text: string): ReactNode[] {
   });
 }
 
+const HEADING_CLASS = ['', 'text-heading', 'text-subheading', 'text-subheading', 'text-body', 'text-body', 'text-body'] as const;
+
+/**
+ * A small, safe markdown subset for assistant answers: headings (#..######), bullet and
+ * numbered lists (indent nests one level), horizontal rules and the inline marks above.
+ * Everything renders as React text, so model output can never inject markup.
+ */
 function SafeMarkdownLines({ content }: { content: string }) {
   const lines = content.split('\n');
   return (
@@ -77,17 +97,39 @@ function SafeMarkdownLines({ content }: { content: string }) {
         const trimmed = line.trim();
         if (!trimmed) return null;
         const key = `ln-${lineNo}-${trimmed.slice(0, 16)}`;
-        if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
+        const isNested = /^\s{2,}/.test(line);
+        const heading = /^(#{1,6})\s+(.*)$/.exec(trimmed);
+        if (heading) {
           return (
-            <div key={key} className="flex items-start gap-2">
+            <p key={key} className={`m-0 pt-2 font-semibold first:pt-0 ${HEADING_CLASS[heading[1].length]}`}>
+              {renderInline(heading[2].replace(/\s*#+$/, ''))}
+            </p>
+          );
+        }
+        if (/^([-*_])(\s*\1){2,}$/.test(trimmed)) {
+          return <hr key={key} className="my-2 border-border" />;
+        }
+        const bullet = /^[-*+]\s+(.*)$/.exec(trimmed);
+        if (bullet) {
+          return (
+            <div key={key} className={`flex items-start gap-2 ${isNested ? 'pl-5' : ''}`}>
               <span className="mt-1.5 size-1.5 shrink-0 rounded-pill bg-foreground-secondary" aria-hidden />
-              <span className="min-w-0 flex-1">{renderInlineBold(trimmed.slice(2))}</span>
+              <span className="min-w-0 flex-1">{renderInline(bullet[1])}</span>
+            </div>
+          );
+        }
+        const numbered = /^(\d+)[.)]\s+(.*)$/.exec(trimmed);
+        if (numbered) {
+          return (
+            <div key={key} className={`flex items-start gap-2 ${isNested ? 'pl-5' : ''}`}>
+              <span className="min-w-4 shrink-0 text-foreground-secondary tabular-nums">{numbered[1]}.</span>
+              <span className="min-w-0 flex-1">{renderInline(numbered[2])}</span>
             </div>
           );
         }
         return (
           <p key={key} className="m-0">
-            {renderInlineBold(trimmed)}
+            {renderInline(trimmed)}
           </p>
         );
       })}

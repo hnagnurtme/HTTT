@@ -182,6 +182,11 @@
   --brand-orange: var(--sun-500);
   --brand-gradient: linear-gradient(90deg, #bd5806 0%, #b8530a 35%, var(--sun-800) 65%, var(--sun-900) 100%);
   --brand-gradient-hover: linear-gradient(90deg, #b34f0a 0%, #a84a00 100%);
+  /* PAAMS logo artwork (shared/ui/brand-mark.tsx, public/favicon.svg): fixed in both themes. */
+  --logo-from: var(--sun-400);
+  --logo-to: var(--sun-900);
+  --logo-parcel: var(--sun-700);
+  --logo-parcel-lit: var(--sun-300);
   /* White button text sits on every stop of both gradients: each stop keeps 4.5:1 (theme-contrast test). */
   /* Highlighted text and selected pills read as the accent, not the brand (W2). */
   --brand-ink: var(--primary-ink);
@@ -457,6 +462,8 @@
   --color-brand-ink: var(--brand-ink);
   --color-brand-light: var(--brand-light);
   --color-brand-light-foreground: var(--brand-light-foreground);
+  --color-logo-parcel: var(--logo-parcel);
+  --color-logo-parcel-lit: var(--logo-parcel-lit);
   --color-brand-secondary: var(--brand-secondary);
   --color-brand-secondary-foreground: var(--brand-secondary-foreground);
   --color-highlight: var(--highlight);
