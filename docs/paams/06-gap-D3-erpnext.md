@@ -29,7 +29,7 @@ Như Hình 4, 5. Dải tóm tắt: 0 Dùng ngay, 2 Cấu hình, 2 Mở rộng, 3
 | Mã | Chức năng | Cơ chế Frappe/ERPNext | Việc phải làm |
 |---|---|---|---|
 | D3.1.1 | Cấu hình chu kỳ rà soát | `Single DocType` | `PAAMS Settings`: `chu_ky` (quý/năm), `ngay_kich_hoat` (mặc định 15 tháng cuối quý) |
-| D3.1.2 | Tự lập đợt, mỗi kỳ một đợt | `scheduler_events`; unique | Job `paams.review.open_periodic_campaign` chạy daily, tạo `PAAMS Inventory Campaign` nếu đến ngày; unique theo (`dia_ban`, `ky`) |
+| D3.1.2 | Tự lập đợt, mỗi kỳ một đợt | `scheduler_events`; unique | Job `paams.review.tasks.open_periodic_campaign` chạy daily, tạo `PAAMS Inventory Campaign` nếu đến ngày; unique theo (`dia_ban`, `ky`) |
 | D3.1.3 | Tổng hợp danh mục | Python query | Điền child `PAAMS Inventory Item` từ Land Parcel, Asset (Dynamic Link) theo địa bàn |
 | D3.1.4 | Nhắc cán bộ địa chính | `ToDo`, `Notification Log` | Giao một Review Task cho cán bộ; kênh nhắc do D3.2 soạn |
 | D3.1.5 | Ghi kết quả; quét QR xác nhận | Child field Select | `ket_qua` (Khớp, Sai lệch, Không tìm thấy); form di động đọc `/app/asset/<name>` |
@@ -77,7 +77,7 @@ Như Hình 4, 5. Dải tóm tắt: 0 Dùng ngay, 2 Cấu hình, 2 Mở rộng, 3
 | Dùng chung | **PAAMS Review Task** | Thêm trạng thái Mở/Đang xử lý/Đã xong/Bỏ qua, `ly_do_bo_qua` |
 | Script Report | 4 báo cáo | Hợp đồng theo mức, bảo trì, rà soát, tổng quan |
 | Workspace | "Việc của tôi", Bảng lãnh đạo | Number Card, Dashboard Chart |
-| Hook | `scheduler_events.daily` | `paams.review.open_periodic_campaign`, job kiểm toàn vẹn tài liệu |
+| Hook | `scheduler_events.daily` | `paams.review.tasks.open_periodic_campaign`, job kiểm toàn vẹn tài liệu |
 | Hook | Queue `long` | `paams.ai.compose_digest`, `paams.ai.embed_documents` |
 | Role | PAAMS Land Officer, PAAMS Asset Officer, PAAMS Leader, PAAMS Admin | |
 | CSDL | Trigger chặn UPDATE/DELETE | Trên bảng nhật ký; chuỗi băm |

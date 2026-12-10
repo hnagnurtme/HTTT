@@ -51,8 +51,7 @@ td code{{white-space:nowrap}}
 <thead><tr><th>Nhóm chức năng PAAMS</th><th>Frappe/ERPNext có sẵn (DocType)</th><th>Tận dụng thế nào</th><th>Phải làm mới trong app <code style="background:#3b4757;color:#fff">paams</code></th><th>Mức fit và ranh giới</th></tr></thead>
 <tbody>{rows}</tbody></table>
 <div class="rejwrap"><div class="gname" style="margin-bottom:8px">Đã không chọn và vì sao</div><div class="rejgrid">{rej}</div></div>
-<div class="legend"><span><span class="fit fit-fit">Dùng ngay</span> có sẵn, chỉ nhập dữ liệu</span><span><span class="fit fit-config">Cấu hình</span> không code: Role, Workflow, Custom Field, Print Format, Report, Notification</span><span><span class="fit fit-extend">Mở rộng</span> code trong app paams: hook, scheduler, validate</span><span><span class="fit fit-build">Xây mới</span> DocType mới (chữ <b style="color:#B12704">đậm đỏ</b>)</span><span><span class="star">★</span> chức năng cốt lõi (viền cam)</span><span><code>code</code> DocType/field có sẵn</span></div>
-<div class="footer">{o['foot']}</div></div><script src="../measure.js"></script></body></html>'''
+<div class="legend"><span><span class="fit fit-fit">Dùng ngay</span> có sẵn, chỉ nhập dữ liệu</span><span><span class="fit fit-config">Cấu hình</span> không code: Role, Workflow, Custom Field, Print Format, Report, Notification</span><span><span class="fit fit-extend">Mở rộng</span> code trong app paams: hook, scheduler, validate</span><span><span class="fit fit-build">Xây mới</span> DocType mới (chữ <b style="color:#B12704">đậm đỏ</b>)</span><span><span class="star">★</span> chức năng cốt lõi (viền cam)</span><span><code>code</code> DocType/field có sẵn</span></div></div><script src="../measure.js"></script></body></html>'''
 
 SRC='Nguồn: require/README.md (đề bài, phân rã); docs/paams/_dac-ta-chung.md mục 2-3; mã nguồn github.com/frappe/erpnext và github.com/frappe/frappe nhánh version-15 (đã đối chiếu). Phiên bản: Frappe/ERPNext version-15.'
 D1=dict(title='Hình 4. Mapping gap D1 Quỹ đất công ích 5% với ERPNext/Frappe v15',sub='Đối chiếu 5 nhóm chức năng D1.1 đến D1.5 (D1.5 mở rộng pháp lý) với DocType có sẵn: cái gì dùng lại, cái gì phải viết trong app paams',badge='Hình 04 · gap D1',
@@ -130,7 +129,7 @@ D3=dict(title='Hình 6. Mapping gap D3 Chức năng dùng chung với ERPNext/Fr
  dict(code='D3.1',name='Rà soát tài sản định kỳ',core=True,leaf='D3.1.1 chu kỳ · .2 lập đợt · .3 tổng hợp danh mục · .4 nhắc cán bộ · .5 ghi kết quả (QR) · .6 báo cáo đợt',
   has=ul('<code>scheduler_events</code>',c('Auto Repeat')+' (chỉ nhân bản chứng từ)',c('Stock Reconciliation')+' (chỉ hàng tồn kho)'),
   use=ul('Scheduler kích hoạt đúng ngày','Gửi nhắc qua <code>ToDo</code>, <code>Notification Log</code> (D3.3)'),
-  new=ul('<b>PAAMS Inventory Campaign</b> (đợt, duy nhất theo kỳ) + child <b>PAAMS Inventory Item</b> (Dynamic Link tới Land Parcel/Asset; Khớp/Sai lệch/Không tìm thấy)','Job <code>paams.review.open_periodic_campaign</code>','Script Report của đợt (tỷ lệ, sai lệch)'),
+  new=ul('<b>PAAMS Inventory Campaign</b> (đợt, duy nhất theo kỳ) + child <b>PAAMS Inventory Item</b> (Dynamic Link tới Land Parcel/Asset; Khớp/Sai lệch/Không tìm thấy)','Job <code>paams.review.tasks.open_periodic_campaign</code>','Script Report của đợt (tỷ lệ, sai lệch)'),
   fits=['build'],main='build',note='ERPNext không có kiểm kê tài sản cố định; Auto Repeat không gom danh mục đất, công trình, thiết bị.'),
  dict(code='D3.2',name='AI Agent nhắc việc',core=False,leaf='D3.2.1 gom theo cán bộ · .2 xếp ưu tiên · .3 soạn nội dung · .4 mẫu cố định khi AI lỗi',
   has=ul('Hàng đợi RQ <code>long</code>, Redis',c('Email Template'),c('Notification Log'),'Frappe v15: không có AI Agent lõi'),

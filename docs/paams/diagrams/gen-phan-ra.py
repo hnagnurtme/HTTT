@@ -120,7 +120,6 @@ for k,d in D.items():
 <div class="cols">{cols}</div></div>
 <div class="band"><h3>{d['band'][0]}</h3>{d['band'][1]}</div>
 {LEG}
-<div class="footer">Nguồn: {d['src']}. {d.get('foot','Mã và tên chức năng giữ nguyên theo đề bài.')} Cảnh báo là kết quả rà soát, không phải trạng thái của đối tượng.</div>
 </div>
 <script>
 window.drawWires=()=>{{
