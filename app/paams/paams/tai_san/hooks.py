@@ -1,5 +1,7 @@
 import frappe
 
+from paams.tai_san.qr import asset_ui_path
+
 
 def validate_asset(doc, method=None):
     """Ensure unique paams_serial_no, enforce Leader approval for disposal (D2.2.6), and set React QR URL."""
@@ -29,12 +31,10 @@ def validate_asset(doc, method=None):
                     "Chỉ Lãnh đạo UBND (PAAMS Leader) mới có thẩm quyền phê duyệt chuyển thiết bị sang 'Đã thanh lý' (D2.2.6)."
                 )
 
-    # D2.2.5: Sinh đường dẫn QR trỏ thẳng về React PAAMS UI
+    # D2.2.5: Đường dẫn QR trỏ thẳng về React PAAMS UI; luôn tính lại để khớp
+    # với get_qr_svg kể cả khi đổi loại tài sản (công trình <-> thiết bị).
     if doc.name and frappe.db.has_column("Asset", "paams_qr_code_url"):
-        route = "infra" if doc.get("paams_loai") == "Cong_trinh" else "equipment"
-        expected_url = f"/#/{route}?search={doc.name}"
-        if not doc.get("paams_qr_code_url") or str(doc.get("paams_qr_code_url")).startswith("/app/asset/"):
-            doc.paams_qr_code_url = expected_url
+        doc.paams_qr_code_url = asset_ui_path(doc.name, doc.get("paams_loai"))
 
 
 def validate_maintenance_log(doc, method=None):
