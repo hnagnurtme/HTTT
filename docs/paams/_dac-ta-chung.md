@@ -85,11 +85,14 @@ Luồng đánh số: (1) người dùng → LB; (2) LB → NGINX; (3) NGINX tr�
 
 | # | Ảnh `docs/paams/img/` | Tài liệu `docs/paams/` |
 |---|---|---|
+| 0 | `00-kien-truc-nghiep-vu.png` | — (slide tổng quan D1, D2, D3; sinh bằng `diagrams/gen-tong-quan.py`) |
 | 1 | `01-phan-ra-D1.png` | `01-phan-ra-D1-quy-dat-cong-ich.md` |
 | 2 | `02-phan-ra-D2.png` | `02-phan-ra-D2-tai-san-cong.md` |
 | 3 | `03-phan-ra-D3.png` | `03-phan-ra-D3-dung-chung.md` |
 | 4 | `04-gap-D1.png` | `04-gap-D1-erpnext.md` |
 | 5 | `05-gap-D2.png` | `05-gap-D2-erpnext.md` |
 | 6 | `06-gap-D3.png` | `06-gap-D3-erpnext.md` |
+| 6c | `06c-tong-hop-gap.png` | — (tổng hợp gap từ 4b–6b; sinh bằng `diagrams/gen-tong-quan.py`) |
 | 7 | `07-kien-truc.png` | `07-kien-truc-he-thong.md` |
+| 7b | `07b-kien-truc-phan-mem.png` | `07b-kien-truc-phan-mem.md` |
 | — | — | `08-ke-hoach-trien-khai.md` (kế hoạch implement) |

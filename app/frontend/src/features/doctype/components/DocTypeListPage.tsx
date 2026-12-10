@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Add, Edit, Search, TrashCan, View } from '@carbon/icons-react';
 import { ALL_LOCATIONS } from '@/api/frappe-client';
 import { extractFrappeError, type FrappeFilter } from '@/api/doctype.api';
@@ -50,7 +51,9 @@ export function DocTypeListPage({
   locationField?: string;
 }) {
   const { locationId } = useAuth();
-  const [searchText, setSearchText] = useState('');
+  // ?search= comes from asset QR codes (D2.2.5): prefill so the scanned record shows directly.
+  const [searchParams] = useSearchParams();
+  const [searchText, setSearchText] = useState(() => searchParams.get('search') ?? '');
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const [modalOpen, setModalOpen] = useState(false);

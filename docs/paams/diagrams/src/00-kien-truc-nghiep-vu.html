@@ -1,0 +1,37 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Kiến trúc nghiệp vụ PAAMS: 2 phân hệ nghiệp vụ trên 1 phân hệ dùng chung</title>
+<link rel="stylesheet" href="../aws-ds.css"><style>
+.canvas{width:1800px;height:1013px;padding:36px 48px 28px;display:flex;flex-direction:column}
+.star{color:var(--orange);margin-left:6px}
+.foot{margin-top:auto;padding-top:14px;border-top:1px solid #D5DBDB;font-size:16px;color:var(--ink-2);display:flex;justify-content:space-between;gap:24px}
+.foot .lg{white-space:nowrap}
+
+.body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.wrap{width:1240px}
+.top{display:grid;grid-template-columns:1fr 1fr;gap:80px}
+.card{border:1.5px solid var(--ink);border-top:6px solid var(--compute);background:#fff;padding:20px 26px 22px}
+.card .code{font-size:15px;font-weight:700;color:var(--ink-2)}
+.card h3{font-size:24px;margin:2px 0 10px}
+.card p{font-size:16px;line-height:1.5;color:var(--ink-2)}
+.card dl{margin-top:14px;padding-top:12px;border-top:1px solid #D5DBDB;font-size:15px;line-height:1.5;display:grid;grid-template-columns:92px 1fr;row-gap:4px}
+.card dt{color:var(--ink-3)} .card dd{color:var(--ink)}
+.card .star{color:var(--orange);margin:0 4px 0 0}
+.link{display:grid;grid-template-columns:1fr 1fr;gap:80px;height:64px}
+.link div{position:relative}
+.link div::before{content:"";position:absolute;left:50%;top:0;bottom:10px;border-left:2px solid var(--ink)}
+.link div::after{content:"";position:absolute;left:calc(50% - 7px);bottom:0;border:8px solid transparent;border-top:11px solid var(--ink);border-bottom:0;margin-left:-0.5px}
+.link span{position:absolute;left:calc(50% + 12px);top:20px;font-size:14px;color:var(--ink-2)}
+.card.shared{background:#FAFAFA}
+.card.shared dl{grid-template-columns:92px 1fr}
+
+</style></head><body><div class="canvas">
+<div class="header"><div><div class="title">Kiến trúc nghiệp vụ PAAMS: 2 phân hệ nghiệp vụ trên 1 phân hệ dùng chung</div><div class="subtitle">D1 quản lý đất, D2 quản lý tài sản. Phần chung của cả hai gom vào D3.</div></div><span class="badge">Hình 0 · Kiến trúc nghiệp vụ</span></div>
+<div class="body"><div class="wrap">
+<div class="top">
+ <div class="card"><div class="code">D1</div><h3>Quỹ đất công ích 5%</h3><p>Hồ sơ thửa đất, hợp đồng cho thuê, tiền thuê.</p><dl><dt>Cốt lõi</dt><dd><span class="star">★</span>Rà soát hạn hợp đồng</dd><dt>Người dùng</dt><dd>Cán bộ địa chính</dd></dl></div>
+ <div class="card"><div class="code">D2</div><h3>Tài sản công</h3><p>Hồ sơ công trình, thiết bị, kế hoạch bảo trì.</p><dl><dt>Cốt lõi</dt><dd><span class="star">★</span>Rà soát lịch bảo trì</dd><dt>Người dùng</dt><dd>Cán bộ cơ sở vật chất</dd></dl></div>
+</div>
+<div class="link"><div><span>dùng chung</span></div><div><span>dùng chung</span></div></div>
+<div class="card shared"><div class="code">D3</div><h3>Chức năng dùng chung</h3><p>Nhắc việc bằng AI, hộp thư, tài liệu số, báo cáo lãnh đạo, phân quyền. Viết một lần, D1 và D2 cùng dùng.</p><dl><dt>Cốt lõi</dt><dd><span class="star">★</span>Rà soát tài sản định kỳ</dd><dt>Người dùng</dt><dd>Mọi cán bộ, lãnh đạo, quản trị viên</dd></dl></div>
+</div></div>
+<div class="foot"><div>Chi tiết từng phân hệ: Hình 1, 2, 3.</div>
+<div class="lg"><span class="star" style="margin:0;color:var(--orange)">★</span> chức năng cốt lõi</div></div></div><script src="../measure.js"></script></body></html>

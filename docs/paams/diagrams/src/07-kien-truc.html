@@ -1,54 +1,38 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><title>Hình 7. Kiến trúc hệ thống PAAMS</title>
 <link rel="stylesheet" href="../aws-ds.css">
+<!-- Vẽ theo app/docker/compose.yaml + compose.postgres.yaml và app/ai-gateway.
+     Kiểu AWS (icon vuông + tên), bảng màu như ảnh phân rã 01-03: icon mực #232F3E,
+     icon cam cho thành phần chạy rà soát tự động (★), nét đứt xám cho phần ngoài hệ thống.
+     Ảnh cho slide: chỉ tên, cổng và số bước; phần giải thích nói miệng. -->
 <style>
-.canvas{width:2200px} svg.wires{z-index:5}
-.main{display:flex;align-items:flex-start;gap:50px}
-.col-users{width:190px;flex:none}
-.col-ext{width:230px;flex:none}
-.col-idc{flex:1;min-width:0}
-.group.tight{padding:40px 12px 14px}
-.idc-top{display:flex;gap:44px;align-items:flex-start}
-#lbg{width:176px;flex:none}
-#vpc{flex:1;min-width:0}
-.vmgrid{display:grid;grid-template-columns:140px 140px 140px 362px 140px;justify-content:space-between;row-gap:52px}
-.vmgrid .r1{margin-top:40px}
-.g-bucket{border:2px solid var(--storage);background:#F2F6E8}
-.g-bucket>.glabel{color:#4F6E0D}.g-bucket>.glabel .gicon{background:var(--storage)}
-.pool{display:flex;justify-content:center;gap:70px;padding:40px 16px 16px}
-.pool .svc{width:130px}
-.pgblock{grid-column:3 / 5;grid-row:3;margin-right:50px;border:3px solid var(--database);background:#FCF1FD;padding:12px 14px 14px}
-.pghead{display:flex;align-items:center;gap:12px}
-.pghead .icon{width:48px;height:48px;border-radius:4px;display:grid;place-items:center;background:var(--database)}
-.pghead .icon svg{width:30px;height:30px;stroke:#fff;fill:none;stroke-width:1.8}
-.pghead b{font-size:16px;display:block}.pghead span{font-size:11.5px;color:var(--ink-2)}
-.pgcells{display:flex;gap:12px;margin-top:10px}
-.pgcell{flex:1;background:#fff;border:1.5px solid var(--database);padding:8px 10px;font-size:12px;line-height:1.35}
-.pgcell.vec{border-color:var(--ml);border-width:2px}
-.pgcell b{display:block;font-size:12.5px;margin-bottom:2px}
-.pgcell .mono{font-size:11.5px}
-.pgenc{margin-top:10px;display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--ink);background:#fff;border:1.5px dashed var(--security);padding:5px 8px}
-.pgenc svg{width:18px;height:18px;stroke:var(--security);fill:none;stroke-width:2;flex:none}
-.backup{grid-column:3 / 5;grid-row:4;margin-right:50px;justify-self:center;display:flex;align-items:center;gap:12px;background:#fff;border:1.5px solid var(--storage);padding:8px 14px;width:300px}
-.backup .icon{width:40px;height:40px;border-radius:4px;background:var(--storage);display:grid;place-items:center;flex:none}
-.backup .icon svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:1.8}
-.backup b{font-size:13px;display:block}.backup span{font-size:11.5px;color:var(--ink-2)}
-.prefixes{display:flex;justify-content:space-around;gap:20px}
-.prefixes .node{width:230px}
-.prefixes .node b{font-family:"SF Mono",Menlo,monospace;font-size:14px}
-.prefixes .node span{display:block;font-size:11.5px;color:var(--ink-2);margin-top:2px}
-.lbl{position:absolute;z-index:6;background:#fff;font-size:12px;line-height:1.25;padding:1px 5px;border-radius:2px;white-space:nowrap;display:flex;align-items:center;gap:5px;color:var(--ink)}
-.lbl.red{color:var(--security);font-weight:700}
-.step{flex:none}
-.bottom{display:flex;gap:24px;margin-top:26px;align-items:stretch}
-.bottom>div{flex:1}
-.note{border:2px solid var(--orange);background:#FFF7E8;padding:12px 16px;font-size:13px;line-height:1.5}
-.risk{border:2px solid var(--security);background:#FFF4F4;padding:12px 16px;font-size:13px;line-height:1.5}
-.note b.h,.risk b.h{display:block;font-size:14px;margin-bottom:4px}
-.risk b.h{color:var(--security)}
-.bottom .legend{margin:0;border:1.5px solid #D5DBDB;padding:12px 16px;flex-direction:row;align-items:center;gap:36px}
+.canvas{width:1800px;padding:36px 48px 28px}
+svg.wires{z-index:5}
+.main{display:flex;align-items:flex-start;gap:60px}
+.grp{position:relative;border:2px solid var(--ink);background:#fff;padding:52px 28px 28px}
+.grp>.gl{position:absolute;top:0;left:0;display:flex;align-items:center;gap:8px;height:32px;padding-right:12px;font-size:14px;font-weight:700}
+.grp>.gl .gi{width:32px;height:32px;display:grid;place-items:center;background:var(--ink)}
+.grp>.gl .gi svg{width:19px;height:19px;stroke:#fff;fill:none;stroke-width:2}
+.grp.ext{border:2px dashed var(--ink-3);background:#FAFAFA}
+.grp.ext>.gl{color:var(--ink-2)} .grp.ext>.gl .gi{background:var(--ink-3)}
+.grp.host{border:2px solid var(--ink-3)}
+.grp.host>.gl .gi{background:var(--ink-3)}
+.idc-in{display:flex;align-items:flex-start;gap:70px}
+.grid{display:grid;grid-template-columns:repeat(4,130px);column-gap:120px;row-gap:56px;justify-items:center}
+.svc{width:130px;position:relative;z-index:6}
+.svc .icon{width:60px;height:60px;border-radius:4px;background:var(--ink)}
+.svc .icon svg{width:38px;height:38px}
+.svc .name{font-size:14px}
+.svc .desc{font-size:12px}
+.svc.core .icon{background:var(--compute)}
+.svc.core .name::after{content:" ★";color:var(--orange)}
+.pool{grid-column:4;grid-row:2 / 4;justify-self:stretch;margin:-14px -12px;border:1.5px solid var(--ink-3);padding:38px 0 14px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.pool>.pl{position:absolute;top:8px;left:10px;font-size:12px;font-weight:700;color:var(--ink-2)}
+.lbl{position:absolute;z-index:7;background:#fff;padding:1px 3px;display:flex}
+.legend{margin-top:26px}
 .lg{display:flex;align-items:center;gap:10px}
 .lg svg{width:46px;height:10px;flex:none}
+.sw{display:inline-block;width:16px;height:16px;border-radius:2px}
 </style></head>
 <body>
 <div class="canvas">
@@ -56,207 +40,111 @@
 
   <div class="header">
     <div>
-      <div class="title">Hình 7. Kiến trúc hệ thống PAAMS: một PostgreSQL 16 + pgvector thay MariaDB + Qdrant</div>
-      <div class="subtitle">Triển khai tại Viettel IDC, mỗi xã một VPC, một VM app-01 chạy Docker Compose. Luồng đánh số (1)–(9) theo đặc tả chung mục 4.</div>
+      <div class="title">Hình 7. Kiến trúc hệ thống PAAMS</div>
+      <div class="subtitle">Viettel IDC · một máy chủ Docker Compose · một PostgreSQL 16 + pgvector</div>
     </div>
-    <span class="badge">H7 · KIẾN TRÚC</span>
+    <span class="badge">Hình 7 · Kiến trúc hệ thống</span>
   </div>
 
   <div class="main">
     <!-- Người dùng -->
-    <div class="col-users">
-      <div class="group g-generic tight" id="users">
-        <div class="glabel"><span class="gicon" style="background:var(--ink-3)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span>Người dùng</div>
-        <div style="display:flex;flex-direction:column;gap:34px;align-items:center">
-          <div class="svc" id="u-web"><div class="icon c-client"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9h18"/></svg></div><div class="name">Trình duyệt web</div><div class="desc">Cán bộ xã, lãnh đạo</div></div>
-          <div class="svc" id="u-app"><div class="icon c-client"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></div><div class="name">App mobile</div><div class="desc">Quét QR tài sản</div></div>
-        </div>
-      </div>
+    <div class="grp ext" id="users" style="padding:52px 20px 24px">
+      <div class="gl"><span class="gi"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span>Người dùng</div>
+      <div class="svc" id="u-web"><div class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9h18"/></svg></div><div class="name">Trình duyệt</div><div class="desc">Cán bộ, lãnh đạo</div></div>
     </div>
 
     <!-- Viettel IDC -->
-    <div class="col-idc">
-      <div class="group g-cloud" id="idc" style="padding:40px 16px 16px">
-        <div class="glabel"><span class="gicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="4" width="18" height="6"/><rect x="3" y="14" width="18" height="6"/></svg></span>Viettel IDC</div>
+    <div class="grp" id="idc">
+      <div class="gl"><span class="gi"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6"/><rect x="3" y="14" width="18" height="6"/><path d="M7 7h.01M7 17h.01"/></svg></span>Viettel IDC</div>
+      <div class="idc-in">
+        <div class="grp host" id="host">
+          <div class="gl"><span class="gi"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="10"/><path d="M6 9V6h4v3M11 9V6h4v3"/></svg></span>Máy chủ · Docker Compose</div>
+          <div class="grid">
+            <div class="svc" id="react" style="grid-column:1;grid-row:1"><div class="icon"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></svg></div><div class="name">paams-ui</div><div class="desc">React · :5174</div></div>
+            <div class="svc" id="nginx" style="grid-column:2;grid-row:1"><div class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6"/><rect x="3" y="14" width="18" height="6"/><path d="M7 7h.01M7 17h.01"/></svg></div><div class="name">NGINX</div><div class="desc">:8080</div></div>
+            <div class="svc" id="sio" style="grid-column:3;grid-row:1"><div class="icon"><svg viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg></div><div class="name">Socket.IO</div><div class="desc">:9000</div></div>
+            <div class="svc core" id="sched" style="grid-column:4;grid-row:1"><div class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div class="name">Scheduler</div></div>
 
-        <div class="idc-top">
-          <div class="group g-public tight" id="lbg">
-            <div class="glabel"><span class="gicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span>Vùng biên</div>
-            <div style="display:flex;justify-content:center">
-              <div class="svc" id="lb"><div class="icon c-net"><svg viewBox="0 0 24 24"><path d="M4 7h10l-3-3M4 7l3 3"/><path d="M20 17H10l3 3M20 17l-3-3"/></svg></div><div class="name">Load Balancer</div><div class="desc">WAF · TLS · cổng 443</div></div>
+            <div class="svc" id="cache" style="grid-column:1;grid-row:2"><div class="icon"><svg viewBox="0 0 24 24"><path d="M3 8l9-4 9 4-9 4z"/><path d="M3 12l9 4 9-4M3 16l9 4 9-4"/></svg></div><div class="name">redis-cache</div></div>
+            <div class="svc" id="backend" style="grid-column:2;grid-row:2"><div class="icon"><svg viewBox="0 0 24 24"><path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg></div><div class="name">Frappe / ERPNext</div><div class="desc">:8000 · app paams</div></div>
+            <div class="svc" id="rqueue" style="grid-column:3;grid-row:2"><div class="icon"><svg viewBox="0 0 24 24"><path d="M3 8l9-4 9 4-9 4z"/><path d="M3 12l9 4 9-4M3 16l9 4 9-4"/></svg></div><div class="name">redis-queue</div></div>
+            <div class="pool" id="pool"><span class="pl">RQ workers</span>
+              <div class="svc" id="wshort"><div class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></div><div class="name">queue-short</div></div>
+              <div class="svc core" id="wlong"><div class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></div><div class="name">queue-long</div></div>
             </div>
-          </div>
 
-          <div class="group g-vpc" id="vpc" style="padding:40px 16px 16px">
-            <div class="glabel"><span class="gicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></span>VPC xã A</div>
-            <div class="group g-private" id="vm" style="padding:40px 16px 18px">
-              <div class="glabel"><span class="gicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="9" width="18" height="10"/><path d="M6 9V6h4v3M11 9V6h4v3"/></svg></span>VM app-01 · Docker Compose</div>
-
-              <div class="vmgrid">
-                <!-- hàng 0 -->
-                <div class="svc" id="sio" style="grid-column:2;grid-row:1"><div class="icon c-int"><svg viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg></div><div class="name">Socket.IO :9000</div><div class="desc">Đẩy realtime (chuông)</div></div>
-                <div class="svc" id="sched" style="grid-column:3;grid-row:1"><div class="icon c-compute"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div class="name">Scheduler</div><div class="desc">Job hằng ngày D1.4 · D2.4 · D3.1</div></div>
-
-                <!-- hàng 1: luồng request -->
-                <div class="svc r1" id="nginx" style="grid-column:1;grid-row:2"><div class="icon c-net"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6"/><rect x="3" y="14" width="18" height="6"/><path d="M7 7h.01M7 17h.01"/></svg></div><div class="name">NGINX :8080</div><div class="desc">Reverse proxy · X-Accel-Redirect</div></div>
-                <div class="svc r1" id="backend" style="grid-column:2;grid-row:2"><div class="icon c-compute"><svg viewBox="0 0 24 24"><path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg></div><div class="name">Frappe/ERPNext Backend</div><div class="desc">Gunicorn :8000 + app paams · /api</div></div>
-                <div class="svc r1" id="redis" style="grid-column:3;grid-row:2"><div class="icon c-db"><svg viewBox="0 0 24 24"><path d="M3 8l9-4 9 4-9 4z"/><path d="M3 12l9 4 9-4M3 16l9 4 9-4"/></svg></div><div class="name">Redis</div><div class="desc">Cache + hàng đợi RQ</div></div>
-                <div class="group g-generic" id="pool" style="grid-column:4;grid-row:2;padding:0">
-                  <div class="glabel" style="font-size:13px;padding-left:10px">Worker pool · RQ</div>
-                  <div class="pool">
-                    <div class="svc" id="rq"><div class="icon c-compute"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></div><div class="name">RQ Workers</div><div class="desc">short · default</div></div>
-                    <div class="svc" id="aiw"><div class="icon c-ml"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/><path d="M10 12h4"/></svg></div><div class="name">AI Worker</div><div class="desc">queue long · gom, xếp ưu tiên, soạn nhắc, embed</div></div>
-                  </div>
-                </div>
-                <div class="svc r1" id="gw" style="grid-column:5;grid-row:2"><div class="icon c-sec"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><div class="name">AI Gateway</div><div class="desc">Che dữ liệu cá nhân · log · giới hạn tốc độ</div></div>
-
-                <!-- hàng 2: React + PostgreSQL -->
-                <div class="svc" id="react" style="grid-column:1;grid-row:3;align-self:start"><div class="icon c-compute"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></svg></div><div class="name">React Frontend</div><div class="desc">Bản build tĩnh (cùng Desk)</div></div>
-
-                <div class="pgblock" id="pg">
-                  <div class="pghead">
-                    <div class="icon"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg></div>
-                    <div><b>PostgreSQL 16 + pgvector</b><span>Một giao dịch · một bản sao lưu · một cơ chế quyền</span></div>
-                  </div>
-                  <div class="pgcells">
-                    <div class="pgcell" id="pg-tab"><b>Bảng nghiệp vụ <span class="mono">tab*</span></b>Frappe/ERPNext + paams</div>
-                    <div class="pgcell vec" id="pg-chunk"><b><span class="mono">paams_chunk</span></b><span class="mono">vector(…)</span> · HNSW (pgvector)</div>
-                  </div>
-                  <div class="pgenc"><svg viewBox="0 0 24 24"><circle cx="8" cy="14" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></svg>Mã hóa lưu trữ (at-rest) · khóa mã hóa giữ tách khỏi DB</div>
-                </div>
-
-                <!-- hàng 3: backup -->
-                <div class="backup" id="backup">
-                  <div class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2M4 4v4h4"/></svg></div>
-                  <div><b>Backup</b><span>WAL archive + pg_dump → Object Storage</span></div>
-                </div>
-              </div>
-            </div>
+            <div class="svc" id="files" style="grid-column:1;grid-row:3"><div class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 15h18M7 17.5h.01"/></svg></div><div class="name">Volume sites</div></div>
+            <div class="svc" id="pg" style="grid-column:2;grid-row:3"><div class="icon"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg></div><div class="name">PostgreSQL 16</div><div class="desc">+ pgvector</div></div>
           </div>
         </div>
 
-        <!-- Object Storage -->
-        <div class="group g-bucket" id="bucket" style="margin-top:72px;margin-left:220px;padding:40px 16px 16px">
-          <div class="glabel"><span class="gicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6l2 14c.5 1 3 2 6 2s5.5-1 6-2l2-14"/></svg></span>Object Storage · bucket paams-xa-a</div>
-          <div class="prefixes">
-            <div class="node"><b>hop-dong/</b><span>Bản scan hợp đồng</span></div>
-            <div class="node"><b>hien-truong/</b><span>Ảnh hiện trường</span></div>
-            <div class="node"><b>bien-ban/</b><span>Biên bản</span></div>
-            <div class="node"><b>xuat/</b><span>Báo cáo xuất ra · bản sao lưu DB (thư mục riêng) [SL]</span></div>
-          </div>
-        </div>
+        <div class="svc" id="gw"><div class="icon"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><div class="name">AI Gateway</div><div class="desc">:8090</div></div>
       </div>
     </div>
 
     <!-- Bên ngoài -->
-    <div class="col-ext">
-      <div class="group g-external tight" id="ext">
-        <div class="glabel"><span class="gicon" style="background:var(--ink-3)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span>Bên ngoài</div>
-        <div style="display:flex;justify-content:center">
-          <div class="svc" id="llm"><div class="icon c-ml"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg></div><div class="name">LLM bên ngoài</div><div class="desc">Chỉ nhận dữ liệu đã che</div></div>
-        </div>
-      </div>
+    <div class="grp ext" id="ext" style="padding:52px 20px 24px">
+      <div class="gl"><span class="gi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span>Bên ngoài</div>
+      <div class="svc" id="llm"><div class="icon"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg></div><div class="name">LLM</div></div>
     </div>
   </div>
 
-  <div class="bottom">
-    <div class="legend">
-      <div class="lg"><svg viewBox="0 0 46 10"><path d="M0 5H44" stroke="#232F3E" stroke-width="2"/></svg>Luồng đồng bộ trong ranh giới tin cậy</div>
-      <div class="lg"><svg viewBox="0 0 46 10"><path d="M0 5H44" stroke="#232F3E" stroke-width="2" stroke-dasharray="6 4"/></svg>Bất đồng bộ (qua hàng đợi Redis)</div>
-      <div class="lg"><svg viewBox="0 0 46 10"><path d="M0 5H44" stroke="#DD344C" stroke-width="2" stroke-dasharray="6 4"/></svg>Dữ liệu đã che đi ra LLM bên ngoài</div>
-      <div class="lg"><span class="step">N</span>Số bước luồng (1)–(9)</div>
-    </div>
+  <div class="legend">
+    <div class="lg"><svg viewBox="0 0 46 10"><path d="M0 5H44" stroke="#232F3E" stroke-width="2"/></svg>Đồng bộ</div>
+    <div class="lg"><svg viewBox="0 0 46 10"><path d="M0 5H44" stroke="#232F3E" stroke-width="2" stroke-dasharray="6 4"/></svg>Bất đồng bộ</div>
+    <div class="lg"><span class="sw" style="background:var(--compute)"></span><span class="star">★</span> Rà soát tự động</div>
+    <div class="lg"><svg viewBox="0 0 46 10"><rect x="1" y="1" width="44" height="8" fill="#FAFAFA" stroke="#7D8998" stroke-width="1.5" stroke-dasharray="4 3"/></svg>Ngoài hệ thống</div>
+    <div class="lg"><span class="step">N</span>Thứ tự luồng</div>
   </div>
 </div>
 
-<script src="../measure.js"></script>
 <script>
 window.drawWires=()=>{
-  const cv=document.querySelector('.canvas');
-  const $=s=>document.querySelector(s);
-  const icn=id=>$(id).querySelector('.icon').getBoundingClientRect();
+  const cv=document.querySelector('.canvas'), $=s=>document.querySelector(s);
+  const ic=id=>$(id).querySelector('.icon').getBoundingClientRect();
   const cyOf=r=>(r.top+r.bottom)/2;
-  // căn dọc các cột bên cạnh theo trục luồng chính
-  const alignTo=(el,iconSel,targetY)=>{ const cur=cyOf($(iconSel).querySelector('.icon').getBoundingClientRect()); el.style.marginTop=(parseFloat(el.style.marginTop||0)+targetY-cur)+'px'; };
-  alignTo($('#lbg'),'#lb',cyOf(icn('#nginx')));
-  alignTo($('#ext'),'#llm',cyOf(icn('#gw')));
-  { const a=cyOf(icn('#u-web')),b=cyOf(icn('#u-app')); const cur=(a+b)/2; $('#users').style.marginTop=(cyOf(icn('#nginx'))-cur)+'px'; }
+  const shift=(el,cur,target)=>{el.style.marginTop=(parseFloat(el.style.marginTop||0)+target-cur)+'px'};
+  shift($('#users'),cyOf(ic('#u-web')),cyOf(ic('#react')));
+  shift($('#gw'),cyOf(ic('#gw')),cyOf(ic('#wlong')));
+  shift($('#ext'),cyOf(ic('#llm')),cyOf(ic('#wlong')));
 
   const cr=cv.getBoundingClientRect();
   const rel=r=>({l:r.left-cr.left,r:r.right-cr.left,t:r.top-cr.top,b:r.bottom-cr.top});
-  const R=id=>rel($(id).getBoundingClientRect());
-  const I=id=>rel(icn(id));
+  const I=id=>rel(ic(id)), S=id=>rel($(id).getBoundingClientRect());
   const cx=o=>(o.l+o.r)/2, cy=o=>(o.t+o.b)/2;
-  const PL=(id,dy=0)=>{const o=I(id);return [o.l,cy(o)+dy]};
-  const PR=(id,dy=0)=>{const o=I(id);return [o.r,cy(o)+dy]};
-  const PT=(id,dx=0)=>{const o=I(id);return [cx(o)+dx,o.t]};
-  const PB=(id,dx=0)=>{const o=R(id);const i=I(id);return [cx(i)+dx,o.b]};
-  const svg=cv.querySelector('svg.wires'); const NS='http://www.w3.org/2000/svg';
-  const mk=(d,cls,extra)=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',d);if(cls)p.setAttribute('class',cls);if(extra)p.setAttribute('style',extra);svg.appendChild(p);return p};
+  const svg=cv.querySelector('svg.wires'), NS='http://www.w3.org/2000/svg';
+  const mk=(d,cls,st)=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',d);if(cls)p.setAttribute('class',cls);if(st)p.setAttribute('style',st);svg.appendChild(p)};
   function wire(pts,cls){
     mk('M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L'),cls);
-    const a=pts[pts.length-2],t=pts[pts.length-1];
-    let dx=t[0]-a[0],dy=t[1]-a[1];const n=Math.hypot(dx,dy);dx/=n;dy/=n;
+    const a=pts[pts.length-2],t=pts[pts.length-1];let dx=t[0]-a[0],dy=t[1]-a[1];const n=Math.hypot(dx,dy);dx/=n;dy/=n;
     const bx=t[0]-dx*11,by=t[1]-dy*11,px=-dy*5.5,py=dx*5.5;
-    mk(`M${bx+px} ${by+py} L${t[0]} ${t[1]} L${bx-px} ${by-py}`,cls,'stroke-dasharray:none;stroke-linejoin:miter');
+    mk(`M${bx+px} ${by+py} L${t[0]} ${t[1]} L${bx-px} ${by-py}`,cls,'stroke-dasharray:none');
   }
-  // nhãn: (x,y) là điểm neo; pos: c=giữa, r=nhãn bên phải điểm, l=bên trái, t=phía trên (căn giữa)
-  function lbl(x,y,text,step,pos='c',red=false){
-    const d=document.createElement('div');d.className='lbl'+(red?' red':'');
-    d.innerHTML=(step?`<span class="step">${step}</span>`:'')+(text?`<span>${text}</span>`:'');
-    cv.appendChild(d);
-    const w=d.offsetWidth,h=d.offsetHeight;
-    let L=x-w/2,T=y-h/2;
-    if(pos==='r')L=x+8; if(pos==='l')L=x-8-w; if(pos==='t')T=y-h-5; if(pos==='b')T=y+5;
+  function step(x,y,n,pos='t'){
+    const d=document.createElement('div');d.className='lbl';d.innerHTML=`<span class="step">${n}</span>`;cv.appendChild(d);
+    const w=d.offsetWidth,h=d.offsetHeight;let L=x-w/2,T=y-h/2;
+    if(pos==='t')T=y-h-3;if(pos==='r')L=x+6;if(pos==='l')L=x-6-w;
     d.style.left=L+'px';d.style.top=T+'px';
   }
-  const hv=(a,b,midx)=>[a,[midx,a[1]],[midx,b[1]],b];
+  const web=I('#u-web'),react=I('#react'),nginx=I('#nginx'),sio=I('#sio'),sched=I('#sched'),cache=I('#cache'),
+        be=I('#backend'),rq=I('#rqueue'),wl=I('#wlong'),files=I('#files'),pg=I('#pg'),gw=I('#gw'),llm=I('#llm'),
+        pool=S('#pool'),nginxS=S('#nginx'),beS=S('#backend'),sioS=S('#sio'),schedS=S('#sched');
 
-  // (1) Người dùng -> LB
-  { const lb=PL('#lb'); const w=PR('#u-web'),m=PR('#u-app');
-    const mx=(w[0]+lb[0])/2;
-    wire([w,[mx,w[1]],[mx,lb[1]-10],[lb[0],lb[1]-10]]);
-    wire([m,[mx,m[1]],[mx,lb[1]+10],[lb[0],lb[1]+10]]);
-    lbl(mx,w[1],'HTTPS',1,'t'); lbl(mx,m[1],'HTTPS',1,'b'); }
-  // (2) LB -> NGINX
-  { const a=PR('#lb'),b=PL('#nginx'); wire([a,b]); lbl((a[0]+b[0])/2,a[1],'chuyển tiếp',2,'t'); }
-  // (3) NGINX -> React
-  { const a=PB('#nginx'),b=PT('#react'); wire([a,b]); lbl(a[0],(a[1]+b[1])/2,'tải giao diện tĩnh',3,'r'); }
-  // (4) NGINX -> Backend
-  { const a=PR('#nginx'),b=PL('#backend'); wire([a,b]); lbl((a[0]+b[0])/2,a[1],'/api',4,'t'); }
-  // NGINX -> Socket.IO (nhánh /socket.io)
-  { const a=PT('#nginx'),b=PL('#sio'); wire([a,[a[0],b[1]],b]); lbl((a[0]+b[0])/2+10,b[1],'/socket.io','','t'); }
-  // Backend -> Socket.IO
-  { const a=PT('#backend'),b=PB('#sio'); wire([a,b]); lbl(a[0],(a[1]+b[1])/2,'sự kiện realtime','','r'); }
-  // (5) Backend -> Redis (async)
-  { const a=PR('#backend'),b=PL('#redis'); wire([a,b],'async'); lbl((a[0]+b[0])/2,a[1],'đẩy job',5,'t'); }
-  // (5) Scheduler -> Redis (async)
-  { const a=PB('#sched'),b=PT('#redis'); wire([a,b],'async'); lbl(a[0],(a[1]+b[1])/2,'kích hoạt, đẩy job',5,'r'); }
-  // (6) Redis -> Worker pool (async), kết thúc tại viền pool
-  { const a=PR('#redis'); const p=R('#pool'); const b=[p.l,a[1]]; wire([a,b],'async'); lbl((a[0]+b[0])/2,a[1],'nhận job',6,'t'); }
-  // RQ -> AI Worker (async, queue long)
-  { const a=PR('#rq'),b=PL('#aiw'); wire([a,b],'async'); lbl((a[0]+b[0])/2,a[1],'việc AI · long','','t'); }
-  // (7) AI Worker -> AI Gateway
-  { const a=PR('#aiw'),b=PL('#gw'); wire([a,b]); lbl((a[0]+b[0])/2,a[1],'gọi qua Gateway',7,'t'); }
-  // (8) Gateway -> LLM (đỏ, đứt)
-  { const a=PR('#gw'),b=PL('#llm'); wire([a,b],'out'); lbl((R('#ext').l+b[0])/2,a[1],'đã che',8,'t',true); }
-
-  // Backend -> PostgreSQL (lề trái PG)
-  const pg=R('#pg'), bk=R('#backup'), bu=R('#bucket'), vm=R('#vm'), vpc=R('#vpc');
-  { const a=PB('#backend',22); const b=[pg.l,pg.t+ (pg.b-pg.t)/2]; wire([a,[a[0],b[1]],b]); lbl(a[0],a[1]+ (pg.t-a[1])/2,'đọc / ghi','','r'); }
-  // RQ Workers -> PG
-  { const a=PB('#rq'),b=[a[0],pg.t]; wire([a,b]); lbl(a[0],(a[1]+b[1])/2,'đọc / ghi','','l'); }
-  // (9) AI Worker -> PG (cell vector)
-  { const a=PB('#aiw'); const c=R('#pg-chunk'); const b=[a[0],pg.t]; wire([a,b]); lbl(a[0],(a[1]+b[1])/2,'ghi kết quả + vector',9,'l'); }
-  // PG -> Backup
-  { const a=[ (pg.l+pg.r)/2, pg.b ], b=[(pg.l+pg.r)/2, bk.t]; wire([a,b]); lbl(a[0],(a[1]+b[1])/2,'WAL · pg_dump','','r'); }
-  // Tệp: Backend -> bucket (đọc/ghi)
-  const gapY=(vpc.b+bu.t)/2;
-  { const x=PB('#backend',-22)[0]; const a=[x,R('#backend').b]; const b=[x,bu.t]; wire([a,b]); lbl(x,gapY,'đọc / ghi tệp (Backend)','','r'); }
-  // Backup -> bucket
-  { const x=(bk.l+bk.r)/2; wire([[x,bk.b],[x,bu.t]]); lbl(x,gapY,'sao lưu','','r'); }
-  // Tệp: AI Worker -> bucket (đọc/ghi) đi vòng bên phải PG
-  { const ai=R('#aiw'); const x=ai.r-8; const a=[x,ai.b]; const b=[x,bu.t]; wire([a,b]); lbl(x,gapY,'đọc / ghi tệp (AI Worker)','','l'); }
+  { const y=cy(react); wire([[web.r,y],[react.l,y]]); step((web.r+S('#host').l)/2,y,1); }
+  { const y=cy(react); wire([[react.r,y],[nginx.l,y]]); step((react.r+nginx.l)/2,y,2); }
+  { const y=cy(nginx); wire([[nginx.r,y],[sio.l,y]]); }
+  { const x=cx(nginx); wire([[x,nginxS.b+4],[x,be.t]]); step(x,(nginxS.b+be.t)/2,3,'r'); }
+  { const y=cy(be)-10; wire([[be.l,y],[cache.r,y]]); }
+  { const y=cy(be)+12, x=(cache.r+be.l)/2; wire([[be.l,y],[x,y],[x,cy(files)],[files.r,cy(files)]]); }
+  { const x=cx(be); wire([[x,beS.b+4],[x,pg.t]]); step(x,(beS.b+pg.t)/2,4,'r'); }
+  { const y=cy(be); wire([[be.r,y],[rq.l,y]],'async'); }
+  { const x=cx(rq)-14; wire([[x,rq.t],[x,sioS.b+4]],'async'); }
+  { const x=cx(rq)+14, ym=(schedS.b+rq.t)/2; wire([[cx(sched),schedS.b+4],[cx(sched),ym],[x,ym],[x,rq.t]],'async'); step((cx(sched)+x)/2,ym,5); }
+  { const y=cy(rq); wire([[rq.r,y],[pool.l,y]],'async'); step((rq.r+pool.l)/2,y,6); }
+  { const y=cy(wl); wire([[pool.l,y],[pg.r,y]]); step((pool.l+pg.r)/2,y,7); }
+  { const y=cy(wl); wire([[wl.r,y],[gw.l,y]]); step((pool.r+gw.l)/2,y,8); }
+  { const y=cy(gw); wire([[gw.r,y],[llm.l,y]]); step((S('#idc').r+llm.l)/2,y,9); }
 };
 </script>
+<script src="../measure.js"></script>
 </body></html>
