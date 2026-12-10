@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Hình 7b. Kiến trúc phần mềm PAAMS</title>
+<link rel="stylesheet" href="../aws-ds.css">
+<!-- Kiến trúc phần mềm (logic), bổ sung cho Hình 7 (kiến trúc triển khai/phần cứng).
+     Vẽ theo app/docker/apps.json (frappe, erpnext version-15), app/docker/scripts/init-site.sh
+     (bench new-site ... --install-app erpnext --install-app paams), app/paams/paams/hooks.py
+     (required_apps = ["erpnext"]) và _dac-ta-chung.md mục 4 (mỗi xã một site, một DB).
+     Hiện chạy một site xa-a.localhost; site xa-b là mục tiêu nên vẽ nét đứt. -->
+<style>
+.canvas{width:1800px;padding:36px 48px 28px}
+svg.wires{z-index:5}
+.main{display:flex;align-items:flex-start;gap:64px}
+.grp{position:relative;border:2px solid var(--ink);background:#fff;padding:52px 28px 28px}
+.grp>.gl{position:absolute;top:0;left:0;display:flex;align-items:center;gap:8px;height:32px;padding-right:12px;font-size:14px;font-weight:700}
+.grp>.gl .gi{width:32px;height:32px;display:grid;place-items:center;background:var(--ink)}
+.grp>.gl .gi svg{width:19px;height:19px;stroke:#fff;fill:none;stroke-width:2}
+.grp.ext{border:2px dashed var(--ink-3);background:#FAFAFA}
+.grp.ext>.gl{color:var(--ink-2)} .grp.ext>.gl .gi{background:var(--ink-3)}
+.grp.sub{border:2px solid var(--ink-3)} .grp.sub>.gl .gi{background:var(--ink-3)}
+.col{display:flex;flex-direction:column;gap:70px;align-items:center}
+.svc{width:140px;position:relative;z-index:6}
+.svc .icon{width:60px;height:60px;border-radius:4px;background:var(--ink)}
+.svc .icon svg{width:38px;height:38px}
+.svc .name{font-size:14px}
+.svc .desc{font-size:12px}
+
+/* Bench */
+.bench-in{display:flex;flex-direction:column;gap:64px}
+.apps{display:flex;gap:22px}
+.app{width:250px;border:2px solid var(--ink);background:#fff;position:relative;z-index:6}
+.app .ah{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--ink);color:#fff;font-weight:700;font-size:15px}
+.app .ah small{font-weight:400;font-size:11px;opacity:.85;margin-left:auto}
+.app ul{list-style:none;padding:8px 12px 10px;font-size:12px;line-height:1.55;color:var(--ink-2)}
+.app ul b{color:var(--ink)}
+.app.custom{border-color:var(--compute)} .app.custom .ah{background:var(--compute)}
+.sites{display:flex;flex-direction:column;gap:56px;margin-left:120px}
+.site{width:520px;border:2px solid var(--ink);background:#fff;padding:44px 16px 14px;position:relative;z-index:6}
+.site.plan{border-style:dashed;border-color:var(--ink-3);background:#FAFAFA}
+.site>.sl{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;font-size:14px;font-weight:700;border-bottom:1.5px solid #D5DBDB}
+.site>.sl .mono{font-size:13px}
+.site>.sl .st{margin-left:auto;font-size:11px;font-weight:700;padding:2px 6px;border-radius:2px;color:#fff;background:#1D8102}
+.site.plan>.sl .st{background:var(--ink-3)}
+.layer{display:flex;align-items:center;justify-content:space-between;height:40px;padding:0 12px;margin-top:6px;border:1.5px solid var(--ink);font-size:13px;font-weight:700;background:#fff}
+.layer span{font-size:11px;font-weight:400;color:var(--ink-2)}
+.layer.custom{border-color:var(--compute);background:#FFF4E8}
+.layer.base{background:#F2F3F3}
+.sfoot{margin-top:10px;font-size:11.5px;color:var(--ink-2);display:flex;gap:10px;flex-wrap:wrap}
+
+.db{width:150px}
+.lbl{position:absolute;z-index:7;background:#fff;padding:1px 4px;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-2);font-weight:700}
+.legend{margin-top:26px}
+.lg{display:flex;align-items:center;gap:10px}
+.lg svg{width:46px;height:10px;flex:none}
+.sw{display:inline-block;width:16px;height:16px;border-radius:2px}
+</style></head>
+<body>
+<div class="canvas">
+  <svg class="wires"></svg>
+
+  <div class="header">
+    <div>
+      <div class="title">Hình 7b. Kiến trúc phần mềm PAAMS</div>
+      <div class="subtitle">Một bench, một bộ mã (frappe · erpnext · paams) · mỗi xã một site · mỗi site một database</div>
+    </div>
+    <span class="badge">Hình 7b · Kiến trúc phần mềm</span>
+  </div>
+
+  <div class="main">
+    <!-- Người dùng -->
+    <div class="grp ext" id="users" style="padding:52px 20px 24px">
+      <div class="gl"><span class="gi"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span>Người dùng</div>
+      <div class="col">
+        <div class="svc" id="ua"><div class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9h18"/></svg></div><div class="name">Cán bộ xã A</div><div class="desc">Trình duyệt</div></div>
+        <div class="svc" id="ub"><div class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9h18"/></svg></div><div class="name">Cán bộ xã B</div><div class="desc">Trình duyệt</div></div>
+      </div>
+    </div>
+
+    <!-- Lớp giao diện + định tuyến -->
+    <div class="col" id="front">
+      <div class="svc" id="react"><div class="icon"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></svg></div><div class="name">paams-ui</div><div class="desc">React · gọi REST API</div></div>
+      <div class="svc" id="nginx"><div class="icon"><svg viewBox="0 0 24 24"><path d="M12 3v6M12 9l-7 6M12 9l7 6"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/></svg></div><div class="name">NGINX</div><div class="desc">Chọn site theo Host</div></div>
+    </div>
+
+    <!-- Bench -->
+    <div class="grp" id="bench">
+      <div class="gl"><span class="gi"><svg viewBox="0 0 24 24"><path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg></span>Bench · Frappe v15 (một tiến trình phục vụ mọi site)</div>
+      <div class="bench-in">
+        <div class="grp sub" id="appsbox" style="padding:48px 20px 20px">
+          <div class="gl"><span class="gi"><svg viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3z"/></svg></span>apps/ · mã nguồn dùng chung</div>
+          <div class="apps">
+            <div class="app custom" id="a-paams"><div class="ah">paams<small>app tự viết</small></div>
+              <ul><li><b>dat_cong_ich</b> · đất công ích (D1)</li><li><b>tai_san</b> · tài sản công (D2)</li><li><b>review</b> · rà soát tự động</li><li><b>ai</b> · RAG, che dữ liệu</li><li><b>paams_core</b> · API, quyền</li></ul></div>
+            <div class="app" id="a-erp"><div class="ah">erpnext<small>version-15</small></div>
+              <ul><li><b>Assets</b> · Asset, Asset Category</li><li><b>Assets</b> · Movement, Maintenance</li><li><b>Setup</b> · Company, Location</li><li><b>Stock</b> · Item</li><li>&nbsp;</li></ul></div>
+            <div class="app" id="a-frappe" style="border-color:var(--ink-3)"><div class="ah" style="background:var(--ink-3)">frappe<small>framework</small></div>
+              <ul><li><b>DocType</b> · ORM, form</li><li><b>Role, User Permission</b></li><li><b>REST API</b> · Socket.IO</li><li><b>Scheduler</b> · RQ job</li><li>&nbsp;</li></ul></div>
+          </div>
+        </div>
+
+        <div class="sites">
+          <div class="site" id="sa">
+            <div class="sl">Site <span class="mono">xa-a.localhost</span><span class="st">Đang chạy</span></div>
+            <div class="layer custom">paams <span>DocType riêng · hooks · Custom Field</span></div>
+            <div class="layer">erpnext <span>Asset, Location, Company</span></div>
+            <div class="layer base">frappe <span>nền</span></div>
+            <div class="sfoot"><span class="mono">site_config.json</span><span>tệp đính kèm riêng</span></div>
+          </div>
+          <div class="site plan" id="sb">
+            <div class="sl">Site <span class="mono">xa-b.localhost</span><span class="st">Mục tiêu</span></div>
+            <div class="layer custom">paams <span>DocType riêng · hooks · Custom Field</span></div>
+            <div class="layer">erpnext <span>Asset, Location, Company</span></div>
+            <div class="layer base">frappe <span>nền</span></div>
+            <div class="sfoot"><span class="mono">site_config.json</span><span>tệp đính kèm riêng</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PostgreSQL -->
+    <div class="grp sub" id="pgbox" style="padding:52px 22px 24px">
+      <div class="gl"><span class="gi"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/></svg></span>PostgreSQL 16</div>
+      <div class="col">
+        <div class="svc db" id="dba"><div class="icon"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg></div><div class="name">DB xã A</div><div class="desc">bảng tab* + pgvector</div></div>
+        <div class="svc db" id="dbb"><div class="icon" style="background:var(--ink-3)"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg></div><div class="name">DB xã B</div><div class="desc">bảng tab* + pgvector</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="lg"><svg viewBox="0 0 46 10"><path d="M0 5H44" stroke="#232F3E" stroke-width="2"/></svg>Yêu cầu (đồng bộ)</div>
+    <div class="lg"><svg viewBox="0 0 46 10"><path d="M0 5H44" stroke="#232F3E" stroke-width="2" stroke-dasharray="6 4"/></svg>Cài app vào site (install-app)</div>
+    <div class="lg"><span class="sw" style="background:var(--compute)"></span>App PAAMS tự viết</div>
+    <div class="lg"><svg viewBox="0 0 46 10"><rect x="1" y="1" width="44" height="8" fill="#FAFAFA" stroke="#7D8998" stroke-width="1.5" stroke-dasharray="4 3"/></svg>Mục tiêu, chưa chạy / ngoài hệ thống</div>
+    <div class="lg">Thứ tự lớp: paams cần erpnext, erpnext cần frappe</div>
+  </div>
+</div>
+
+<script>
+window.drawWires=()=>{
+  const cv=document.querySelector('.canvas'), $=s=>document.querySelector(s);
+  const ic=id=>$(id).querySelector('.icon').getBoundingClientRect();
+  const cyOf=r=>(r.top+r.bottom)/2;
+  const shift=(el,cur,target)=>{el.style.marginTop=(parseFloat(el.style.marginTop||0)+target-cur)+'px'};
+  // Căn hàng: NGINX giữa hai site, người dùng ngang paams-ui, mỗi DB ngang site của nó
+  const mid=(cyOf($('#sa').getBoundingClientRect())+cyOf($('#sb').getBoundingClientRect()))/2;
+  shift($('#front'),cyOf(ic('#nginx')),mid);
+  shift($('#users'),cyOf(ic('#ua')),cyOf(ic('#react')));
+  shift($('#pgbox'),cyOf(ic('#dba')),cyOf($('#sa').getBoundingClientRect()));
+  shift($('#dbb'),cyOf(ic('#dbb')),cyOf($('#sb').getBoundingClientRect()));
+
+  const cr=cv.getBoundingClientRect();
+  const rel=r=>({l:r.left-cr.left,r:r.right-cr.left,t:r.top-cr.top,b:r.bottom-cr.top});
+  const I=id=>rel(ic(id)), S=id=>rel($(id).getBoundingClientRect());
+  const cx=o=>(o.l+o.r)/2, cy=o=>(o.t+o.b)/2;
+  const svg=cv.querySelector('svg.wires'), NS='http://www.w3.org/2000/svg';
+  const mk=(d,cls,st)=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',d);if(cls)p.setAttribute('class',cls);if(st)p.setAttribute('style',st);svg.appendChild(p)};
+  function wire(pts,cls,st){
+    mk('M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L'),cls,st);
+    const a=pts[pts.length-2],t=pts[pts.length-1];let dx=t[0]-a[0],dy=t[1]-a[1];const n=Math.hypot(dx,dy);dx/=n;dy/=n;
+    const bx=t[0]-dx*11,by=t[1]-dy*11,px=-dy*5.5,py=dx*5.5;
+    mk(`M${bx+px} ${by+py} L${t[0]} ${t[1]} L${bx-px} ${by-py}`,cls,(st||'')+';stroke-dasharray:none');
+  }
+  function label(x,y,html,pos='c'){
+    const d=document.createElement('div');d.className='lbl';d.innerHTML=html;cv.appendChild(d);
+    const w=d.offsetWidth,h=d.offsetHeight;let L=x-w/2,T=y-h/2;
+    if(pos==='t')T=y-h-3;if(pos==='r')L=x+6;if(pos==='l')L=x-6-w;
+    d.style.left=L+'px';d.style.top=T+'px';
+  }
+  const ua=I('#ua'),ub=I('#ub'),re=I('#react'),ng=I('#nginx'),reS=S('#react'),
+        sa=S('#sa'),sb=S('#sb'),dba=I('#dba'),dbb=I('#dbb'),appsbox=S('#appsbox');
+  const grey='stroke:#7D8998';
+
+  // (1) Người dùng -> paams-ui
+  { const y=cy(re)-8; wire([[ua.r,y],[re.l,y]]); label((ua.r+re.l)/2,y,'<span class="step">1</span>','t'); }
+  { const xm=(ub.r+re.l)/2, y=cy(re)+10; wire([[ub.r,cy(ub)],[xm,cy(ub)],[xm,y],[re.l,y]],null,grey); }
+  // (2) paams-ui -> NGINX
+  { const x=cx(re); wire([[x,reS.b+4],[x,ng.t]]); label(x,(reS.b+ng.t)/2,'<span class="step">2</span>','r'); }
+  // (3) NGINX -> site theo Host
+  { const xb=sa.l-70, y=cy(ng);
+    mk(`M${ng.r} ${y} L${xb} ${y}`);
+    wire([[xb,y],[xb,cy(sa)],[sa.l,cy(sa)]]); label((xb+sa.l)/2,cy(sa),'Host: xa-a','t');
+    wire([[xb,y],[xb,cy(sb)],[sb.l,cy(sb)]],null,grey); label((xb+sb.l)/2,cy(sb),'Host: xa-b','t');
+    label((ng.r+S('#bench').l)/2,y,'<span class="step">3</span>','t'); }
+  // apps/ -> site (install-app)
+  { const x=sa.l+120; wire([[x,appsbox.b],[x,sa.t]],'async');
+    label(x,(appsbox.b+sa.t)/2,'bench --site &lt;xã&gt; install-app erpnext paams','r'); }
+  // (4) mỗi site -> DB riêng
+  { const y=cy(sa); wire([[sa.r,y],[dba.l,y]]); label((sa.r+dba.l)/2,y,'<span class="step">4</span>','t'); }
+  { const y=cy(sb); wire([[sb.r,y],[dbb.l,y]],null,grey); }
+};
+</script>
+<script src="../measure.js"></script>
+</body></html>

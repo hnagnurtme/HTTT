@@ -92,4 +92,5 @@ Luồng đánh số: (1) người dùng → LB; (2) LB → NGINX; (3) NGINX tr�
 | 5 | `05-gap-D2.png` | `05-gap-D2-erpnext.md` |
 | 6 | `06-gap-D3.png` | `06-gap-D3-erpnext.md` |
 | 7 | `07-kien-truc.png` | `07-kien-truc-he-thong.md` |
+| 7b | `07b-kien-truc-phan-mem.png` | `07b-kien-truc-phan-mem.md` |
 | — | — | `08-ke-hoach-trien-khai.md` (kế hoạch implement) |
