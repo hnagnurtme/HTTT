@@ -79,6 +79,7 @@ export const DOCTYPE_VISIBLE_FIELDS: Record<string, ReadonlySet<string>> = {
     'user_type',
     'role_profile_name',
     'new_password',
+    'roles',
   ]),
 };
 

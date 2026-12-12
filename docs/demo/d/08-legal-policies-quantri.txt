@@ -1,0 +1,228 @@
+PAAMS
+Toàn địa bàn xã
+Tổng quan
+Quỹ đất 5%
+Hồ sơ thửa đất 5%
+Biến động hiện trạng
+Người thuê đất
+Hợp đồng cho thuê
+Biên bản bàn giao
+Đấu giá & Định giá
+Bảng giá đất
+Hệ số giá K
+Xác minh nguồn gốc
+Kiểm tra đất lúa
+Thu hồi & Bồi thường
+Xử phạt VPHC
+Tài sản công
+Hạ tầng công cộng
+Đánh giá xuống cấp
+Thiết bị & Tem QR
+Điều chuyển thiết bị
+Kế hoạch bảo trì
+Đợt bảo trì & Sự cố
+Báo cáo sự cố
+Rà soát & AI
+Việc cần xử lý
+Kiểm kê định kỳ
+Trợ lý hỏi đáp AI
+AI Agent nhắc việc
+Dấu vết AI (Footprint)
+Tài liệu số hóa
+Quản trị
+Danh mục Địa bàn
+Tham số & Chính sách
+Chính sách pháp lý
+Nhật ký kiểm toán
+Người dùng & Phân quyền
+Thu gọn thanh bên
+Chính sách pháp lý
+Hỗ trợ
+Q
+Quản trị viên PAAMS
+
+Quản trị Legal Rule Versioning (2026 → 01/03/2027 → 01/07/2027) không cần sửa code.
+
+DocType: PAAMS Legal Policy
+Tạo mới
+MÃ HỒ SƠ	MÃ CHÍNH SÁCH	GIÁ TRỊ	CĂN CỨ PHÁP LÝ	HIỆU LỰC TỪ NGÀY	ĐANG ÁP DỤNG	KIỂU DỮ LIỆU	THAO TÁC
+
+POL-RICE_MAX_DEPTH_CM-0011
+	
+RICE_MAX_DEPTH_CM
+	
+120.0
+	
+59/VBHN-BNNMT
+	
+2026-01-01
+	
+Có
+	
+Số thực
+	
+
+
+POL-RICE_MAX_LOWER_PCT-0010
+	
+RICE_MAX_LOWER_PCT
+	
+20.0
+	
+59/VBHN-BNNMT
+	
+2026-01-01
+	
+Có
+	
+Số thực
+	
+
+
+POL-COMMUNE_FINE_CAP_ORG-0009
+	
+COMMUNE_FINE_CAP_ORG
+	
+500000000.0
+	
+73/2026/VBHN-NĐ-BNNMT
+	
+2026-01-01
+	
+Có
+	
+Số thực
+	
+
+
+POL-COMMUNE_FINE_CAP_IND-0008
+	
+COMMUNE_FINE_CAP_IND
+	
+250000000.0
+	
+73/2026/VBHN-NĐ-BNNMT
+	
+2026-01-01
+	
+Có
+	
+Số thực
+	
+
+
+POL-ABANDON_FIX_DAYS-0007
+	
+ABANDON_FIX_DAYS
+	
+60
+	
+Đ.24 73/2026/VBHN
+	
+2026-01-01
+	
+Có
+	
+Số nguyên
+	
+
+
+POL-RECOVERY_NOTICE_DAYS-0006
+	
+RECOVERY_NOTICE_DAYS
+	
+60
+	
+Đ.85 LĐĐ 31/2024/QH15
+	
+2026-01-01
+	
+Có
+	
+Số nguyên
+	
+
+
+POL-DEPOSIT_MAX_PCT-0005
+	
+DEPOSIT_MAX_PCT
+	
+20.0
+	
+Luật Đấu giá tài sản
+	
+2026-01-01
+	
+Có
+	
+Số thực
+	
+
+
+POL-DEPOSIT_MIN_PCT-0004
+	
+DEPOSIT_MIN_PCT
+	
+5.0
+	
+Luật Đấu giá tài sản
+	
+2026-01-01
+	
+Có
+	
+Số thực
+	
+
+
+POL-MAX_AUCTION_FEE_PCT-0003
+	
+MAX_AUCTION_FEE_PCT
+	
+10.0
+	
+Đ.56 46/VBHN-BNNMT
+	
+2026-01-01
+	
+Có
+	
+Số thực
+	
+
+
+POL-CPI_CYCLE_YEARS-0002
+	
+CPI_CYCLE_YEARS
+	
+5
+	
+Đ.32 NĐ 103/2024/NĐ-CP
+	
+2026-01-01
+	
+Có
+	
+Số nguyên
+	
+
+
+POL-MAX_LEASE_YEARS-0001
+	
+MAX_LEASE_YEARS
+	
+10.0
+	
+Đ.179 K.3 LĐĐ 31/2024/QH15
+	
+2026-01-01
+	
+Có
+	
+Số thực
+	
+1–11 trong 11 mục
+Số dòng
+20
+1
+Hỏi đáp AI PAAMS

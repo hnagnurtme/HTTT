@@ -27,3 +27,27 @@ def get_list_all(doctype: str, **kwargs):
 def count_permitted(doctype: str, filters=None) -> int:
     """Count only records the current user may read (frappe.db.count ignores permissions)."""
     return len(frappe.get_list(doctype, filters=filters or {}, pluck="name", limit_page_length=0))
+
+
+def get_list_all_or_empty(doctype: str, **kwargs):
+    """Like get_list_all, but return [] (and record the DocType) when the user has no read access.
+
+    Dùng cho dashboard tổng hợp: một vai trò không đọc được DocType nào đó thì chỉ mất khối KPI đó,
+    không làm hỏng cả trang."""
+    if not frappe.has_permission(doctype, "read"):
+        _note_restricted(doctype)
+        return []
+    return get_list_all(doctype, **kwargs)
+
+
+def count_permitted_or_zero(doctype: str, filters=None) -> int:
+    if not frappe.has_permission(doctype, "read"):
+        _note_restricted(doctype)
+        return 0
+    return count_permitted(doctype, filters)
+
+
+def _note_restricted(doctype: str):
+    restricted = frappe.flags.setdefault("paams_restricted_doctypes", [])
+    if doctype not in restricted:
+        restricted.append(doctype)

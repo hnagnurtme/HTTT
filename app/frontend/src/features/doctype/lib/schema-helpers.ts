@@ -14,6 +14,13 @@ const LAYOUT_FIELDTYPES = new Set([
   'Table MultiSelect',
 ]);
 
+/** Bảng con do hệ thống sinh (nhật ký AI): không cho người dùng nhập tay. */
+const NON_EDITABLE_CHILD_DOCTYPES = new Set(['PAAMS AI Digest Item', 'PAAMS AI Chat Message']);
+
+export function isEditableChildTable(field: FrappeDocField): boolean {
+  return field.fieldtype === 'Table' && Boolean(field.options) && !NON_EDITABLE_CHILD_DOCTYPES.has(field.options ?? '');
+}
+
 const UNSUPPORTED_LIST_FIELDTYPES = new Set([
   ...LAYOUT_FIELDTYPES,
   'Long Text',
@@ -98,7 +105,7 @@ export function getEditableFormSections(
       current = { title: getDisplaySectionLabel(f.label), fields: [] };
       continue;
     }
-    if (LAYOUT_FIELDTYPES.has(f.fieldtype)) continue;
+    if (LAYOUT_FIELDTYPES.has(f.fieldtype) && !isEditableChildTable(f)) continue;
     if (f.hidden === 1 && !(includeCustom && f.is_custom_field === 1)) continue;
     if (!shouldIncludeFieldInForm(meta.name, f)) continue;
 
@@ -115,6 +122,8 @@ export function getEditableFormSections(
 
 export function isFieldDisabled(field: FrappeDocField, mode: 'create' | 'edit', docstatus: 0 | 1 | 2): boolean {
   if (field.read_only === 1) return true;
+  // Trạng thái phê duyệt chỉ đổi qua nút hành động workflow (backend kiểm quyền theo transition), không sửa tay.
+  if (field.fieldname === 'workflow_state') return true;
   if (mode === 'edit' && docstatus === 1 && field.allow_on_submit !== 1) return true;
   if (mode === 'edit' && docstatus === 2) return true;
   return false;
@@ -145,7 +154,55 @@ export function isFieldVisible(field: FrappeDocField, values: Record<string, unk
   return true;
 }
 
-export function getStatusBadge(docstatus: number | undefined, status?: unknown): { label: string; tone: BadgeTone } {
+/** Màu theo trạng thái workflow (Workflow State của Frappe). Khóa so khớp không dấu, không phân biệt hoa thường. */
+const WORKFLOW_STATE_TONE: Record<string, BadgeTone> = {
+  'hieu luc': 'ok',
+  'da duyet': 'ok',
+  'cho duyet ky': 'warn',
+  'cho duyet thanh ly': 'warn',
+  'cho lanh dao duyet': 'warn',
+  'du thao': 'neutral',
+  'het han': 'warn',
+  'thanh ly': 'crit',
+  'luu tru': 'off',
+};
+
+function foldVi(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLowerCase()
+    .trim();
+}
+
+export function getWorkflowStateTone(state: string): BadgeTone {
+  const key = foldVi(state);
+  const exact = WORKFLOW_STATE_TONE[key];
+  if (exact) return exact;
+  if (key.startsWith('cho ')) return 'warn';
+  if (key.startsWith('tu choi') || key.startsWith('huy')) return 'crit';
+  return 'neutral';
+}
+
+export interface StatusBadgeOptions {
+  /** Giá trị `workflow_state` của bản ghi (ưu tiên cao nhất khi có). */
+  workflowState?: unknown;
+  /** DocType có `is_submittable`: chỉ khi đó `docstatus` mới có nghĩa "Dự thảo / Đã duyệt". Mặc định true. */
+  isSubmittable?: boolean;
+}
+
+export function getStatusBadge(
+  docstatus: number | undefined,
+  status?: unknown,
+  options?: StatusBadgeOptions,
+): { label: string; tone: BadgeTone } {
+  const wf = typeof options?.workflowState === 'string' ? options.workflowState.trim() : '';
+  if (wf) {
+    return { label: getDisplayOptionLabel(wf), tone: getWorkflowStateTone(wf) };
+  }
+  const submittable = options?.isSubmittable !== false;
   const text = typeof status === 'string' && status.trim() ? status.trim() : undefined;
   const displayText = text ? getDisplayOptionLabel(text) : undefined;
   if (docstatus === 2 || text === 'Cancelled' || text === 'Scrapped') {
@@ -154,16 +211,59 @@ export function getStatusBadge(docstatus: number | undefined, status?: unknown):
   if (text === 'Overdue' || text === 'Quá hạn' || text === 'Trễ hạn' || text === 'Qua_Han' || text === 'Tre_Han') {
     return { label: displayText ?? 'Quá hạn', tone: 'crit' };
   }
-  if (text === 'Draft' || docstatus === 0) {
+  if (text === 'Draft' || (submittable && docstatus === 0)) {
     return { label: displayText ?? 'Dự thảo', tone: 'warn' };
   }
-  if (text === 'Completed' || text === 'Submitted' || text === 'Active' || docstatus === 1) {
+  if (text === 'Completed' || text === 'Submitted' || text === 'Active' || (submittable && docstatus === 1)) {
     return { label: displayText ?? 'Đã duyệt', tone: 'ok' };
   }
   if (text === 'In Maintenance' || text === 'Planned') {
     return { label: displayText ?? 'Đang bảo trì', tone: 'info' };
   }
   return { label: displayText ?? 'Đang mở', tone: 'neutral' };
+}
+
+/** Có nên hiện huy hiệu trạng thái cho DocType này không (tránh "Dự thảo" trên User, Legal Policy, Audit Log). */
+export function hasStatusBadge(meta: FrappeDocTypeMeta): boolean {
+  return (
+    meta.is_submittable === 1 ||
+    meta.fields.some((f) => f.fieldname === 'status' || f.fieldname === 'workflow_state')
+  );
+}
+
+export function hasWorkflowStateField(meta: FrappeDocTypeMeta | undefined): boolean {
+  return Boolean(meta?.fields.some((f) => f.fieldname === 'workflow_state'));
+}
+
+/** Hợp đồng thuê đất đang "Hiệu lực" nhưng ngày hết hạn đã qua: chỉ HIỂN THỊ cờ, không đổi state (backend/scanner chỉ nhắc). */
+export function isLeaseOverdue(
+  doctype: string,
+  row: { workflow_state?: unknown; ngay_het_han?: unknown },
+  today: string = new Date().toISOString().slice(0, 10),
+): boolean {
+  if (doctype !== 'PAAMS Land Lease') return false;
+  if (typeof row.workflow_state !== 'string' || foldVi(row.workflow_state) !== 'hieu luc') return false;
+  const end = typeof row.ngay_het_han === 'string' ? row.ngay_het_han.slice(0, 10) : '';
+  return /^\d{4}-\d{2}-\d{2}$/.test(end) && end < today;
+}
+
+/** Phiếu kiểm tra đất có phát hiện vi phạm thật (Select `phat_hien_vi_pham`, "Khong" hoặc rỗng = không vi phạm). */
+export function hasViolationFinding(value: unknown): boolean {
+  return typeof value === 'string' && value.trim() !== '' && value !== 'Khong';
+}
+
+/** Datetime của Frappe ("2026-12-08 12:42:00.123456") -> giá trị cho <input type="datetime-local"> ("2026-12-08T12:42:00"). */
+export function toDatetimeLocalValue(value: unknown): string {
+  if (typeof value !== 'string' || !value) return '';
+  const m = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})(:\d{2})?/.exec(value.trim());
+  if (!m) return value;
+  return `${m[1]}T${m[2]}${m[3] ?? ':00'}`;
+}
+
+/** Ngược lại: gửi lên Frappe dạng "YYYY-MM-DD HH:mm:ss". */
+export function fromDatetimeLocalValue(value: string): string {
+  const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})(:\d{2})?/.exec(value);
+  return m ? `${m[1]} ${m[2]}${m[3] ?? ':00'}` : value;
 }
 
 export function formatDocFieldValue(value: unknown, field: FrappeDocField): string {
@@ -184,7 +284,22 @@ const NUMERIC_FIELDTYPES = new Set(['Int', 'Float', 'Currency', 'Percent']);
  * Normalizes a form value to the type Frappe expects so the backend never receives
  * strings like "0" for Check (truthy in Python) or numeric fields.
  */
+/** Giữ các dòng bảng con có dữ liệu; ép kiểu từng ô theo meta của bảng con. */
+export function coerceChildRows(childFields: FrappeDocField[], rows: unknown): Record<string, unknown>[] {
+  if (!Array.isArray(rows)) return [];
+  const byName = new Map(childFields.map((f) => [f.fieldname, f]));
+  return rows.map((row) => {
+    const out: Record<string, unknown> = {};
+    for (const [key, val] of Object.entries(row as Record<string, unknown>)) {
+      const f = byName.get(key);
+      out[key] = f ? coerceFieldValue(f.fieldtype, val) : val;
+    }
+    return out;
+  });
+}
+
 export function coerceFieldValue(fieldtype: string, value: unknown): unknown {
+  if (fieldtype === 'Datetime' && typeof value === 'string') return fromDatetimeLocalValue(value);
   if (fieldtype === 'Check') {
     if (typeof value === 'string') return value === '1' || value.toLowerCase() === 'true' ? 1 : 0;
     return value ? 1 : 0;
@@ -195,4 +310,30 @@ export function coerceFieldValue(fieldtype: string, value: unknown): unknown {
     return Number.isFinite(n) ? n : 0;
   }
   return value;
+}
+
+/** Frappe dùng `__user` / `Today` làm giá trị mặc định đặc biệt; React phải tự giải mã. */
+export function resolveFieldDefault(value: unknown, userId?: string): unknown {
+  if (value === 'Today') return new Date().toISOString().slice(0, 10);
+  if (value === '__user') return userId ?? '';
+  if (value === 'Now') {
+    const d = new Date();
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  }
+  return value;
+}
+
+/** Nhật ký bất biến (DB có trigger chặn UPDATE/DELETE): giao diện chỉ cho xem, không Tạo/Sửa/Xóa. */
+const IMMUTABLE_LOG_DOCTYPES = new Set(['PAAMS Audit Log', 'PAAMS AI Footprint']);
+
+export function isImmutableLogDoctype(doctype: string): boolean {
+  return IMMUTABLE_LOG_DOCTYPES.has(doctype);
+}
+
+/** Bảng con chỉ xem trên giao diện (P2-7): vai trò của User gán qua Desk/Role Profile, không sửa tay ở đây. */
+const READ_ONLY_CHILD_TABLES = new Set(['User.roles']);
+
+export function isReadOnlyChildTable(doctype: string, fieldname: string): boolean {
+  return READ_ONLY_CHILD_TABLES.has(`${doctype}.${fieldname}`);
 }

@@ -241,6 +241,7 @@ def create_digest(req: DigestRequest, x_paams_token: str | None = Header(default
         {
             "id": t.get("id"),
             "level": t.get("level"),
+            "type": t.get("type"),
             "due_date": t.get("due_date"),
             "notes": _mask(str(t.get("notes") or "")),
         }
@@ -249,14 +250,42 @@ def create_digest(req: DigestRequest, x_paams_token: str | None = Header(default
     # DoD-7: Only masked payloads are logged or forwarded outside VPC
     logger.info("request_id=%s masked_tasks=%s", request_id, sanitized_tasks)
 
-    viec = [
-        {
-            "id": t["id"],
-            "vi_sao_gap": f"Mức độ {t['level']}, hạn xử lý {t['due_date']}.",
-            "nen_lam": "Mở hồ sơ gốc và cập nhật kết quả rà soát trước hạn.",
-        }
-        for t in sanitized_tasks
-        if t.get("id")
-    ]
-    tom_tat = f"<p>AI Gateway đã tổng hợp <strong>{len(viec)}</strong> việc ưu tiên cần xử lý.</p>"
+    # Gợi ý theo mức độ; thứ tự đầu vào đã được backend xếp theo điểm ưu tiên
+    advice = {
+        "Qua_Han": "Xử lý ngay: liên hệ bên liên quan, lập phương án và cập nhật kết quả vào hồ sơ gốc.",
+        "Tre_Han": "Xác nhận tiến độ thực tế, báo cáo lý do trễ và chốt hạn mới.",
+        "Sap_Den_Han": "Chuẩn bị hồ sơ và phân công người phụ trách trước hạn.",
+        "Khan_Cap": "Ưu tiên cao: phân công người phụ trách và hoàn tất trước hạn.",
+        "Canh_Bao": "Theo dõi sát: rà soát hồ sơ và lên kế hoạch xử lý trong tuần.",
+        "Thong_Bao": "Lưu ý: nắm tình trạng và xử lý theo kế hoạch thường kỳ.",
+    }
+    level_label = {"Qua_Han": "quá hạn", "Tre_Han": "trễ hạn", "Sap_Den_Han": "sắp đến hạn",
+        "Khan_Cap": "khẩn cấp", "Canh_Bao": "cảnh báo", "Thong_Bao": "thông báo"}
+
+    viec = []
+    for t in sanitized_tasks:
+        if not t.get("id"):
+            continue
+        lvl = str(t.get("level") or "")
+        note = (t.get("notes") or "").strip()
+        why = f"Việc {level_label.get(lvl, lvl or 'cần rà soát')}, hạn xử lý {t.get('due_date')}."
+        if note:
+            why += f" {note[:160]}"
+        viec.append(
+            {
+                "id": t["id"],
+                "vi_sao_gap": why,
+                "nen_lam": advice.get(lvl, "Mở hồ sơ gốc và cập nhật kết quả rà soát trước hạn."),
+            }
+        )
+
+    counts: dict[str, int] = {}
+    for t in sanitized_tasks:
+        counts[str(t.get("level") or "")] = counts.get(str(t.get("level") or ""), 0) + 1
+    breakdown = ", ".join(f"{n} {level_label.get(k, k)}" for k, n in counts.items() if k)
+    top = "".join(f"<li><strong>{v['id']}</strong>: {v['vi_sao_gap']}</li>" for v in viec[:5])
+    tom_tat = (
+        f"<p>Có <strong>{len(viec)}</strong> việc cần xử lý" + (f" ({breakdown})" if breakdown else "") + ".</p>"
+        + (f"<p>5 việc ưu tiên nhất:</p><ul>{top}</ul>" if top else "")
+    )
     return {"request_id": request_id, "tom_tat": tom_tat, "viec": viec}

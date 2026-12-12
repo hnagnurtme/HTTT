@@ -280,6 +280,39 @@ def ensure_custom_fields():
                 "insert_after": "paams_ly_do_doi_huy",
                 "allow_on_submit": 1,
             },
+            {
+                "fieldname": "paams_location",
+                "label": "Địa bàn (PAAMS)",
+                "fieldtype": "Link",
+                "options": "Location",
+                "insert_after": "asset_name",
+                "read_only": 1,
+                "in_standard_filter": 1,
+                "allow_on_submit": 1,
+            },
+        ],
+        # P2-5: điểm áp User Permission theo Location cho kế hoạch / đợt bảo trì / điều chuyển
+        "Asset Maintenance": [
+            {
+                "fieldname": "paams_location",
+                "label": "Địa bàn (PAAMS)",
+                "fieldtype": "Link",
+                "options": "Location",
+                "insert_after": "asset_name",
+                "read_only": 1,
+                "in_standard_filter": 1,
+            }
+        ],
+        "Asset Movement": [
+            {
+                "fieldname": "paams_location",
+                "label": "Địa bàn (PAAMS)",
+                "fieldtype": "Link",
+                "options": "Location",
+                "insert_after": "company",
+                "read_only": 1,
+                "in_standard_filter": 1,
+            }
         ],
         "Asset Movement Item": [
             {
@@ -299,6 +332,22 @@ def ensure_custom_fields():
         ],
     }
     create_custom_fields(custom_fields, update=True)
+
+    from paams.tai_san.hooks import backfill_paams_location
+
+    backfill_paams_location()
+
+    # Sự cố -> bảo trì đột xuất: ERPNext chỉ có Preventive/Calibration, bổ sung loại sửa chữa (Corrective)
+    frappe.make_property_setter(
+        {
+            "doctype": "Asset Maintenance Task",
+            "fieldname": "maintenance_type",
+            "property": "options",
+            "value": "Preventive Maintenance\nCalibration\nCorrective Maintenance",
+            "property_type": "Text",
+        },
+        validate_fields_for_doctype=False,
+    )
 
     # Ẩn custodian và department khỏi Hạ tầng công cộng (chỉ hiển thị cho Thiết bị)
     for fname in ("custodian", "department"):

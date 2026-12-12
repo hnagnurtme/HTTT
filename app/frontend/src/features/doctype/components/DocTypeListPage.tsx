@@ -4,12 +4,15 @@ import { Add, Edit, Search, TrashCan, View } from '@carbon/icons-react';
 import { ALL_LOCATIONS } from '@/api/frappe-client';
 import { extractFrappeError, type FrappeFilter } from '@/api/doctype.api';
 import { useAuth } from '@/hooks/useAuth';
-import { useDocList, useDocMutations, useDocTypeMeta } from '@/features/doctype/hooks/useDocType';
+import { useDocList, useDocMutations, useDocTypeMeta, useDocTypePermissions } from '@/features/doctype/hooks/useDocType';
 import { getDisplayFieldLabel } from '@/features/doctype/lib/labels-vi';
 import {
   formatDocFieldValue,
   getStatusBadge,
   getVisibleListFields,
+  hasStatusBadge,
+  hasWorkflowStateField,
+  isLeaseOverdue,
   toPrimitiveString,
 } from '@/features/doctype/lib/schema-helpers';
 import { notify } from '@/lib/notify';
@@ -25,12 +28,14 @@ import {
   PageSkeleton,
   Pagination,
   RowActions,
+  type RowAction,
   TableToolbar,
   tableStateOf,
   TextCell,
   type TableColumn,
 } from '@/shared/ui';
 import type { FrappeDocRecord } from '@/types/frappe.types';
+import { isImmutableLogDoctype } from '@/features/doctype/lib/schema-helpers';
 import { DocTypeFormModal } from './DocTypeFormModal';
 
 export function DocTypeListPage({
@@ -51,6 +56,9 @@ export function DocTypeListPage({
   locationField?: string;
 }) {
   const { locationId } = useAuth();
+  const immutableLog = isImmutableLogDoctype(doctype);
+  const perms = useDocTypePermissions(doctype);
+  const showCreate = !immutableLog && perms.canCreate;
   // ?search= comes from asset QR codes (D2.2.5): prefill so the scanned record shows directly.
   const [searchParams] = useSearchParams();
   const [searchText, setSearchText] = useState(() => searchParams.get('search') ?? '');
@@ -69,6 +77,10 @@ export function DocTypeListPage({
     if (meta?.is_submittable === 1) names.add('docstatus');
     if (meta?.title_field) names.add(meta.title_field);
     if (meta?.fields.some((f) => f.fieldname === 'status')) names.add('status');
+    // P3-1: cột Trạng thái ưu tiên workflow_state nên truy vấn phải xin trường này.
+    if (hasWorkflowStateField(meta)) names.add('workflow_state');
+    // P2-4: cờ "Quá hạn" của hợp đồng thuê tính phía client từ ngày hết hạn.
+    if (doctype === 'PAAMS Land Lease') names.add('ngay_het_han');
     for (const f of listFields) names.add(f.fieldname);
     return [...names];
   })();
@@ -134,7 +146,7 @@ export function DocTypeListPage({
     ];
 
     for (const f of listFields) {
-      if (f.fieldname === titleField || f.fieldname === 'status') continue;
+      if (f.fieldname === titleField || f.fieldname === 'status' || f.fieldname === 'workflow_state') continue;
       cols.push({
         id: f.fieldname,
         header: getDisplayFieldLabel(f),
@@ -144,13 +156,26 @@ export function DocTypeListPage({
       });
     }
 
-    if (meta.is_submittable === 1 || meta.fields.some((f) => f.fieldname === 'status')) {
+    if (hasStatusBadge(meta)) {
       cols.push({
         id: '_status',
         header: 'Trạng thái',
         cell: (row) => {
-          const info = getStatusBadge(row.docstatus, row.status);
-          return <Badge tone={info.tone}>{info.label}</Badge>;
+          const info = getStatusBadge(row.docstatus, row.status, {
+            workflowState: row.workflow_state,
+            isSubmittable: meta.is_submittable === 1,
+          });
+          const overdue = isLeaseOverdue(doctype, { workflow_state: row.workflow_state, ngay_het_han: row.ngay_het_han });
+          return (
+            <span className="inline-flex flex-wrap items-center gap-1">
+              <Badge tone={info.tone}>{info.label}</Badge>
+              {overdue && (
+                <Badge tone="crit" variant="solid">
+                  Quá hạn
+                </Badge>
+              )}
+            </span>
+          );
         },
       });
     }
@@ -159,12 +184,14 @@ export function DocTypeListPage({
       id: '_actions',
       header: 'Thao tác',
       kind: 'actions',
-      cell: (row) => (
+      cell: (row) => {
+        const viewOnly = row.docstatus === 1 || immutableLog || !perms.canWrite;
+        return (
         <RowActions
-          actions={[
+          actions={([
             {
-              label: row.docstatus === 1 ? 'Xem chi tiết' : 'Sửa',
-              icon: row.docstatus === 1 ? View : Edit,
+              label: viewOnly ? 'Xem chi tiết' : 'Sửa',
+              icon: viewOnly ? View : Edit,
               onClick: () => {
                 setSelectedDocName(row.name);
                 setModalOpen(true);
@@ -190,9 +217,10 @@ export function DocTypeListPage({
                 }
               },
             },
-          ]}
+          ] as RowAction[]).filter((a) => !((immutableLog || !perms.canDelete) && a.label === 'Xoá'))}
         />
-      ),
+        );
+      },
     });
 
     return cols;
@@ -231,15 +259,17 @@ export function DocTypeListPage({
             <Badge variant="label" tone="info">
               DocType: {doctype}
             </Badge>
-            <Button
-              variant="primary"
-              onClick={() => {
-                setSelectedDocName(null);
-                setModalOpen(true);
-              }}
-            >
-              <Add aria-hidden /> Tạo mới
-            </Button>
+            {showCreate && (
+              <Button
+                variant="primary"
+                onClick={() => {
+                  setSelectedDocName(null);
+                  setModalOpen(true);
+                }}
+              >
+                <Add aria-hidden /> Tạo mới
+              </Button>
+            )}
           </div>
         }
       />
@@ -257,8 +287,15 @@ export function DocTypeListPage({
           <EmptyState
             isCompact
             title={`Chưa có ${title ?? doctype}`}
-            description="Nhấn Tạo mới để nhập bản ghi đầu tiên trực tiếp vào Frappe."
+            description={
+              immutableLog
+                ? 'Nhật ký này do hệ thống tự ghi, không nhập tay.'
+                : showCreate
+                  ? 'Nhấn Tạo mới để nhập bản ghi đầu tiên trực tiếp vào Frappe.'
+                  : 'Chưa có bản ghi nào trong phạm vi của bạn.'
+            }
             action={
+              !showCreate ? undefined : (
               <Button
                 variant="primary"
                 onClick={() => {
@@ -268,6 +305,7 @@ export function DocTypeListPage({
               >
                 <Add aria-hidden /> Tạo mới
               </Button>
+              )
             }
           />
         }

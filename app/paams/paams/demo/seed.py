@@ -3,6 +3,8 @@ Realistic, idempotent demo seeder for 2 địa phương mẫu (Đà Nẵng, 2026
   - nam-phuoc.localhost  -> xã Nam Phước
   - duy-xuyen.localhost  -> xã Duy Xuyên
 
+Quy mô (so_thua, so_lessees, so_tai_san_muc_tieu, he_so_gia_dat, so_qd_*) lấy từ demo/data/<site>.json, mặc định
+60 thửa / 30 người thuê / 50 tài sản, để hai site khác nhau về số lượng chứ không chỉ khác tên thôn.
 Dữ liệu địa danh nằm ở demo/data/<site>.json (cờ verified=false: [CẦN KIỂM]).
 Họ tên, CCCD, SĐT, diện tích, giá trị tài sản là dữ liệu GIẢ sinh ngẫu nhiên
 với seed cố định, chạy lại cho cùng kết quả.
@@ -360,6 +362,32 @@ def _ensure_company_and_asset_masters(cfg: dict, csvc_email: str):
     return company, cat_to_item, team_name
 
 
+def _seed_sample_policy_version():
+    """P2-10: một phiên bản Legal Policy có hiệu lực từ 2027-03-01 để minh họa versioning (idempotent).
+
+    Giá trị giữ nguyên bằng bản 2026 nên không đổi hành vi nghiệp vụ; đây là DỮ LIỆU MẪU, không phải quy định
+    thật [CẦN KIỂM] khi có văn bản sửa đổi chính thức."""
+    code = "MAX_AUCTION_FEE_PCT"
+    if frappe.db.exists("PAAMS Legal Policy", {"policy_code": code, "effective_from": "2027-03-01"}):
+        return
+    current = frappe.db.get_value(
+        "PAAMS Legal Policy", {"policy_code": code, "effective_from": "2026-01-01"}, ["value", "data_type"], as_dict=True
+    )
+    if not current:
+        return
+    frappe.get_doc(
+        {
+            "doctype": "PAAMS Legal Policy",
+            "policy_code": code,
+            "value": current.value,
+            "data_type": current.data_type,
+            "legal_ref": "MẪU minh họa phiên bản có hiệu lực từ 01/03/2027 (không phải văn bản pháp luật) [CẦN KIỂM]",
+            "effective_from": "2027-03-01",
+            "is_active": 1,
+        }
+    ).insert(ignore_permissions=True)
+
+
 def run(site_key: str | None = None):
     """Idempotently seed a full, realistic dataset for the current site's xã across all 4 phases."""
     cfg = load_cfg(site_key)
@@ -404,7 +432,7 @@ def run(site_key: str | None = None):
     )
 
     # 2. Seed PAAMS Lessees
-    lessees_data = gen_people(cfg, N_LESSEES)
+    lessees_data = gen_people(cfg, int(cfg.get("so_lessees", N_LESSEES)))
     lessees: list[str] = []
     for ho_ten, cccd, sdt, dia_chi, loc, spouse in lessees_data:
         existing = frappe.db.get_value("PAAMS Lessee", {"cccd": cccd}, "name")
@@ -425,7 +453,8 @@ def run(site_key: str | None = None):
     land_weights = [6, 3, 1]
     parcels: list[str] = []
     n_thon = len(leaf_locs)
-    for idx in range(1, N_PARCELS + 1):
+    n_parcels = int(cfg.get("so_thua", N_PARCELS))
+    for idx in range(1, n_parcels + 1):
         to_bd = f"{prng.randint(1, 38):02d}"
         so_thua = f"{prng.randint(12, 489)}"
         loc = leaf_locs[(idx - 1) % n_thon]
@@ -447,7 +476,7 @@ def run(site_key: str | None = None):
             }
         ).insert(ignore_permissions=True)
         parcels.append(p.name)
-    assert len(parcels) == N_PARCELS, "parcel (to_ban_do, so_thua, dia_ban) collision; change seed"
+    assert len(parcels) == n_parcels, "parcel (to_ban_do, so_thua, dia_ban) collision; change seed"
 
     # Make 3 vacant parcels look idle > 120 days for scan_idle_land
     for idle_p in parcels[26:29]:
@@ -486,11 +515,16 @@ def run(site_key: str | None = None):
         sc.submit()
 
     # 5. Seed Price Tables & K Factors (Phase 2)
-    price_tables = []
+    # Bảng giá theo loại đất; Hệ số K theo (địa bàn, loại đất, năm) để phiên đấu giá chọn đúng cái khớp thửa (P2-1).
+    seed_year = int(str(today)[:4])
+    price_tables = {}
     for loai, gia in [("Đất trồng lúa", 65000), ("Đất nông nghiệp khác", 55000), ("Đất nuôi trồng thủy sản", 72000)]:
-        existing = frappe.db.get_value("PAAMS Land Price Table", {"loai_dat": loai, "effective_from": "2026-01-01"}, "name")
+        gia = round(gia * float(cfg.get("he_so_gia_dat", 1.0)), -2)
+        existing = frappe.db.get_value(
+            "PAAMS Land Price Table", {"loai_dat": loai, "effective_from": f"{seed_year}-01-01"}, "name"
+        )
         if existing:
-            price_tables.append(existing)
+            price_tables[loai] = existing
         else:
             pt = frappe.get_doc(
                 {
@@ -499,30 +533,33 @@ def run(site_key: str | None = None):
                     "khu_vuc_vi_tri": "Khu vực nông thôn - Vị trí 1",
                     "loai_dat": loai,
                     "don_gia_m2": gia,
-                    "effective_from": "2026-01-01",
-                    "so_quyet_dinh": "NQ-2026/HĐND-ĐN",
+                    "effective_from": f"{seed_year}-01-01",
+                    "so_quyet_dinh": cfg.get("so_qd_bang_gia", "NQ-2026/HĐND-ĐN"),
                 }
             ).insert(ignore_permissions=True)
-            price_tables.append(pt.name)
+            price_tables[loai] = pt.name
 
-    k_factors = []
+    k_factors = {}
     for idx, loc in enumerate(leaf_locs):
-        existing = frappe.db.get_value("PAAMS Land Price K Factor", {"dia_ban": loc, "nam_ap_dung": 2026}, "name")
-        if existing:
-            k_factors.append(existing)
-        else:
+        for loai in land_types:
+            existing = frappe.db.get_value(
+                "PAAMS Land Price K Factor", {"dia_ban": loc, "nam_ap_dung": seed_year, "loai_dat": loai}, "name"
+            )
+            if existing:
+                k_factors[(loc, loai)] = existing
+                continue
             kf = frappe.get_doc(
                 {
                     "doctype": "PAAMS Land Price K Factor",
-                    "nam_ap_dung": 2026,
+                    "nam_ap_dung": seed_year,
                     "dia_ban": loc,
-                    "loai_dat": "Đất trồng lúa",
+                    "loai_dat": loai,
                     "he_so_k": round(1.05 + idx * 0.05, 2),
-                    "effective_from": "2026-01-01",
-                    "so_quyet_dinh": "QĐ-01/2026/UBND-TP",
+                    "effective_from": f"{seed_year}-01-01",
+                    "so_quyet_dinh": cfg.get("so_qd_he_so_k", "QĐ-01/2026/UBND-TP"),
                 }
             ).insert(ignore_permissions=True)
-            k_factors.append(kf.name)
+            k_factors[(loc, loai)] = kf.name
 
     # 6. Seed 5 PAAMS Land Auctions (2 Thanh_Cong, 2 Khong_Thanh, 1 Bo_Coc)
     auction_specs = [
@@ -538,12 +575,13 @@ def run(site_key: str | None = None):
         if existing:
             auctions.append(existing)
             continue
+        p_loc, p_loai = frappe.db.get_value("PAAMS Land Parcel", p_name, ["dia_ban", "loai_dat"])
         auc = frappe.get_doc(
             {
                 "doctype": "PAAMS Land Auction",
                 "thua_dat": p_name,
-                "bang_gia": price_tables[0],
-                "he_so_k": k_factors[0],
+                "bang_gia": price_tables[p_loai],
+                "he_so_k": k_factors[(p_loc, p_loai)],
                 "gia_khoi_diem": gkd,
                 "thoi_han_thue_nam": term,
                 "chi_phi_dau_gia": fee,
@@ -809,7 +847,7 @@ def run(site_key: str | None = None):
         ("Bộ âm thanh hội trường", "Âm thanh", 24000000),
     ]
     erng = random.Random(f"{cfg['key']}-equip")
-    n_equip = max(10, N_EQUIPMENT_TARGET_TOTAL_ASSETS - len(infra_assets))
+    n_equip = max(10, int(cfg.get("so_tai_san_muc_tieu", N_EQUIPMENT_TARGET_TOTAL_ASSETS)) - len(infra_assets))
     equip_assets = []
     for idx in range(1, n_equip + 1):
         base_name, cat, val = equip_types[(idx - 1) % len(equip_types)]
@@ -982,6 +1020,7 @@ def run(site_key: str | None = None):
             }
         ).insert(ignore_permissions=True)
 
+    _seed_sample_policy_version()
     frappe.db.commit()
 
     # Kho tri thức pháp lý (RAG): không nạp thì chatbot từ chối mọi câu hỏi pháp lý

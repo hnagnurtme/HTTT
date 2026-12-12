@@ -220,6 +220,18 @@ class PAAMSLandLease(Document):
             )
         )
 
+    def before_submit(self):
+        # Tách nhiệm vụ: Cán bộ địa chính lập và trình ký; chỉ Lãnh đạo/Quản trị mới được duyệt (Submit) hợp đồng.
+        approvers = {"PAAMS Leader", "PAAMS Admin", "System Manager"}
+        if frappe.session.user != "Administrator" and not approvers.intersection(
+            frappe.get_roles(frappe.session.user)
+        ):
+            frappe.throw(
+                "Chỉ Lãnh đạo UBND hoặc Quản trị viên mới được duyệt ký hợp đồng. "
+                "Cán bộ địa chính vui lòng trình ký (chuyển sang 'Chờ duyệt ký').",
+                frappe.PermissionError,
+            )
+
     def on_submit(self):
         self._update_parcel_status("Leased")
 

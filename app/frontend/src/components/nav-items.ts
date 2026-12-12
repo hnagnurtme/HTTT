@@ -120,13 +120,15 @@ export const NAV_GROUPS: NavGroup[] = [
     label: 'Quản trị',
     icon: Settings,
     isPinned: true,
-    allowedRoles: ['PAAMS Admin', 'System Manager'],
+    // P2-6: Lãnh đạo xem Địa bàn, Chính sách pháp lý, Nhật ký kiểm toán ở chế độ chỉ đọc (quyền ghi do DocPerm/server quyết định);
+    // Tham số và Người dùng vẫn chỉ dành cho Admin.
+    allowedRoles: ['PAAMS Admin', 'PAAMS Leader', 'System Manager'],
     items: [
-      { key: '/locations', icon: Location, label: 'Danh mục Địa bàn' },
-      { key: '/settings', icon: Settings, label: 'Tham số & Chính sách' },
-      { key: '/legal-policies', icon: Rule, label: 'Chính sách pháp lý' },
-      { key: '/audit-logs', icon: Security, label: 'Nhật ký kiểm toán' },
-      { key: '/users', icon: UserMultiple, label: 'Người dùng & Phân quyền' },
+      { key: '/locations', icon: Location, label: 'Danh mục Địa bàn', allowedRoles: ['PAAMS Admin', 'PAAMS Leader', 'System Manager'] },
+      { key: '/settings', icon: Settings, label: 'Tham số & Chính sách', allowedRoles: ['PAAMS Admin', 'System Manager'] },
+      { key: '/legal-policies', icon: Rule, label: 'Chính sách pháp lý', allowedRoles: ['PAAMS Admin', 'PAAMS Leader', 'System Manager'] },
+      { key: '/audit-logs', icon: Security, label: 'Nhật ký kiểm toán', allowedRoles: ['PAAMS Admin', 'PAAMS Leader', 'System Manager'] },
+      { key: '/users', icon: UserMultiple, label: 'Người dùng & Phân quyền', allowedRoles: ['PAAMS Admin', 'System Manager'] },
     ],
   },
 ];

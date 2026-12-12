@@ -54,8 +54,17 @@ doc_events = {
     "Asset": {
         "validate": "paams.tai_san.hooks.validate_asset",
     },
+    "Asset Maintenance": {
+        "validate": "paams.tai_san.hooks.set_paams_location",
+    },
+    "Asset Movement": {
+        "validate": "paams.tai_san.hooks.set_paams_location",
+    },
     "Asset Maintenance Log": {
-        "validate": "paams.tai_san.hooks.validate_maintenance_log",
+        "validate": [
+            "paams.tai_san.hooks.set_paams_location",
+            "paams.tai_san.hooks.validate_maintenance_log",
+        ],
         "on_update": "paams.review.hooks.close_tasks_if_maintenance_done",
         "on_submit": "paams.review.hooks.close_tasks_if_maintenance_done",
         "on_cancel": "paams.review.hooks.close_tasks_if_maintenance_done",

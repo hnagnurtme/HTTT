@@ -1,6 +1,6 @@
 import frappe
 from frappe.model.document import Document
-from frappe.utils import add_months, cint, flt, nowdate
+from frappe.utils import add_months, cint, flt, getdate, nowdate
 from paams.paams_core.policy import get_value
 
 
@@ -8,6 +8,8 @@ class PAAMSLandAuction(Document):
     def validate(self):
         if self.thua_dat and not self.dia_ban:
             self.dia_ban = frappe.db.get_value("PAAMS Land Parcel", self.thua_dat, "dia_ban")
+
+        self._validate_price_basis()
 
         # Tự động tính giá khởi điểm từ Bảng giá đất × Hệ số K × Diện tích nếu chưa nhập tay
         if (not self.gia_khoi_diem or self.gia_khoi_diem <= 0) and self.bang_gia and self.he_so_k and self.thua_dat:
@@ -120,6 +122,53 @@ class PAAMSLandAuction(Document):
         else:
             self.failed_auction_count = prior_failed
             self.open_12m_window = 0
+
+    def _validate_price_basis(self):
+        """Bảng giá đất và Hệ số K phải đúng loại đất, địa bàn và năm của thửa đem đấu giá (P2-1)."""
+        if self.docstatus != 0 or not self.thua_dat or not (self.bang_gia or self.he_so_k):
+            return
+        parcel = frappe.db.get_value("PAAMS Land Parcel", self.thua_dat, ["dia_ban", "loai_dat"], as_dict=True)
+        if not parcel:
+            return
+        ref_date = getdate(self.ngay_to_chuc or nowdate())
+
+        if self.bang_gia:
+            pt = frappe.db.get_value(
+                "PAAMS Land Price Table",
+                self.bang_gia,
+                ["loai_dat", "effective_from", "effective_to"],
+                as_dict=True,
+            )
+            if pt:
+                if parcel.loai_dat and pt.loai_dat and pt.loai_dat != parcel.loai_dat:
+                    frappe.throw(
+                        f"Bảng giá {self.bang_gia} áp dụng cho '{pt.loai_dat}' nhưng thửa {self.thua_dat} là '{parcel.loai_dat}'."
+                    )
+                if (pt.effective_from and getdate(pt.effective_from) > ref_date) or (
+                    pt.effective_to and getdate(pt.effective_to) < ref_date
+                ):
+                    frappe.throw(f"Bảng giá {self.bang_gia} không có hiệu lực tại ngày {ref_date}.")
+
+        if self.he_so_k:
+            k = frappe.db.get_value(
+                "PAAMS Land Price K Factor",
+                self.he_so_k,
+                ["dia_ban", "nam_ap_dung", "loai_dat", "effective_from", "effective_to"],
+                as_dict=True,
+            )
+            if k:
+                if k.dia_ban and parcel.dia_ban and k.dia_ban != parcel.dia_ban:
+                    frappe.throw(
+                        f"Hệ số K {self.he_so_k} thuộc địa bàn '{k.dia_ban}' nhưng thửa {self.thua_dat} thuộc '{parcel.dia_ban}'."
+                    )
+                if k.nam_ap_dung and int(k.nam_ap_dung) != ref_date.year:
+                    frappe.throw(
+                        f"Hệ số K {self.he_so_k} áp dụng cho năm {k.nam_ap_dung}, không khớp năm {ref_date.year} của phiên đấu giá."
+                    )
+                if parcel.loai_dat and k.loai_dat and k.loai_dat != parcel.loai_dat:
+                    frappe.throw(
+                        f"Hệ số K {self.he_so_k} áp dụng cho '{k.loai_dat}' nhưng thửa {self.thua_dat} là '{parcel.loai_dat}'."
+                    )
 
     def on_submit(self):
         # Đồng bộ số lần ĐG không thành lên PAAMS Land Parcel

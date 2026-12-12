@@ -10,7 +10,7 @@ import {
   getDisplayOptionLabel,
   splitFieldLabelAndNote,
 } from '@/features/doctype/lib/labels-vi';
-import { parseSelectOptions, toPrimitiveString } from '@/features/doctype/lib/schema-helpers';
+import { parseSelectOptions, toDatetimeLocalValue, toPrimitiveString } from '@/features/doctype/lib/schema-helpers';
 import { GeoBoundaryEditor } from '@/shared/map';
 import { Badge, Button, Field, IconButton, Input, Select, Textarea } from '@/shared/ui';
 import type { FrappeDocField } from '@/types/frappe.types';
@@ -347,7 +347,7 @@ export function DocTypeFieldInput({
             <Input
               type={inputType}
               step={field.fieldtype === 'Int' ? '1' : 'any'}
-              value={stringVal}
+              value={field.fieldtype === 'Datetime' ? toDatetimeLocalValue(stringVal) : stringVal}
               onChange={(e) => rhf.onChange(e.target.value)}
               disabled={disabled}
             />
