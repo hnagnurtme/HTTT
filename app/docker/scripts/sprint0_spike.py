@@ -1,7 +1,7 @@
 """
 Sprint 0 Spike: Kiểm chứng ERPNext v15 (module Assets) + pgvector trên PostgreSQL 16.
 Chạy trong container backend:
-  bench --site xa-a.localhost console < /opt/paams-scripts/sprint0_spike.py
+  bench --site nam-phuoc.localhost console < /opt/paams-scripts/sprint0_spike.py
 Hoặc chạy trực tiếp bằng python trong env của bench.
 """
 
@@ -13,7 +13,7 @@ from frappe.utils import add_days, today
 
 
 def run_spike(site_name: str | None = None):
-    site = site_name or os.environ.get("SITE_NAME", "xa-a.localhost")
+    site = site_name or os.environ.get("SITE_NAME", "nam-phuoc.localhost")
     results = []
 
     def record(step: str, ok: bool, detail: str = ""):

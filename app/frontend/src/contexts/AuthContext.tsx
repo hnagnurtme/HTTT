@@ -128,7 +128,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const allLocations = locationId === ALL_LOCATIONS || !locationId;
-  const locationName = allLocations ? 'UBND Xã A (Toàn địa bàn)' : user?.locations.find((l) => l.id === locationId)?.name ?? locationId;
+  const locationName = allLocations ? 'Toàn địa bàn xã' : user?.locations.find((l) => l.id === locationId)?.name ?? locationId;
 
   return (
     <AuthContext.Provider

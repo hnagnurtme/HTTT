@@ -13,38 +13,53 @@ cd app/docker
 cp -n .env.example .env
 ```
 
-> Lưu ý port mặc định trong `.env` đã tránh xung đột với Postgres local trên `5432`:
-> - Giao diện PAAMS React (`paams-ui`, Vite HMR): `http://localhost:5174`
-> - Giao diện ERPNext gốc / Frappe Desk (`frontend` NGINX): `http://localhost:8080`
-> - PostgreSQL (`pgvector:pg16`): `127.0.0.1:5433`
-> - MariaDB (chế độ dự phòng): `127.0.0.1:3307`
+Stack chạy **1 bộ dịch vụ, 2 site** (mỗi site 1 database Postgres riêng), nginx chọn site theo `Host`:
+
+| Địa phương | ERPNext (Desk) | PAAMS UI |
+|---|---|---|
+| Xã Nam Phước, TP Đà Nẵng | http://nam-phuoc.localhost:8080 | http://localhost:5174 |
+| Xã Duy Xuyên, TP Đà Nẵng | http://duy-xuyen.localhost:8080 | http://localhost:5175 |
+
+> PostgreSQL (`pgvector:pg16`): `127.0.0.1:5433`. MariaDB (dự phòng): `127.0.0.1:3307`.
 
 ---
 
 ## 2. Chạy Sprint 0 — Phương án Mục tiêu (1 PostgreSQL 16 + pgvector)
 
-### Bước 2.1. Build image & khởi động toàn bộ stack
+### Bước 2.1. Build image & khởi động
 ```bash
 docker compose -f compose.yaml -f compose.postgres.yaml up -d --build
 ```
 
-Theo dõi container `configurator` hoàn tất và `backend`, `frontend` lên trạng thái `Up`:
-```bash
-docker compose -f compose.yaml -f compose.postgres.yaml ps
-```
-
-### Bước 2.2. Tạo site `xa-a.localhost`, cài ERPNext và bật `pgvector`
+### Bước 2.2. Tạo 2 site (ERPNext + paams + pgvector)
 ```bash
 docker compose -f compose.yaml -f compose.postgres.yaml exec backend bash /opt/paams-scripts/init-site.sh
 ```
+`init-site.sh` lặp qua biến `SITES` trong `.env`. Extension `vector` được cài sẵn vào `template1` (xem `scripts/init-pgvector.sql`) để database của site kế thừa. Nếu volume `pg-data` đã tạo trước khi có dòng này, chạy một lần: `docker compose ... exec db psql -U postgres -d template1 -c "CREATE EXTENSION IF NOT EXISTS vector;"`.
 
-### Bước 2.3. Chạy Sprint 0 Spike kiểm chứng ERPNext Assets + pgvector HNSW
+### Bước 2.3. Seed dữ liệu demo (idempotent, chạy cho từng site)
 ```bash
-docker compose -f compose.yaml -f compose.postgres.yaml exec backend \
+for s in nam-phuoc duy-xuyen; do
+  printf 'import paams.demo.seed as s\ns.run()\n' | \
+    docker compose -f compose.yaml -f compose.postgres.yaml exec -T backend bench --site $s.localhost console
+done
+```
+Mỗi site: ~60 thửa đất, 30 hộ thuê, 25 hợp đồng, 50 tài sản. Dữ liệu địa danh ở `app/paams/paams/demo/data/*.json` (thôn lấy từ Wikipedia, **chưa xác minh**: `[CẦN KIỂM]`). Họ tên, CCCD, SĐT, diện tích, giá trị là dữ liệu giả.
+
+Tài khoản mỗi site (mật khẩu `paams_user_123`; `Administrator` / `admin`):
+`diachinh@<site>.local`, `csvc@<site>.local`, `lanhdao@<site>.local`, `quantri@<site>.local` với `<site>` là `nam-phuoc` hoặc `duy-xuyen`.
+
+### Bước 2.4. Chạy Sprint 0 Spike (tuỳ chọn)
+```bash
+docker compose -f compose.yaml -f compose.postgres.yaml exec -e SITE_NAME=nam-phuoc.localhost backend \
   /home/frappe/frappe-bench/env/bin/python /opt/paams-scripts/sprint0_spike.py
 ```
 
-Nếu toàn bộ bước `1..10` đều `PASS`: giữ kiến trúc **1 PostgreSQL 16 + pgvector** và chuyển sang Sprint 1 (`bench new-app paams`).
+### Xóa sạch và dựng lại
+```bash
+docker compose -f compose.yaml -f compose.postgres.yaml down -v   # xóa MỌI volume của stack này
+```
+rồi lặp lại Bước 2.1 đến 2.3.
 
 ---
 
@@ -59,8 +74,6 @@ docker compose -f compose.yaml -f compose.postgres.yaml down -v
 # Khởi động stack Dự phòng (MariaDB cho ERPNext + pgvector riêng cho AI)
 docker compose -f compose.yaml -f compose.fallback.yaml up -d --build
 docker compose -f compose.yaml -f compose.fallback.yaml exec backend bash /opt/paams-scripts/init-site.sh
-docker compose -f compose.yaml -f compose.fallback.yaml exec backend \
-  /home/frappe/frappe-bench/env/bin/python /opt/paams-scripts/sprint0_spike.py
 ```
 
 ---
@@ -72,7 +85,7 @@ docker compose -f compose.yaml -f compose.fallback.yaml exec backend \
 docker compose -f compose.yaml -f compose.postgres.yaml logs -f backend queue-long scheduler
 
 # Mở bench console
-docker compose -f compose.yaml -f compose.postgres.yaml exec backend bench --site xa-a.localhost console
+docker compose -f compose.yaml -f compose.postgres.yaml exec backend bench --site nam-phuoc.localhost console
 
 # Dừng stack (giữ dữ liệu volume)
 docker compose -f compose.yaml -f compose.postgres.yaml down
