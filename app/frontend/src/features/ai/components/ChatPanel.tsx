@@ -29,7 +29,7 @@ function buildRoleSuggestions(
     out.push(`Tóm tắt tình trạng và số liệu liên quan của ${contextName}`);
   }
   if (isLand) {
-    out.push('Thửa THUA-00030 hiện có ai đang thuê và giá thuê bao nhiêu?');
+    out.push('Có bao nhiêu thửa đất công ích trên địa bàn tôi phụ trách?');
     out.push('Hợp đồng nào đang có kỳ thu tiền thuê quá hạn?');
     out.push('Đất công ích cho thuê tối đa mấy năm và đấu giá mấy người hợp lệ?');
   }
@@ -304,7 +304,13 @@ export function ChatPanel({
   const roleLabel =
     gatewayStatus?.user_scope?.primary_role_label ?? user?.primaryRole ?? 'Cán bộ PAAMS';
   const locList = gatewayStatus?.user_scope?.allowed_locations ?? user?.locations?.map((l) => l.name) ?? [];
-  const locLabel = locList.length > 0 ? locList.join(', ') : 'Toàn địa bàn được cấp quyền';
+  const locFull = locList.length > 0 ? locList.join(', ') : 'Toàn địa bàn được cấp quyền';
+  // Danh sách thôn dài làm tràn khung: chỉ hiện vài tên đầu, đủ danh sách nằm ở tooltip
+  const LOC_PREVIEW = 3;
+  const locLabel =
+    locList.length > LOC_PREVIEW
+      ? `${locList.slice(0, LOC_PREVIEW).join(', ')} và ${locList.length - LOC_PREVIEW} thôn khác`
+      : locFull;
 
   const suggestions = buildRoleSuggestions(user?.roles ?? [], contextDoctype, contextName);
 
@@ -390,10 +396,12 @@ export function ChatPanel({
             <Security className="size-3" aria-hidden />
             {`Vai trò: ${roleLabel}`}
           </Badge>
-          <Badge tone="neutral" variant="label">
-            <Location className="size-3" aria-hidden />
-            {`Địa bàn: ${locLabel}`}
-          </Badge>
+          <span title={locFull} className="max-w-full min-w-0">
+            <Badge tone="neutral" variant="label">
+              <Location className="size-3 shrink-0" aria-hidden />
+              <span className="truncate">{`Địa bàn: ${locLabel}`}</span>
+            </Badge>
+          </span>
         </div>
         <span className="inline-flex items-center gap-1 text-muted-foreground">
           <Locked className="size-3" aria-hidden />

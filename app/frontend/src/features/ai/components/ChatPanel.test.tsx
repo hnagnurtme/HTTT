@@ -50,7 +50,7 @@ describe('ChatPanel role-scoped UI', () => {
     renderPanel(<ChatPanel sessionId={null} />);
 
     expect(screen.getByText(/Công trình nào đang xuống cấp nghiêm trọng/)).toBeTruthy();
-    expect(screen.queryByText(/THUA-00030/)).toBeNull();
+    expect(screen.queryByText(/Có bao nhiêu thửa đất công ích/)).toBeNull();
   });
 
   it('renders Access_Denied alert properly when guard blocks request', async () => {
@@ -83,7 +83,7 @@ describe('ChatPanel role-scoped UI', () => {
 
     renderPanel(<ChatPanel sessionId={null} />);
 
-    expect(screen.getByText(/THUA-00030/)).toBeTruthy();
+    expect(screen.getByText(/Có bao nhiêu thửa đất công ích/)).toBeTruthy();
     const input = screen.getByPlaceholderText(/Nhập câu hỏi/);
     fireEvent.change(input, { target: { value: 'Thôn 2 ai thuê?' } });
     fireEvent.click(screen.getByRole('button', { name: 'Gửi' }));

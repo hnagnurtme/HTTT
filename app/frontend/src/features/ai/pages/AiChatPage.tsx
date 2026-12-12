@@ -28,7 +28,7 @@ export default function AiChatPage() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4 lg:h-[calc(100dvh-9.5rem)]">
       <PageHeader
         description="Hỏi đáp dữ liệu thời gian thực trong DB và khung pháp lý 2026 theo đúng phân quyền vai trò và địa bàn."
         actions={
@@ -41,10 +41,10 @@ export default function AiChatPage() {
 
       <GatewayStatusBar />
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <Card className="lg:col-span-4 xl:col-span-3">
+      <div className="grid min-h-0 grid-cols-1 gap-4 lg:flex-1 lg:grid-cols-12 lg:grid-rows-1">
+        <Card className="flex min-h-0 flex-col lg:col-span-4 xl:col-span-3">
           <CardHeader title="Lịch sử hỏi đáp" />
-          <CardBody className="space-y-1.5 p-2.5">
+          <CardBody className="min-h-0 flex-1 space-y-1.5 overflow-y-auto p-2.5">
             {sessions.length === 0 ? (
               <div className="px-2 py-6 text-center text-caption text-muted-foreground">
                 Chưa có phiên hỏi đáp nào. Hãy đặt câu hỏi đầu tiên.
@@ -81,8 +81,8 @@ export default function AiChatPage() {
           </CardBody>
         </Card>
 
-        <Card className="lg:col-span-8 xl:col-span-9">
-          <CardBody className="flex min-h-96 flex-col p-4">
+        <Card className="flex min-h-0 flex-col lg:col-span-8 xl:col-span-9">
+          <CardBody className="flex min-h-96 flex-1 flex-col p-4 lg:min-h-0">
             <ChatPanel
               key={activeSessionId ?? 'new-session'}
               sessionId={activeSessionId}
