@@ -1,0 +1,107 @@
+PAAMS
+Toàn địa bàn xã
+Tổng quan
+Quỹ đất 5%
+Hồ sơ thửa đất 5%
+Biến động hiện trạng
+Người thuê đất
+Hợp đồng cho thuê
+Biên bản bàn giao
+Đấu giá & Định giá
+Bảng giá đất
+Hệ số giá K
+Xác minh nguồn gốc
+Kiểm tra đất lúa
+Thu hồi & Bồi thường
+Xử phạt VPHC
+Tài sản công
+Hạ tầng công cộng
+Đánh giá xuống cấp
+Thiết bị & Tem QR
+Điều chuyển thiết bị
+Kế hoạch bảo trì
+Đợt bảo trì & Sự cố
+Báo cáo sự cố
+Rà soát & AI
+Việc cần xử lý
+Kiểm kê định kỳ
+Trợ lý hỏi đáp AI
+AI Agent nhắc việc
+Dấu vết AI (Footprint)
+Tài liệu số hóa
+Quản trị
+Danh mục Địa bàn
+Tham số & Chính sách
+Chính sách pháp lý
+Nhật ký kiểm toán
+Người dùng & Phân quyền
+Thu gọn thanh bên
+Người dùng & Phân quyền
+Hỗ trợ
+Q
+Quản trị viên PAAMS
+
+Quản trị tài khoản cán bộ, vai trò PAAMS và trạng thái kích hoạt.
+
+DocType: User
+Tạo mới
+HỌ VÀ TÊN	EMAIL ĐĂNG NHẬP	ĐANG KÍCH HOẠT	LOẠI TÀI KHOẢN	THAO TÁC
+
+PAAMS AI Agent
+paams-ai@nam-phuoc.local
+	
+paams-ai@nam-phuoc.local
+	
+Có
+	
+Website User
+	
+
+
+Quản trị viên PAAMS
+quantri@nam-phuoc.local
+	
+quantri@nam-phuoc.local
+	
+Có
+	
+System User
+	
+
+
+Chủ tịch UBND Xã Nam Phước
+lanhdao@nam-phuoc.local
+	
+lanhdao@nam-phuoc.local
+	
+Có
+	
+System User
+	
+
+
+Cán bộ CSVC
+csvc@nam-phuoc.local
+	
+csvc@nam-phuoc.local
+	
+Có
+	
+System User
+	
+
+
+Cán bộ Địa chính
+diachinh@nam-phuoc.local
+	
+diachinh@nam-phuoc.local
+	
+Có
+	
+System User
+	
+1–5 trong 5 mục
+Số dòng
+20
+1
+Hỏi đáp AI PAAMS

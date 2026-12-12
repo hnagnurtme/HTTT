@@ -1,0 +1,143 @@
+PAAMS
+Toàn địa bàn xã
+Tổng quan
+Quỹ đất 5%
+Hồ sơ thửa đất 5%
+Biến động hiện trạng
+Người thuê đất
+Hợp đồng cho thuê
+Biên bản bàn giao
+Đấu giá & Định giá
+Bảng giá đất
+Hệ số giá K
+Xác minh nguồn gốc
+Kiểm tra đất lúa
+Thu hồi & Bồi thường
+Xử phạt VPHC
+Tài sản công
+Hạ tầng công cộng
+Đánh giá xuống cấp
+Thiết bị & Tem QR
+Điều chuyển thiết bị
+Kế hoạch bảo trì
+Đợt bảo trì & Sự cố
+Báo cáo sự cố
+Rà soát & AI
+Việc cần xử lý
+Kiểm kê định kỳ
+Trợ lý hỏi đáp AI
+AI Agent nhắc việc
+Dấu vết AI (Footprint)
+Tài liệu số hóa
+Thu gọn thanh bên
+Danh mục Địa bàn
+Hỗ trợ
+C
+Chủ tịch UBND Xã Nam Phước
+
+Quản lý cây Địa bàn (Tỉnh/TP → Xã/Phường/Đặc khu → Thôn/Khu vực), đồng bộ đơn vị hành chính 2 cấp mới và vẽ ranh giới trên bản đồ.
+
+Danh sách
+Bản đồ ranh giới
+Đồng bộ hành chính VN
+Thêm địa bàn
+Tổng số địa bàn
+18
+1 đơn vị nhóm · 17 thôn/khu vực
+Đã vẽ ranh giới
+18
+Đạt 100% tổng địa bàn
+Chưa có ranh giới
+0
+Bấm vào từng địa bàn để vẽ đường bao Polygon
+TÊN ĐỊA BÀN	THUỘC ĐỊA BÀN CHA	PHÂN CẤP	RANH GIỚI BẢN ĐỒ	THAO TÁC
+Thôn Xuyên Tây	
+UBND Xã Nam Phước
+	Địa bàn lá (Thôn / Khu vực)	
+Đã vẽ · 1.301.419,9 m²	
+
+Thôn Xuyên Đông	
+UBND Xã Nam Phước
+	Địa bàn lá (Thôn / Khu vực)	
+Đã vẽ · 1.450.938 m²	
+
+Thôn Vĩnh Nam	
+UBND Xã Nam Phước
+	Địa bàn lá (Thôn / Khu vực)	
+Đã vẽ · 1.341.542,5 m²	
+
+Thôn Triều Châu	
+UBND Xã Nam Phước
+	Địa bàn lá (Thôn / Khu vực)	
+Đã vẽ · 1.373.610,6 m²	
+
+Thôn Trà Đông	
+UBND Xã Nam Phước
+	Địa bàn lá (Thôn / Khu vực)	
+Đã vẽ · 1.459.171,7 m²	
+
+Thôn Phước Xuyên	
+UBND Xã Nam Phước
+	Địa bàn lá (Thôn / Khu vực)	
+Đã vẽ · 1.375.814,4 m²	
+
+Thôn Mỹ Xuyên	
+UBND Xã Nam Phước
+	Địa bàn lá (Thôn / Khu vực)	
+Đã vẽ · 1.405.540,9 m²	
+
+Thôn Mỹ Hòa	
+UBND Xã Nam Phước
+	Địa bàn lá (Thôn / Khu vực)	
+Đã vẽ · 1.468.125,7 m²	
+
+Thôn Long Xuyên 2	
+UBND Xã Nam Phước
+	Địa bàn lá (Thôn / Khu vực)	
+Đã vẽ · 1.449.217,3 m²	
+
+Thôn Long Xuyên 1	
+UBND Xã Nam Phước
+	Địa bàn lá (Thôn / Khu vực)	
+Đã vẽ · 1.345.677 m²	
+
+Thôn Lang Châu	
+UBND Xã Nam Phước
+	Địa bàn lá (Thôn / Khu vực)	
+Đã vẽ · 1.385.545,5 m²	
+
+Thôn Hà Nam	
+UBND Xã Nam Phước
+	Địa bàn lá (Thôn / Khu vực)	
+Đã vẽ · 1.463.392,4 m²	
+
+Thôn Duy Vinh	
+UBND Xã Nam Phước
+	Địa bàn lá (Thôn / Khu vực)	
+Đã vẽ · 1.457.901,5 m²	
+
+Thôn Duy Phước	
+UBND Xã Nam Phước
+	Địa bàn lá (Thôn / Khu vực)	
+Đã vẽ · 1.430.102,5 m²	
+
+Thôn Châu Hiệp	
+UBND Xã Nam Phước
+	Địa bàn lá (Thôn / Khu vực)	
+Đã vẽ · 1.457.890,5 m²	
+
+Thôn Câu Lâu	
+UBND Xã Nam Phước
+	Địa bàn lá (Thôn / Khu vực)	
+Đã vẽ · 1.362.253,3 m²	
+
+Thôn Bình An	
+UBND Xã Nam Phước
+	Địa bàn lá (Thôn / Khu vực)	
+Đã vẽ · 1.433.294,5 m²	
+
+UBND Xã Nam Phước	
+Cấp gốc
+	Nhóm / Đơn vị hành chính	
+Đã vẽ · 31.446.780 m²	
+Hỏi đáp AI PAAMS

@@ -1,0 +1,68 @@
+PAAMS
+Thôn Hà Nam
+Tổng quan
+Tài sản công
+Hạ tầng công cộng
+Đánh giá xuống cấp
+Thiết bị & Tem QR
+Điều chuyển thiết bị
+Kế hoạch bảo trì
+Đợt bảo trì & Sự cố
+Báo cáo sự cố
+Rà soát & AI
+Việc cần xử lý
+Kiểm kê định kỳ
+Trợ lý hỏi đáp AI
+AI Agent nhắc việc
+Tài liệu số hóa
+Thu gọn thanh bên
+Tổng quan
+Hỗ trợ
+C
+Cán bộ CSVC
+
+Xin chào Cán bộ CSVC · Phạm vi điều hành: Thôn Hà Nam
+
+Việc cần xử lý (0)
+Bản nhắc AI
+Không tải được số liệu điều hành
+User csvc@nam-phuoc.local does not have doctype access via role permission for document PAAMS Land Lease
+Quỹ đất công ích 5%
+0 thửa
+0 m² còn quỹ · 0 HĐ hiệu lực
+Thu tiền thuê đất (NSNN)
+0 đ
+Tỷ lệ thu đạt 0%
+Hạ tầng & Bảo trì công cộng
+0 tài sản
+0 công trình · 0 thiết bị
+Cảnh báo & Rà soát tự động
+0
+0 đợt kiểm kê đang mở
+Tổng diện tích quỹ 5%
+0 m²
+Thửa lấn chiếm / chưa trả
+0 thửa
+Công nợ thuê quá hạn
+0 đ
+Chi phí bảo trì đã chi
+0 đ
+VPHC chuyển UBND Tỉnh
+0 / 0 hồ sơ
+Sự cố tài sản đang mở
+0 sự cố
+Phân bổ quỹ đất 5% theo địa bàn (Thôn / Tổ)
+Chưa có dữ liệu trong khoảng này
+Tiến độ thu tiền thuê đất (NSNN)
+Chưa có dữ liệu trong khoảng này
+Phân nhóm hạn hợp đồng thuê đất (Mốc 90 / 60 / 30 ngày)
+Tình trạng hạ tầng & Bảo trì định kỳ
+Chưa có dữ liệu trong khoảng này
+Hàng đợi việc rà soát ưu tiên cần xử lý ngay
+Không có việc rà soát tồn đọng trong địa bàn Thôn Hà Nam.
+Kiểm kê định kỳ & AI Agent
+TIẾN ĐỘ ĐỢT KIỂM KÊ GẦN NHẤT
+Chưa có đợt kiểm kê nào.
+BẢN NHẮC AI AGENT MỚI NHẤT
+Chưa có bản nhắc AI nào.
+Hỏi đáp AI PAAMS

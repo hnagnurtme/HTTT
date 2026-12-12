@@ -1,0 +1,159 @@
+PAAMS
+Toàn địa bàn xã
+Tổng quan
+Quỹ đất 5%
+Hồ sơ thửa đất 5%
+Biến động hiện trạng
+Người thuê đất
+Hợp đồng cho thuê
+Biên bản bàn giao
+Đấu giá & Định giá
+Bảng giá đất
+Hệ số giá K
+Xác minh nguồn gốc
+Kiểm tra đất lúa
+Thu hồi & Bồi thường
+Xử phạt VPHC
+Tài sản công
+Hạ tầng công cộng
+Đánh giá xuống cấp
+Thiết bị & Tem QR
+Điều chuyển thiết bị
+Kế hoạch bảo trì
+Đợt bảo trì & Sự cố
+Báo cáo sự cố
+Rà soát & AI
+Việc cần xử lý
+Kiểm kê định kỳ
+Trợ lý hỏi đáp AI
+AI Agent nhắc việc
+Dấu vết AI (Footprint)
+Tài liệu số hóa
+Thu gọn thanh bên
+Tổng quan
+Hỗ trợ
+C
+Chủ tịch UBND Xã Nam Phước
+
+Xin chào Chủ tịch UBND Xã Nam Phước · Phạm vi điều hành: Toàn địa bàn xã
+
+Việc cần xử lý (53)
+Bản nhắc AI
+Quỹ đất công ích 5%
+60 thửa
+6.63 ha còn quỹ · 21 HĐ hiệu lực
+Thu tiền thuê đất (NSNN)
+217.4 tr
+Đạt 54.6% · Quá hạn 18.1 tr
+Hạ tầng & Bảo trì công cộng
+50 tài sản
+4 xuống cấp nặng · 6 bảo trì trễ hạn
+Cảnh báo & Rà soát tự động
+53
+15 việc khẩn cấp / quá hạn cần xử lý
+Tổng diện tích quỹ 5%
+6.80 ha
+Thửa lấn chiếm / chưa trả
+5 thửa
+Công nợ thuê quá hạn
+18.1 tr
+Chi phí bảo trì đã chi
+30.0 tr
+VPHC chuyển UBND Tỉnh
+1 / 4 hồ sơ
+Sự cố tài sản đang mở
+5 sự cố
+Phân bổ quỹ đất 5% theo địa bàn (Thôn / Tổ)
+Tiến độ thu tiền thuê đất (NSNN)
+54.6%
+Tỷ lệ đã thu
+Đã nộp NSNN
+217
+Chờ nộp
+162
+Quá hạn nộp
+18
+Miễn / Giảm
+12
+Phân nhóm hạn hợp đồng thuê đất (Mốc 90 / 60 / 30 ngày)
+Tình trạng hạ tầng & Bảo trì định kỳ
+13 CT
+6 đợt trễ hạn
+Tốt
+5
+Xuống cấp nhẹ
+4
+Xuống cấp nghiêm trọng
+4
+Hàng đợi việc rà soát ưu tiên cần xử lý ngay
+Cảnh báo
+Mốc điều chỉnh CPI 5 năm
+HD-2026-0022
+
+Hợp đồng HD-2026-0022 đã đạt tháng thứ 59 (mốc 2026-10-07) — cần rà soát điều chỉnh đơn giá theo CPI chu kỳ 5 năm (Đ.32 NĐ 103/2024).
+
+Hạn: 2026-10-07
+Thôn Duy Vinh
+Cảnh báo
+Mốc điều chỉnh CPI 5 năm
+HD-2026-0021
+
+Hợp đồng HD-2026-0021 đã đạt tháng thứ 59 (mốc 2026-10-07) — cần rà soát điều chỉnh đơn giá theo CPI chu kỳ 5 năm (Đ.32 NĐ 103/2024).
+
+Hạn: 2026-10-07
+Thôn Duy Phước
+Cảnh báo
+Mốc điều chỉnh CPI 5 năm
+HD-2026-0023
+
+Hợp đồng HD-2026-0023 đã đạt tháng thứ 59 (mốc 2026-10-07) — cần rà soát điều chỉnh đơn giá theo CPI chu kỳ 5 năm (Đ.32 NĐ 103/2024).
+
+Hạn: 2026-10-07
+Thôn Hà Nam
+Quá hạn
+Rà soát hạn hợp đồng
+HD-2026-0001
+
+Hợp đồng HD-2026-0001 đã quá hạn 40 ngày.
+
+Hạn: 2026-11-02
+Thôn Bình An
+Quá hạn
+Rà soát hạn hợp đồng
+HD-2026-0002
+
+Hợp đồng HD-2026-0002 đã quá hạn 25 ngày.
+
+Hạn: 2026-11-17
+Thôn Câu Lâu
+Quá hạn
+Rà soát hạn hợp đồng
+HD-2026-0003
+
+Hợp đồng HD-2026-0003 đã quá hạn 14 ngày.
+
+Hạn: 2026-11-28
+Thôn Châu Hiệp
+Kiểm kê định kỳ & AI Agent
+TIẾN ĐỘ ĐỢT KIỂM KÊ GẦN NHẤT
+2026-Q4 · Thôn Triều Châu
+0%
+Đang rà soát
+Khớp toàn bộ
+2026-Q4 · Thôn Trà Đông
+0%
+Đang rà soát
+Khớp toàn bộ
+2026-Q4 · Thôn Phước Xuyên
+0%
+Đang rà soát
+Khớp toàn bộ
+2026-Q4 · Thôn Vĩnh Nam
+0%
+Đang rà soát
+Khớp toàn bộ
+BẢN NHẮC AI AGENT MỚI NHẤT
+AI-2026-00012 (2026-12-12)
+Nguồn: AI Gateway · 8 tài liệu số
+Xem
+Hỏi đáp AI PAAMS

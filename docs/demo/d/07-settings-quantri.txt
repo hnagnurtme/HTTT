@@ -1,0 +1,80 @@
+PAAMS
+Toàn địa bàn xã
+Tổng quan
+Quỹ đất 5%
+Hồ sơ thửa đất 5%
+Biến động hiện trạng
+Người thuê đất
+Hợp đồng cho thuê
+Biên bản bàn giao
+Đấu giá & Định giá
+Bảng giá đất
+Hệ số giá K
+Xác minh nguồn gốc
+Kiểm tra đất lúa
+Thu hồi & Bồi thường
+Xử phạt VPHC
+Tài sản công
+Hạ tầng công cộng
+Đánh giá xuống cấp
+Thiết bị & Tem QR
+Điều chuyển thiết bị
+Kế hoạch bảo trì
+Đợt bảo trì & Sự cố
+Báo cáo sự cố
+Rà soát & AI
+Việc cần xử lý
+Kiểm kê định kỳ
+Trợ lý hỏi đáp AI
+AI Agent nhắc việc
+Dấu vết AI (Footprint)
+Tài liệu số hóa
+Quản trị
+Danh mục Địa bàn
+Tham số & Chính sách
+Chính sách pháp lý
+Nhật ký kiểm toán
+Người dùng & Phân quyền
+Thu gọn thanh bên
+Tham số & Chính sách
+Hỗ trợ
+Q
+Quản trị viên PAAMS
+
+Cấu hình các ngưỡng rà soát hợp đồng, bảo trì, kiểm kê định kỳ và AI Gateway.
+
+Lưu cấu hình
+Chế độ: On-Premise Local
+Gateway sẵn sàng
+T1: qwen3:1.7b (Đang chạy)
+T2: qwen2.5:1.5b (Dự phòng)
+Cấu hình Quỹ đất 5%
+Mốc thông báo hết hạn HĐ (ngày)*
+Mốc cảnh báo hết hạn HĐ (ngày)*
+Mốc khẩn cấp hết hạn HĐ (ngày)*
+Cảnh báo đất trống chưa đấu giá (ngày)*
+Mốc nhắc điều chỉnh CPI*
+Cấu hình Tài sản công & Bảo trì
+Nhắc lịch bảo trì trước (ngày)*
+Ngưỡng kế hoạch bảo trì lớn*
+Cấu hình Kiểm kê định kỳ
+Chu kỳ kiểm kê*
+Theo quý
+Theo quý
+Theo năm
+Ngày kích hoạt kiểm kê trong kỳ*
+Cấu hình AI Agent & Gateway
+Bật AI Chatbot hỏi đáp nội bộ
+Chế độ vận hành AI
+On-Premise Local (Ollama)
+— Không chọn —
+Cloud Hybrid (Gemini + Groq)
+On-Premise Local (Ollama)
+Model AI Local
+Timeout AI Gateway (giây)*
+Tên Model LLM
+Địa chỉ AI Gateway
+Model Embedding
+Ngưỡng tin cậy tối thiểu RAG
+Số lượt hội thoại nhớ ngữ cảnh
+Hỏi đáp AI PAAMS
