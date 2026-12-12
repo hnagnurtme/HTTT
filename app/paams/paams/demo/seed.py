@@ -983,6 +983,17 @@ def run(site_key: str | None = None):
         ).insert(ignore_permissions=True)
 
     frappe.db.commit()
+
+    # Kho tri thức pháp lý (RAG): không nạp thì chatbot từ chối mọi câu hỏi pháp lý
+    try:
+        from paams.ai.rag import ingest_legal_corpus
+
+        rag = ingest_legal_corpus()
+        frappe.db.commit()
+        print(f"[RAG] {rag}")
+    except Exception as exc:  # gateway/embedding lỗi không được làm hỏng seed
+        print(f"[RAG] bỏ qua nạp kho pháp lý: {type(exc).__name__}: {exc}")
+
     print(
         f"[FULL DEMO SEED OK] Parcels={len(parcels)}, Lessees={len(lessees)}, Leases={len(leases)}, "
         f"Auctions={len(auctions)}, Infra={len(infra_assets)}, Equipment={len(equip_assets)}"
