@@ -21,6 +21,8 @@ from schemas import (
 )
 
 logging.basicConfig(level=logging.INFO)
+LOCAL_EVIDENCE_MAX_BLOCKS = int(os.getenv("PAAMS_LOCAL_EVIDENCE_MAX_BLOCKS", "4"))
+LOCAL_EVIDENCE_MAX_CHARS = int(os.getenv("PAAMS_LOCAL_EVIDENCE_MAX_CHARS", "1500"))
 logger = logging.getLogger("paams-ai-gateway")
 
 app = FastAPI(title="PAAMS AI Gateway", version="2.0.0")
@@ -190,6 +192,12 @@ def synthesize_answer(req: SynthesizeRequest, x_paams_token: str | None = Header
         )
 
     evidence_payload = [_mask(json.dumps(b.model_dump(), ensure_ascii=False)) for b in req.evidence_blocks]
+    if req.deployment_mode == "on_premise":
+        # Model cục bộ nhỏ chạy chậm theo độ dài prompt: giữ vài khối đầu, cắt mỗi khối (backend vẫn kiểm số liệu trên bằng chứng đầy đủ)
+        evidence_payload = [
+            e if len(e) <= LOCAL_EVIDENCE_MAX_CHARS else e[:LOCAL_EVIDENCE_MAX_CHARS] + "…[đã cắt]"
+            for e in evidence_payload[:LOCAL_EVIDENCE_MAX_BLOCKS]
+        ]
     system_prompt = (
         "Bạn là Trợ lý PAAMS chuyên về Quản lý Đất công ích 5% & Tài sản công cấp Xã/Phường.\n"
         "QUY TẮC CHỐNG BỊA SỐ LIỆU (BẮT BUỘC 100%):\n"
@@ -198,7 +206,7 @@ def synthesize_answer(req: SynthesizeRequest, x_paams_token: str | None = Header
         "3. Mọi khẳng định quan trọng BẮT BUỘC gắn thẻ trích dẫn đúng dạng [E1], [E2]... và liệt kê ID đã dùng vào used_evidence_ids.\n"
         "4. Giữ nguyên các token [PII_x], [CCCD_x], [PHONE_x] đúng nguyên văn, KHÔNG sửa đổi token.\n"
         "5. Nếu evidence_blocks không đủ để trả lời câu hỏi, đặt cannot_answer=true.\n"
-        "6. Trình bày ngắn gọn, rõ ràng bằng tiếng Việt dạng Markdown (gạch đầu dòng rõ số liệu). Trả về đúng JSON schema."
+        "6. Trình bày ngắn gọn, rõ ràng bằng tiếng Việt dạng Markdown (gạch đầu dòng rõ số liệu), tối đa khoảng 150 từ. Trả về đúng JSON schema."
     )
     user_prompt = (
         f"Câu hỏi: {masked_q}\n"

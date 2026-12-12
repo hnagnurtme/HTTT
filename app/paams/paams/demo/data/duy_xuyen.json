@@ -1,0 +1,24 @@
+{
+  "key": "duy-xuyen",
+  "site": "duy-xuyen.localhost",
+  "ten_xa": "Duy Xuyên",
+  "ten_ubnd": "UBND Xã Duy Xuyên",
+  "abbr": "DX",
+  "center": {"lat": 15.804368, "lon": 108.257931},
+  "verified": false,
+  "nguon": [
+    "https://vi.wikipedia.org/wiki/Duy_Xuy%C3%AAn_(x%C3%A3) (13 thôn hiện hành 2026, tọa độ, mã 20623) [CẦN KIỂM]",
+    "NQ 1659/NQ-UBTVQH15: xã lập từ Duy Trung + Duy Sơn + Duy Trinh [CẦN KIỂM]",
+    "Công trình công cộng bên dưới là DỮ LIỆU MẪU, chưa có nguồn xác minh"
+  ],
+  "thon": [
+    "An Hòa", "An Thành", "Chiêm Sơn", "Chiêm Sơn Đông", "Đông Yên", "Hòa Lâm",
+    "Kiệu Châu", "Phú Bông", "Phú Lộc", "Phú Nham Đông", "Trà Châu", "Trà Kiệu Tây", "Trung Đông"
+  ],
+  "cong_trinh": [
+    {"ten": "Trường Mầm non xã Duy Xuyên (điểm thôn An Hòa)", "loai": "Trường mầm non", "thon": "An Hòa", "dien_tich": 580, "phong": 10, "nam": 2015, "xuong_cap": "Xuống cấp nhẹ", "gia": 3800000000},
+    {"ten": "Trường Tiểu học xã Duy Xuyên (điểm thôn Đông Yên)", "loai": "Trường tiểu học", "thon": "Đông Yên", "dien_tich": 960, "phong": 16, "nam": 2011, "xuong_cap": "Tốt", "gia": 6300000000},
+    {"ten": "Trạm Y tế xã Duy Xuyên", "loai": "Trạm y tế", "thon": "An Hòa", "dien_tich": 400, "phong": 9, "nam": 2013, "xuong_cap": "Xuống cấp nghiêm trọng", "gia": 3300000000}
+  ],
+  "so_thon_co_nha_van_hoa": 8
+}

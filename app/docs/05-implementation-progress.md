@@ -1,6 +1,6 @@
 # 05. Kế hoạch Triển khai & Theo dõi Tiến độ (`Implementation Tracker`)
 
-> Tài liệu này ghi lại kế hoạch triển khai chi tiết từng Sprint cho dự án **PAAMS** trong `app/` và đánh dấu trạng thái hoàn thành (`[x]`) sau mỗi lượt implement & kiểm thử trực tiếp trên `xa-a.localhost`.
+> Tài liệu này ghi lại kế hoạch triển khai chi tiết từng Sprint cho dự án **PAAMS** trong `app/` và đánh dấu trạng thái hoàn thành (`[x]`) sau mỗi lượt implement & kiểm thử trực tiếp trên `nam-phuoc.localhost`.
 
 ---
 
@@ -8,12 +8,12 @@
 
 - [x] **Sprint 0 — Spike PostgreSQL 16 + pgvector & Hạ tầng Docker + Frontend UI Shell**
   - [x] Docker Compose (`compose.yaml`, `compose.postgres.yaml`) với PostgreSQL 16 + pgvector, Frappe/ERPNext `v15.128.0`, Redis, Vite React UI (`paams-ui`).
-  - [x] Khởi tạo site `xa-a.localhost` (`init-site.sh`) & kiểm chứng ERPNext Assets + `pgvector` HNSW (`sprint0_spike.py`).
+  - [x] Khởi tạo site `nam-phuoc.localhost` (`init-site.sh`) & kiểm chứng ERPNext Assets + `pgvector` HNSW (`sprint0_spike.py`).
   - [x] Port UI kit, design tokens, `LoginPage`, `AuthContext`, `DocTypeListPage` (Metadata-Driven Engine) cho `Asset`, `Asset Maintenance`, `Asset Maintenance Log`.
 
 - [x] **Sprint 1 — Khởi tạo app `paams`, tích hợp Docker & Nền tảng (`paams_core`, `review`)**
   - [x] 1.1 Khởi tạo cấu trúc Frappe app `app/paams/` với 5 modules (`Dat Cong Ich` / `dat_cong_ich`, `Tai San` / `tai_san`, `Review` / `review`, `AI` / `ai`, `PAAMS Core` / `paams_core`).
-  - [x] 1.2 Cập nhật `app/docker/Dockerfile`, `app/docker/compose.yaml` (`build.context: ..` + bind-mount dev `../paams`), `init-site.sh` và cài `paams` lên `xa-a.localhost`.
+  - [x] 1.2 Cập nhật `app/docker/Dockerfile`, `app/docker/compose.yaml` (`build.context: ..` + bind-mount dev `../paams`), `init-site.sh` và cài `paams` lên `nam-phuoc.localhost`.
   - [x] 1.3 Chuyển 5 Role (`PAAMS Land Officer`, `PAAMS Asset Officer`, `PAAMS Leader`, `PAAMS Admin`, `PAAMS AI`), permissions (`Location`, `Asset`, `Asset Maintenance`, `Asset Maintenance Log`, master data) và Custom Fields vào `paams` (`fixtures` + `paams.paams_core.setup.install`), giữ `seed_roles.py` cho dữ liệu demo (Locations, Users).
   - [x] 1.4 Tạo DocType `PAAMS Settings` (Single) với đầy đủ tham số vận hành mặc định.
   - [x] 1.5 Tạo DocType `PAAMS Review Task` (với `dedup_key` unique) và helper `paams.review.common.create_task` + unit tests (`bench run-tests --app paams --skip-test-records`).
@@ -48,7 +48,7 @@
   - [x] 6.1 Tạo Child Table `PAAMS Document Link` và DocType `PAAMS Document` (`TL-.YYYY.-.####`, tính `sha256`, kiểm tra toàn vẹn).
   - [x] 6.2 Tạo DocType `PAAMS Audit Log` + trigger PostgreSQL bất biến `trg_paams_audit_immutable` chặn `UPDATE`/`DELETE` (đã test `DELETE` bị PostgreSQL chặn bằng `RAISE EXCEPTION`).
   - [x] 6.3 API Dashboard `paams.paams_core.api.get_dashboard_summary` + nâng cấp `HomePage.tsx` hiển thị KPI thực từ DB; nối `/documents` và `/users`.
-  - [x] 6.4 Script dữ liệu mẫu `paams.demo.seed.run` cho `xa-a.localhost` + chạy toàn bộ backend tests (`14/14 OK`) và frontend lint/tests (`0 lint errors`, `16/16 files`, `210/210 tests passed`).
+  - [x] 6.4 Script dữ liệu mẫu `paams.demo.seed.run` cho `nam-phuoc.localhost` + chạy toàn bộ backend tests (`14/14 OK`) và frontend lint/tests (`0 lint errors`, `16/16 files`, `210/210 tests passed`).
 
 ---
 
@@ -111,7 +111,7 @@
 - [x] **P4.6 Chuẩn hóa hiển thị 100% Tiếng Việt + Song ngữ VI/EN cho Metadata ERPNext/PAAMS**
   - [x] Tạo bộ ánh xạ `getDisplayFieldLabel`, `getDisplaySectionLabel`, `getDisplayOptionLabel` trong `src/features/doctype/lib/labels-vi.ts` & `schema-helpers.ts` cho toàn bộ nhãn trường Frappe/ERPNext (`Asset`, `Asset Maintenance`, `Asset Maintenance Log`, `User`, `Location`...) và toàn bộ giá trị mã Select/Enum của PAAMS.
   - [x] Áp dụng trên `DocTypeListPage`, `DocTypeFormModal`, `SingleDocTypePage`, `DocTypeFieldInput` (đồng thời mở khóa hiển thị trường `Attach` / `Attach Image` trong `getEditableFormSections`).
-  - [x] Đặt ngôn ngữ mặc định site `xa-a.localhost` sang `vi` (`System Settings.language = "vi"`) và kiểm tra `pnpm lint` (0 lỗi) + `pnpm test` (**210/210 passed**).
+  - [x] Đặt ngôn ngữ mặc định site `nam-phuoc.localhost` sang `vi` (`System Settings.language = "vi"`) và kiểm tra `pnpm lint` (0 lỗi) + `pnpm test` (**210/210 passed**).
 - [x] **P4.7 Tinh gọn trường hiển thị trên Form cho toàn bộ DocType**
   - [x] Tạo danh sách trường trọng tâm (`DOCTYPE_VISIBLE_FIELDS` trong `field-visibility.ts`) cho các DocType ERPNext/Frappe nhiều trường thừa (`Asset`: 82 → ~19 trường, `User`: 100+ → 11 trường, `Asset Maintenance`, `Asset Maintenance Log`) và ẩn trường hệ thống `amended_from` / `naming_series` trên tất cả DocType.
   - [x] Bật `allow_on_submit = 1` cho các trường mô tả công trình/thiết bị PAAMS trên `Asset` (`paams_loai_cong_trinh`, `paams_dien_tich_san`, `paams_so_phong`, `paams_nam_su_dung`, `paams_serial_no`) + chạy `bench migrate` + `export-fixtures`.

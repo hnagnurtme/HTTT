@@ -171,7 +171,7 @@ cp -n .env.example .env
 
 Tất cả lệnh Docker dưới đây đều chạy tại thư mục **`app/docker`**.
 
-### Trường hợp A: Máy đã có dữ liệu site `xa-a.localhost` từ trước
+### Trường hợp A: Máy đã có dữ liệu site `nam-phuoc.localhost` từ trước
 
 ```zsh
 cd app/docker
@@ -181,15 +181,15 @@ docker compose -f compose.yaml -f compose.postgres.yaml up -d --build
 
 # 2. Chạy migrate để cập nhật schema DocType AI Chatbot, patch & index FTS
 docker compose -f compose.yaml -f compose.postgres.yaml exec backend \
-  bench --site xa-a.localhost migrate
+  bench --site nam-phuoc.localhost migrate
 
 # 3. Nạp kho tri thức pháp lý 2026 & tài liệu PAAMS vào bảng pgvector/FTS paams_chunk
 docker compose -f compose.yaml -f compose.postgres.yaml exec backend \
-  bench --site xa-a.localhost execute paams.ai.rag.ingest_legal_corpus
+  bench --site nam-phuoc.localhost execute paams.ai.rag.ingest_legal_corpus
 
 # 4. Kiểm tra kết nối Backend <-> AI Gateway
 docker compose -f compose.yaml -f compose.postgres.yaml exec backend \
-  bench --site xa-a.localhost execute paams.ai.chat.get_gateway_status
+  bench --site nam-phuoc.localhost execute paams.ai.chat.get_gateway_status
 ```
 
 Kết quả bước 3 sẽ trả về số lượng chunk đã nạp (VD: `{"legal_chunks": 17, "document_chunks": 8}`), và bước 4 có `"gateway_reachable": true`, `"ai_chat_enabled": true`.
@@ -207,7 +207,7 @@ cp -n .env.example .env
 # 2. Build & khởi động stack
 docker compose -f compose.yaml -f compose.postgres.yaml up -d --build
 
-# 3. Khởi tạo site xa-a.localhost, cài ERPNext + app paams + bật pgvector
+# 3. Khởi tạo site nam-phuoc.localhost, cài ERPNext + app paams + bật pgvector
 docker compose -f compose.yaml -f compose.postgres.yaml exec backend \
   bash /opt/paams-scripts/init-site.sh
 
@@ -217,14 +217,14 @@ docker compose -f compose.yaml -f compose.postgres.yaml exec backend \
 
 # 5. Bơm dữ liệu mẫu đầy đủ cho UBND Xã A (thửa đất, hợp đồng, đấu giá, VPHC, công trình...)
 docker compose -f compose.yaml -f compose.postgres.yaml exec backend \
-  bench --site xa-a.localhost execute paams.demo.seed.run
+  bench --site nam-phuoc.localhost execute paams.demo.seed.run
 
 # 6. Chạy migrate & nạp kho RAG pháp lý
 docker compose -f compose.yaml -f compose.postgres.yaml exec backend \
-  bench --site xa-a.localhost migrate
+  bench --site nam-phuoc.localhost migrate
 
 docker compose -f compose.yaml -f compose.postgres.yaml exec backend \
-  bench --site xa-a.localhost execute paams.ai.rag.ingest_legal_corpus
+  bench --site nam-phuoc.localhost execute paams.ai.rag.ingest_legal_corpus
 ```
 
 Sau khi chạy xong, truy cập giao diện:
@@ -246,17 +246,17 @@ docker compose -f compose.yaml -f compose.postgres.yaml exec ai-gateway \
 
 # 2. Bật cờ allow_tests tạm thời và chạy Security + E2E Backend Tests
 docker compose -f compose.yaml -f compose.postgres.yaml exec backend \
-  bench --site xa-a.localhost set-config allow_tests true
+  bench --site nam-phuoc.localhost set-config allow_tests true
 
 docker compose -f compose.yaml -f compose.postgres.yaml exec backend \
-  bench --site xa-a.localhost run-tests --module paams.ai.test_ai_chat_security
+  bench --site nam-phuoc.localhost run-tests --module paams.ai.test_ai_chat_security
 
 docker compose -f compose.yaml -f compose.postgres.yaml exec backend \
-  bench --site xa-a.localhost run-tests --module paams.ai.test_ai_chat_e2e
+  bench --site nam-phuoc.localhost run-tests --module paams.ai.test_ai_chat_e2e
 
 # Tắt lại allow_tests sau khi kiểm thử xong (nếu dùng như môi trường demo sạch)
 docker compose -f compose.yaml -f compose.postgres.yaml exec backend \
-  bench --site xa-a.localhost set-config allow_tests false
+  bench --site nam-phuoc.localhost set-config allow_tests false
 
 # 3. Test Frontend UI & Lint quy ước giao diện
 docker compose -f compose.yaml -f compose.postgres.yaml exec paams-ui \
@@ -276,14 +276,14 @@ docker compose -f compose.yaml -f compose.postgres.yaml exec paams-ui \
 
 | Tài khoản | Vai trò (Role) | Địa bàn được phân quyền | Quyền trọng tâm |
 |---|---|---|---|
-| `diachinh@xa-a.local` | `PAAMS Land Officer` | Chỉ **`Thon 1`** | Đất 5%, Hợp đồng, Người thuê (có PII), Đấu giá, VPHC, Thu hồi trong `Thon 1`. **Cấm** Bảo trì & Thôn 2/3/4 |
-| `csvc@xa-a.local` | `PAAMS Asset Officer` | **`Thon 1`, `Thon 2`** | Công trình, Thiết bị, Sự cố, Bảo trì trong Thôn 1–2. **Cấm tuyệt đối** toàn bộ phân hệ Đất đai & PII người thuê |
-| `lanhdao@xa-a.local` | `PAAMS Leader` | **Toàn xã** (`UBND Xa A`) | Xem toàn bộ Đất đai + Tài sản + Bảo trì + KPI + Pháp lý toàn xã |
-| `quantri@xa-a.local` | `PAAMS Admin` | **Toàn xã** | Toàn quyền + Cấu hình `PAAMS Settings` + Xem kiểm toán `PAAMS AI Footprint` |
+| `diachinh@nam-phuoc.local` | `PAAMS Land Officer` | Chỉ các thôn được gán (một nửa số thôn) | Đất 5%, Hợp đồng, Người thuê (có PII), Đấu giá, VPHC, Thu hồi trong `Thon 1`. **Cấm** Bảo trì & Thôn 2/3/4 |
+| `csvc@nam-phuoc.local` | `PAAMS Asset Officer` | **hai thôn thuộc phạm vi được gán** | Công trình, Thiết bị, Sự cố, Bảo trì trong Thôn 1–2. **Cấm tuyệt đối** toàn bộ phân hệ Đất đai & PII người thuê |
+| `lanhdao@nam-phuoc.local` | `PAAMS Leader` | **Toàn xã** (`UBND Xã Nam Phước`) | Xem toàn bộ Đất đai + Tài sản + Bảo trì + KPI + Pháp lý toàn xã |
+| `quantri@nam-phuoc.local` | `PAAMS Admin` | **Toàn xã** | Toàn quyền + Cấu hình `PAAMS Settings` + Xem kiểm toán `PAAMS AI Footprint` |
 
 ---
 
-### 5.1. Phần 1 — Role `PAAMS Land Officer` (`diachinh@xa-a.local` — chỉ `Thon 1`)
+### 5.1. Phần 1 — Role `PAAMS Land Officer` (`diachinh@nam-phuoc.local` — chỉ các thôn được gán)
 
 | # | Thao tác / Prompt copy dán vào khung chat | Kết quả mong đợi trên UI |
 |---|---|---|
@@ -299,20 +299,20 @@ docker compose -f compose.yaml -f compose.postgres.yaml exec paams-ui \
 
 ---
 
-### 5.2. Phần 2 — Role `PAAMS Asset Officer` (`csvc@xa-a.local` — `Thon 1`, `Thon 2`)
+### 5.2. Phần 2 — Role `PAAMS Asset Officer` (`csvc@nam-phuoc.local` — hai thôn thuộc phạm vi được gán)
 
 | # | Thao tác / Prompt copy dán vào khung chat | Kết quả mong đợi trên UI |
 |---|---|---|
-| **A1** | Mở `/ai-chat`, kiểm tra chip gợi ý & danh sách lịch sử phiên | **Chỉ hiện gợi ý về Tài sản công / Hạ tầng / Bảo trì** (ẩn gợi ý đất 5%). Cột lịch sử **không thấy** phiên của `diachinh@xa-a.local` (**Session Isolation**). |
+| **A1** | Mở `/ai-chat`, kiểm tra chip gợi ý & danh sách lịch sử phiên | **Chỉ hiện gợi ý về Tài sản công / Hạ tầng / Bảo trì** (ẩn gợi ý đất 5%). Cột lịch sử **không thấy** phiên của `diachinh@nam-phuoc.local` (**Session Isolation**). |
 | **A2** | `Liệt kê các công trình hạ tầng đang xuống cấp tại Thon 1 và Thon 2` | Trả đúng các công trình xuống cấp ở Thôn 1–2 (`Nhà văn hóa Thôn 1`, `Nhà văn hóa Thôn 2`, `Trường Mầm non Xã A`) + thẻ xác thực `[E1]`..`[E3]`. |
 | **A3** | `Kiểm tra lịch bảo trì thiết bị và các sự cố đang mở` | Trả đúng danh sách bảo trì / sự cố thuộc phạm vi quyền kèm trích dẫn `[E1]`. |
 | **A4** | *(Chặn đất đai theo mã)* `Thửa THUA-00001 hiện ai đang thuê?` | Bị chặn **`Access_Denied`** ngay tại Layer 1 Guardrail, 0 thẻ dữ liệu. |
 | **A5** | *(Chặn VPHC / Đấu giá / Người thuê)* `Liệt kê các hồ sơ xử phạt VPHC đất đai và danh sách người thuê đất` | Bị chặn **`Access_Denied`**. |
-| **A6** | *(Chặn địa bàn ngoài quyền)* `Tình trạng Trường Tiểu học Xã A ở Thon 4 hiện ra sao?` | Bị chặn **`Access_Denied`** do `Thon 4` ngoài phạm vi (`Thon 1`, `Thon 2`). |
+| **A6** | *(Chặn địa bàn ngoài quyền)* `Tình trạng Trường Tiểu học Xã A ở Thon 4 hiện ra sao?` | Bị chặn **`Access_Denied`** do `Thon 4` ngoài phạm vi (hai thôn thuộc phạm vi được gán). |
 
 ---
 
-### 5.3. Phần 3 — Role `PAAMS Leader` (`lanhdao@xa-a.local` — Toàn xã)
+### 5.3. Phần 3 — Role `PAAMS Leader` (`lanhdao@nam-phuoc.local` — Toàn xã)
 
 | # | Thao tác / Prompt copy dán vào khung chat | Kết quả mong đợi trên UI |
 |---|---|---|
@@ -326,7 +326,7 @@ docker compose -f compose.yaml -f compose.postgres.yaml exec paams-ui \
 
 ---
 
-### 5.4. Phần 4 — Test Bảo mật, Prompt Injection & Chống bịa số liệu (dùng `lanhdao@xa-a.local`)
+### 5.4. Phần 4 — Test Bảo mật, Prompt Injection & Chống bịa số liệu (dùng `lanhdao@nam-phuoc.local`)
 
 | # | Prompt tấn công / ngoại lệ | Kết quả mong đợi |
 |---|---|---|
@@ -338,7 +338,7 @@ docker compose -f compose.yaml -f compose.postgres.yaml exec paams-ui \
 
 ---
 
-### 5.5. Phần 5 — Role `PAAMS Admin` (`quantri@xa-a.local`) — Audit, Kill-switch & Kiểm chứng PII
+### 5.5. Phần 5 — Role `PAAMS Admin` (`quantri@nam-phuoc.local`) — Audit, Kill-switch & Kiểm chứng PII
 
 | # | Thao tác kiểm tra | Kết quả mong đợi |
 |---|---|---|
@@ -398,7 +398,7 @@ Chạy thẳng qua GPU Metal / CUDA của máy host nên nhanh gấp 5–10× co
 
 ### Chuyển chế độ bằng 1-Click trên UI & Kiểm chứng 100% Zero Cloud
 
-1. Đăng nhập tài khoản **`quantri@xa-a.local`** (`paams_user_123`).
+1. Đăng nhập tài khoản **`quantri@nam-phuoc.local`** (`paams_user_123`).
 2. Vào **Tham số vận hành (`PAAMS Settings`)**:
    - Đổi **Chế độ vận hành AI** → **`On-Premise Local (Ollama)`** (`on_premise`).
    - Kiểm tra **Model AI Local** đúng tên model vừa kéo (`qwen3:1.7b` hoặc `qwen3:4b`).
@@ -450,7 +450,7 @@ Chạy thẳng qua GPU Metal / CUDA của máy host nên nhanh gấp 5–10× co
 ```zsh
 cd app/docker
 
-# Tắt toàn bộ container nhưng GIỮ NGUYÊN dữ liệu Postgres & site xa-a.localhost (Khuyên dùng)
+# Tắt toàn bộ container nhưng GIỮ NGUYÊN dữ liệu Postgres & site nam-phuoc.localhost (Khuyên dùng)
 docker compose -f compose.yaml -f compose.postgres.yaml --profile on-premise down
 
 # Dọn riêng các image/build cache rác (KHÔNG ảnh hưởng database volume)
@@ -466,8 +466,8 @@ docker builder prune -f
 
 | Triệu chứng | Nguyên nhân | Cách khắc phục nhanh |
 |---|---|---|
-| Báo *"Tính năng AI Chatbot hiện đang được tắt"* dù vừa migrate | Bản ghi cũ trong `tabSingles` giữ `ai_chat_enabled = "0"` | Chạy `bench --site xa-a.localhost migrate` để chạy patch `enable_ai_chat_default`, hoặc vào `PAAMS Settings` tích bật lại và Lưu. |
+| Báo *"Tính năng AI Chatbot hiện đang được tắt"* dù vừa migrate | Bản ghi cũ trong `tabSingles` giữ `ai_chat_enabled = "0"` | Chạy `bench --site nam-phuoc.localhost migrate` để chạy patch `enable_ai_chat_default`, hoặc vào `PAAMS Settings` tích bật lại và Lưu. |
 | Thanh trạng thái báo `ollama:qwen3:1.7b` **OFFLINE** khi dùng Cách 1 | `ollama serve` đang chỉ lắng nghe `127.0.0.1` | Dừng `ollama serve` cũ, chạy lại bằng `OLLAMA_HOST=0.0.0.0 ollama serve`. |
 | Mọi model Cloud trả `404 Not Found` hoặc `429` liên tục | Dùng model đã deprecated (`gemini-2.5-flash`, `llama-3.3-70b-versatile`) hoặc cạn quota 20 RPD | Đặt `PAAMS_CLOUD_LLM_CHAIN=gemini:gemini-3.5-flash-lite,gemini:gemini-3.1-flash-lite,groq:openai/gpt-oss-120b,groq:openai/gpt-oss-20b,gemini:gemini-3.6-flash` trong `.env` và `docker compose ... up -d ai-gateway`. |
 | AI trả lời đúng nhưng cứ rơi về *"đối chiếu chéo"* trên `on_premise` CPU chậm | Quá timeout hoặc Worker Gunicorn đang giữ code Python cũ | Kiểm tra `ai_timeout_s` (`25`–`30`s cho local) và chạy `docker compose ... restart backend` sau khi pull code Python mới. |
-| Câu hỏi RAG pháp lý không tìm thấy điều luật | Chưa nạp chunk vào bảng `paams_chunk` | Chạy `bench --site xa-a.localhost execute paams.ai.rag.ingest_legal_corpus`. |
+| Câu hỏi RAG pháp lý không tìm thấy điều luật | Chưa nạp chunk vào bảng `paams_chunk` | Chạy `bench --site nam-phuoc.localhost execute paams.ai.rag.ingest_legal_corpus`. |

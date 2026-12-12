@@ -1,13 +1,24 @@
 """
-Comprehensive, realistic, idempotent demo data seeder for UBND Xã A (xa-a.localhost).
-Covers 100% of PAAMS DocTypes across Phase 1, Phase 2, Phase 3, and Phase 4.
+Realistic, idempotent demo seeder for 2 địa phương mẫu (Đà Nẵng, 2026):
+  - nam-phuoc.localhost  -> xã Nam Phước
+  - duy-xuyen.localhost  -> xã Duy Xuyên
 
-Run inside backend container:
-  bench --site xa-a.localhost execute paams.demo.seed.run
+Dữ liệu địa danh nằm ở demo/data/<site>.json (cờ verified=false: [CẦN KIỂM]).
+Họ tên, CCCD, SĐT, diện tích, giá trị tài sản là dữ liệu GIẢ sinh ngẫu nhiên
+với seed cố định, chạy lại cho cùng kết quả.
+
+Run (trong container backend, một lần cho mỗi site; `bench execute` không import được module này):
+  printf 'import paams.demo.seed as s\ns.run()\n' | bench --site nam-phuoc.localhost console
+  printf 'import paams.demo.seed as s\ns.run()\n' | bench --site duy-xuyen.localhost console
 """
 
 import io
 import json
+import math
+import os
+import random
+import unicodedata
+
 import frappe
 from frappe.utils import add_days, nowdate
 from PIL import Image, ImageDraw
@@ -23,101 +34,11 @@ from paams.review.tasks import (
     scan_maintenance_due,
 )
 
-LOCATIONS = [
-    ("UBND Xa A", 1, None),
-    ("Thon 1", 0, "UBND Xa A"),
-    ("Thon 2", 0, "UBND Xa A"),
-    ("Thon 3", 0, "UBND Xa A"),
-    ("Thon 4", 0, "UBND Xa A"),
-]
-
-# Base anchor (Hòa Vang, Đà Nẵng) for demo cadastral polygons (WGS84 lon, lat)
-_BASE_LON = 108.1280
-_BASE_LAT = 16.0160
-
-
-def _make_rect_geojson(lon_min: float, lat_min: float, lon_max: float, lat_max: float, props: dict | None = None) -> str:
-    ring = [
-        [round(lon_min, 6), round(lat_min, 6)],
-        [round(lon_max, 6), round(lat_min, 6)],
-        [round(lon_max, 6), round(lat_max, 6)],
-        [round(lon_min, 6), round(lat_max, 6)],
-        [round(lon_min, 6), round(lat_min, 6)],
-    ]
-    return json.dumps(
-        {
-            "type": "FeatureCollection",
-            "features": [
-                {
-                    "type": "Feature",
-                    "properties": props or {},
-                    "geometry": {"type": "Polygon", "coordinates": [ring]},
-                }
-            ],
-        },
-        ensure_ascii=False,
-    )
-
-
-def _location_geo_spec(name: str) -> tuple[float, float, str]:
-    quadrants = {
-        "UBND Xa A": (0.0, 0.0, 0.0120, 0.0080),
-        "Thon 1": (0.0004, 0.0042, 0.0058, 0.0076),
-        "Thon 2": (0.0062, 0.0042, 0.0116, 0.0076),
-        "Thon 3": (0.0004, 0.0004, 0.0058, 0.0038),
-        "Thon 4": (0.0062, 0.0004, 0.0116, 0.0038),
-    }
-    dx0, dy0, dx1, dy1 = quadrants.get(name, (0.0, 0.0, 0.004, 0.004))
-    lon0, lat0 = _BASE_LON + dx0, _BASE_LAT + dy0
-    lon1, lat1 = _BASE_LON + dx1, _BASE_LAT + dy1
-    return (
-        round((lat0 + lat1) / 2, 6),
-        round((lon0 + lon1) / 2, 6),
-        _make_rect_geojson(lon0, lat0, lon1, lat1, {"location": name}),
-    )
-
-
-def _parcel_geojson(loc: str, slot_in_loc: int, to_bd: str, so_thua: str) -> str:
-    origins = {
-        "Thon 1": (_BASE_LON + 0.0007, _BASE_LAT + 0.0045),
-        "Thon 2": (_BASE_LON + 0.0065, _BASE_LAT + 0.0045),
-        "Thon 3": (_BASE_LON + 0.0007, _BASE_LAT + 0.0007),
-        "Thon 4": (_BASE_LON + 0.0065, _BASE_LAT + 0.0007),
-    }
-    ox, oy = origins.get(loc, (_BASE_LON + 0.001, _BASE_LAT + 0.001))
-    col = slot_in_loc % 5
-    row = slot_in_loc // 5
-    cell_w = 0.00095
-    cell_h = 0.00115
-    gap = 0.00012
-    lon0 = ox + col * cell_w
-    lat0 = oy + row * cell_h
-    lon1 = lon0 + cell_w - gap
-    lat1 = lat0 + cell_h - gap
-    return _make_rect_geojson(lon0, lat0, lon1, lat1, {"to_ban_do": to_bd, "so_thua": so_thua, "dia_ban": loc})
-
-LESSEES_DATA = [
-    ("Nguyễn Văn Hùng", "048078001001", "0905111001", "Thôn 1, Xã A", "Thon 1", "048180001002"),
-    ("Trần Thị Lan", "048182001002", "0905111002", "Thôn 1, Xã A", "Thon 1", ""),
-    ("Lê Minh Tuấn", "048075001003", "0905111003", "Thôn 2, Xã A", "Thon 2", "048177001004"),
-    ("Phạm Thị Hoa", "048185001004", "0905111004", "Thôn 2, Xã A", "Thon 2", ""),
-    ("Hoàng Văn Nam", "048080001005", "0905111005", "Thôn 3, Xã A", "Thon 3", ""),
-    ("Võ Thị Mai", "048188001006", "0905111006", "Thôn 3, Xã A", "Thon 3", ""),
-    ("Đặng Quốc Bảo", "048079001007", "0905111007", "Thôn 4, Xã A", "Thon 4", ""),
-    ("Bùi Thị Thu", "048183001008", "0905111008", "Thôn 4, Xã A", "Thon 4", ""),
-    ("Đỗ Văn Sơn", "048076001009", "0905111009", "Thôn 1, Xã A", "Thon 1", ""),
-    ("Ngô Thị Hạnh", "048181001010", "0905111010", "Thôn 1, Xã A", "Thon 1", ""),
-    ("Dương Văn Long", "048084001011", "0905111011", "Thôn 2, Xã A", "Thon 2", ""),
-    ("Lý Thị Ngọc", "048187001012", "0905111012", "Thôn 2, Xã A", "Thon 2", ""),
-    ("Phan Văn Dũng", "048077001013", "0905111013", "Thôn 3, Xã A", "Thon 3", ""),
-    ("Huỳnh Thị Kim", "048186001014", "0905111014", "Thôn 3, Xã A", "Thon 3", ""),
-    ("Trịnh Văn Phúc", "048081001015", "0905111015", "Thôn 4, Xã A", "Thon 4", ""),
-    ("Mai Thị Tuyết", "048189001016", "0905111016", "Thôn 4, Xã A", "Thon 4", ""),
-    ("Lương Văn Thành", "048074001017", "0905111017", "Thôn 1, Xã A", "Thon 1", ""),
-    ("Cao Thị Phượng", "048184001018", "0905111018", "Thôn 2, Xã A", "Thon 2", ""),
-    ("Tạ Văn Khải", "048083001019", "0905111019", "Thôn 3, Xã A", "Thon 3", ""),
-    ("Đinh Thị Yến", "048190001020", "0905111020", "Thôn 4, Xã A", "Thon 4", ""),
-]
+DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
+N_PARCELS = 60
+N_LESSEES = 30
+N_EQUIPMENT_TARGET_TOTAL_ASSETS = 50
+USER_PASSWORD = "paams_user_123"
 
 ASSET_CATEGORIES = [
     ("Nhà văn hóa", "Cong_trinh"),
@@ -131,14 +52,12 @@ ASSET_CATEGORIES = [
     ("Âm thanh", "Thiet_bi"),
 ]
 
-INFRA_SPECS = [
-    ("Nhà văn hóa Thôn 1", "Nhà văn hóa", "Thon 1", 280, 3, 2016, "Xuống cấp nghiêm trọng", 1800000000),
-    ("Nhà văn hóa Thôn 2", "Nhà văn hóa", "Thon 2", 240, 2, 2019, "Xuống cấp nhẹ", 1500000000),
-    ("Nhà văn hóa Thôn 3 (Chuyển đổi đất 5%)", "Nhà văn hóa", "Thon 3", 320, 4, 2024, "Tốt", 2200000000),
-    ("Trạm Y tế UBND Xã A", "Trạm y tế", "Thon 3", 450, 10, 2015, "Xuống cấp nghiêm trọng", 3500000000),
-    ("Trường Mầm non Xã A", "Trường mầm non", "Thon 1", 620, 12, 2020, "Xuống cấp nhẹ", 4200000000),
-    ("Trường Tiểu học Xã A", "Trường tiểu học", "Thon 4", 980, 18, 2018, "Tốt", 6800000000),
-]
+HO = ["Nguyễn", "Trần", "Lê", "Phạm", "Huỳnh", "Phan", "Võ", "Đặng", "Bùi", "Đỗ", "Hồ", "Ngô", "Dương", "Lương", "Trương", "Đoàn", "Lâm", "Châu", "Tăng", "Hoàng"]
+DEM_NAM = ["Văn", "Minh", "Quốc", "Đức", "Hữu", "Thanh", "Ngọc", "Xuân", "Công", "Viết"]
+DEM_NU = ["Thị", "Thị Mỹ", "Thị Kim", "Thị Thu", "Thị Bích", "Thị Ngọc", "Thị Hồng"]
+TEN_NAM = ["Hùng", "Tuấn", "Nam", "Sơn", "Long", "Dũng", "Phúc", "Khải", "Thành", "Bảo", "Hải", "Lộc", "Tân", "Vinh", "Quý"]
+TEN_NU = ["Lan", "Hoa", "Mai", "Thu", "Hạnh", "Ngọc", "Kim", "Phượng", "Yến", "Liên", "Tuyết", "Loan", "Hương", "Trinh", "Nhung"]
+PHONE_PREFIX = ["090", "091", "093", "094", "097", "098", "035", "036", "038", "077", "078", "083"]
 
 RAG_SAMPLES = [
     ("QĐ-UBND-2026-01", 1, "Điều 179 Luật Đất đai 31/2024/QH15 quy định thời hạn cho thuê quỹ đất nông nghiệp sử dụng vào mục đích công ích 5 phần trăm tối đa là 10 năm theo hình thức trả tiền thuê đất hằng năm."),
@@ -169,7 +88,7 @@ def _ensure_sample_private_file(filename: str, content: bytes) -> str:
     return f.file_url
 
 
-def _make_contract_image_bytes(title: str, subtitle: str) -> bytes:
+def _make_contract_image_bytes(title: str, subtitle: str, ubnd_ascii: str = "UBND") -> bytes:
     img = Image.new("RGB", (900, 560), color=(252, 250, 245))
     draw = ImageDraw.Draw(img)
     draw.rectangle([(24, 24), (876, 536)], outline=(160, 110, 60), width=4)
@@ -180,25 +99,216 @@ def _make_contract_image_bytes(title: str, subtitle: str) -> bytes:
     draw.text((200, 155), "HOP DONG THUE DAT CONG ICH (QUY 5%)", fill=(150, 60, 20))
     draw.text((80, 220), title, fill=(30, 30, 30))
     draw.text((80, 260), subtitle, fill=(60, 60, 60))
-    draw.text((80, 310), "Co quan cho thue: UBND Xa A (Chinh quyen 2 cap)", fill=(60, 60, 60))
+    draw.text((80, 310), f"Co quan cho thue: {ubnd_ascii} (Chinh quyen 2 cap)", fill=(60, 60, 60))
     draw.text((80, 350), "Hinh thuc: Tra tien thue dat hang nam nop NSNN cap xa", fill=(60, 60, 60))
     draw.ellipse([(610, 390), (760, 490)], outline=(190, 35, 35), width=3)
-    draw.text((642, 430), "UBND XA A", fill=(190, 35, 35))
+    draw.text((630, 430), ubnd_ascii[:16], fill=(190, 35, 35))
     draw.text((648, 450), "DA KY SO", fill=(190, 35, 35))
     buf = io.BytesIO()
     img.save(buf, format="PNG")
     return buf.getvalue()
 
 
-def _ensure_company_and_asset_masters():
-    company = frappe.db.get_value("Company", {"name": ["like", "%UBND%"]}, "name") or frappe.db.get_value("Company", {}, "name")
+
+
+def load_cfg(site_key: str | None = None) -> dict:
+    """Load per-site config. site_key = 'nam-phuoc' | 'duy-xuyen'; default from current site."""
+    if not site_key:
+        current = (frappe.local.site or "").split(".")[0]
+        site_key = current
+    path = os.path.join(DATA_DIR, site_key.replace("-", "_") + ".json")
+    with open(path, encoding="utf-8") as fh:
+        cfg = json.load(fh)
+    cfg["thon_loc"] = [f"Thôn {t}" for t in cfg["thon"]]
+    cfg["root_loc"] = cfg["ten_ubnd"]
+    cfg["ascii_ubnd"] = _ascii(cfg["ten_ubnd"]).upper()
+    cfg["domain"] = cfg["key"]
+    return cfg
+
+
+def _ascii(text: str) -> str:
+    text = text.replace("đ", "d").replace("Đ", "D")
+    return "".join(c for c in unicodedata.normalize("NFD", text) if unicodedata.category(c) != "Mn")
+
+
+def _jitter_ring(rng, x0, y0, x1, y1, amt):
+    """Irregular 8-vertex polygon around a rectangle (closed ring, WGS84 lon/lat)."""
+    w, h = x1 - x0, y1 - y0
+    pts = [
+        (x0, y0), ((x0 + x1) / 2, y0), (x1, y0), (x1, (y0 + y1) / 2),
+        (x1, y1), ((x0 + x1) / 2, y1), (x0, y1), (x0, (y0 + y1) / 2),
+    ]
+    ring = [[round(x + rng.uniform(-amt, amt) * w, 6), round(y + rng.uniform(-amt, amt) * h, 6)] for x, y in pts]
+    ring.append(ring[0])
+    return ring
+
+
+def _feature(ring, props):
+    return json.dumps(
+        {"type": "FeatureCollection", "features": [{"type": "Feature", "properties": props, "geometry": {"type": "Polygon", "coordinates": [ring]}}]},
+        ensure_ascii=False,
+    )
+
+
+class Geo:
+    """Deterministic irregular layout: xã bbox -> thôn cells -> parcel quads."""
+
+    def __init__(self, cfg: dict):
+        self.rng = random.Random(f"{cfg['key']}-geo")
+        n = len(cfg["thon_loc"])
+        self.cols = math.ceil(math.sqrt(n * 1.25))
+        self.rows = math.ceil(n / self.cols)
+        self.cw, self.ch = 0.0125, 0.0105
+        c = cfg["center"]
+        self.lon0 = c["lon"] - self.cols * self.cw / 2
+        self.lat0 = c["lat"] - self.rows * self.ch / 2
+        self.cfg = cfg
+        self.cells: dict[str, tuple] = {}
+        for i, name in enumerate(cfg["thon_loc"]):
+            r, col = divmod(i, self.cols)
+            x0 = self.lon0 + col * self.cw + 0.0003
+            y0 = self.lat0 + r * self.ch + 0.0003
+            self.cells[name] = (x0, y0, x0 + self.cw - 0.0006, y0 + self.ch - 0.0006)
+        self.slots: dict[str, int] = {}
+
+    def root(self):
+        c = self.cfg["center"]
+        x0, y0 = self.lon0, self.lat0
+        x1, y1 = self.lon0 + self.cols * self.cw, self.lat0 + self.rows * self.ch
+        ring = _jitter_ring(random.Random(f"{self.cfg['key']}-root"), x0, y0, x1, y1, 0.01)
+        return c["lat"], c["lon"], _feature(ring, {"location": self.cfg["root_loc"]})
+
+    def thon(self, name):
+        x0, y0, x1, y1 = self.cells[name]
+        ring = _jitter_ring(random.Random(f"{self.cfg['key']}-{name}"), x0, y0, x1, y1, 0.04)
+        return round((y0 + y1) / 2, 6), round((x0 + x1) / 2, 6), _feature(ring, {"location": name})
+
+    def parcel(self, loc, to_bd, so_thua):
+        slot = self.slots.get(loc, 0)
+        self.slots[loc] = slot + 1
+        x0, y0, x1, y1 = self.cells[loc]
+        cols = 3
+        cw, ch = (x1 - x0) / cols, (y1 - y0) / 3
+        col, row = slot % cols, (slot // cols) % 3
+        px0, py0 = x0 + col * cw + cw * 0.08, y0 + row * ch + ch * 0.08
+        px1, py1 = px0 + cw * 0.84, py0 + ch * 0.84
+        ring = _jitter_ring(self.rng, px0, py0, px1, py1, 0.09)
+        return _feature(ring, {"to_ban_do": to_bd, "so_thua": so_thua, "dia_ban": loc})
+
+
+def gen_people(cfg: dict, n: int):
+    rng = random.Random(f"{cfg['key']}-people")
+    used, out = set(), []
+    for i in range(n):
+        female = rng.random() < 0.45
+        ho = rng.choice(HO)
+        dem = rng.choice(DEM_NU if female else DEM_NAM)
+        ten = rng.choice(TEN_NU if female else TEN_NAM)
+        ho_ten = f"{ho} {dem} {ten}"
+        if ho_ten in used:
+            ho_ten += f" ({i})"
+        used.add(ho_ten)
+        year = rng.randint(1958, 1999)
+        prov = rng.choices(["049", "048"], weights=[7, 3])[0]
+        cccd = f"{prov}{1 if female else 0}{year % 100:02d}{rng.randint(0, 999999):06d}"
+        sdt = rng.choice(PHONE_PREFIX) + f"{rng.randint(0, 9999999):07d}"
+        thon = rng.choice(cfg["thon_loc"])
+        spouse = ""
+        if rng.random() < 0.3:
+            spouse = f"{prov}{0 if female else 1}{(year + rng.randint(-4, 4)) % 100:02d}{rng.randint(0, 999999):06d}"
+        diachi = f"{thon}, Xã {cfg['ten_xa']}, TP Đà Nẵng"
+        out.append((ho_ten, cccd, sdt, diachi, thon, spouse))
+    return out
+
+
+def gen_infra(cfg: dict):
+    """Real/sample public works: configured ones + a Nhà văn hóa for first K thôn."""
+    rng = random.Random(f"{cfg['key']}-infra")
+    specs = []
+    for c in cfg["cong_trinh"]:
+        specs.append((c["ten"], c["loai"], f"Thôn {c['thon']}", c["dien_tich"], c["phong"], c["nam"], c["xuong_cap"], c["gia"]))
+    conds = ["Tốt", "Tốt", "Xuống cấp nhẹ", "Xuống cấp nhẹ", "Xuống cấp nghiêm trọng"]
+    for t in cfg["thon"][: cfg["so_thon_co_nha_van_hoa"]]:
+        year = rng.randint(2008, 2023)
+        area = rng.choice([180, 220, 260, 300, 340])
+        specs.append((f"Nhà văn hóa Thôn {t}", "Nhà văn hóa", f"Thôn {t}", area, rng.randint(2, 5), year, rng.choice(conds), rng.randrange(1200, 2600, 50) * 1_000_000))
+    return specs
+
+
+def _ensure_users(cfg: dict):
+    from paams.paams_core.setup.install import ensure_roles_and_permissions
+
+    ensure_roles_and_permissions()
+    leaf = cfg["thon_loc"]
+    n = len(leaf)
+    domain = cfg["domain"]
+    users = [
+        (f"diachinh@{domain}.local", "Cán bộ Địa chính", ["PAAMS Land Officer", "Desk User"], leaf[: n // 2]),
+        (f"csvc@{domain}.local", "Cán bộ CSVC", ["PAAMS Asset Officer", "Desk User"], leaf[n // 3 :]),
+        (f"lanhdao@{domain}.local", f"Chủ tịch UBND Xã {cfg['ten_xa']}", ["PAAMS Leader", "Desk User"], []),
+        (f"quantri@{domain}.local", "Quản trị viên PAAMS", ["PAAMS Admin", "System Manager"], []),
+    ]
+    for email, name, roles, locs in users:
+        if not frappe.db.exists("User", email):
+            frappe.get_doc(
+                {
+                    "doctype": "User", "email": email, "first_name": name, "enabled": 1,
+                    "send_welcome_email": 0, "new_password": USER_PASSWORD,
+                    "roles": [{"role": r} for r in roles if frappe.db.exists("Role", r)],
+                }
+            ).insert(ignore_permissions=True)
+        for loc in locs:
+            if not frappe.db.exists("User Permission", {"user": email, "allow": "Location", "for_value": loc}):
+                frappe.get_doc({"doctype": "User Permission", "user": email, "allow": "Location", "for_value": loc}).insert(ignore_permissions=True)
+    return f"csvc@{domain}.local"
+
+
+def _ensure_ai_user(cfg: dict):
+    email = f"paams-ai@{cfg['domain']}.local"
+    if not frappe.db.exists("User", email):
+        frappe.get_doc(
+            {
+                "doctype": "User", "email": email, "first_name": "PAAMS AI Agent", "enabled": 1,
+                "send_welcome_email": 0, "new_password": "paams_ai_readonly_123",
+                "roles": [{"role": "PAAMS AI"}],
+            }
+        ).insert(ignore_permissions=True)
+
+
+def _ensure_company(cfg: dict) -> str:
+    """Create Company through ERPNext setup wizard if the fresh site has none (same as sprint0_spike)."""
+    name = cfg["ten_ubnd"]
+    if not frappe.db.exists("Company", name):
+        from erpnext.setup.setup_wizard.setup_wizard import setup_complete
+
+        setup_complete(
+            frappe._dict(
+                {
+                    "country": "Vietnam", "currency": "VND", "company_name": name,
+                    "company_abbr": cfg["abbr"], "chart_of_accounts": "Standard", "domain": "Services",
+                    "fy_start_date": "2026-01-01", "fy_end_date": "2026-12-31",
+                    "bank_account": f"Kho bac Nha nuoc {_ascii(cfg['ten_xa'])}", "language": "en",
+                }
+            )
+        )
+        frappe.db.commit()
+    return name
+
+def _ensure_company_and_asset_masters(cfg: dict, csvc_email: str):
+    company = _ensure_company(cfg)
     fixed_asset_acct = frappe.db.get_value(
         "Account",
         {"company": company, "account_type": "Fixed Asset", "is_group": 0},
         "name",
     )
     if not fixed_asset_acct:
-        fixed_asset_acct = frappe.db.get_value("Account", {"company": company, "is_group": 0}, "name")
+        parent_asset = frappe.db.get_value("Account", {"company": company, "root_type": "Asset", "is_group": 1}, "name")
+        fixed_asset_acct = frappe.get_doc(
+            {
+                "doctype": "Account", "account_name": "Tai San Co Dinh Cong", "parent_account": parent_asset,
+                "company": company, "account_type": "Fixed Asset", "is_group": 0,
+            }
+        ).insert(ignore_permissions=True).name
 
     item_group = frappe.db.get_value("Item Group", {"is_group": 0}, "name") or "All Item Groups"
     uom = "Nos" if frappe.db.exists("UOM", "Nos") else frappe.db.get_value("UOM", {}, "name")
@@ -230,17 +340,17 @@ def _ensure_company_and_asset_masters():
             ).insert(ignore_permissions=True)
         cat_to_item[cat_name] = item_code
 
-    team_name = "Tổ bảo trì hạ tầng Xã A"
+    team_name = f"Tổ bảo trì hạ tầng Xã {cfg['ten_xa']}"
     if not frappe.db.exists("Asset Maintenance Team", team_name):
         frappe.get_doc(
             {
                 "doctype": "Asset Maintenance Team",
                 "maintenance_team_name": team_name,
                 "company": company,
-                "maintenance_manager": "csvc@xa-a.local" if frappe.db.exists("User", "csvc@xa-a.local") else "Administrator",
+                "maintenance_manager": csvc_email,
                 "maintenance_team_members": [
                     {
-                        "team_member": "csvc@xa-a.local" if frappe.db.exists("User", "csvc@xa-a.local") else "Administrator",
+                        "team_member": csvc_email,
                         "maintenance_role": "PAAMS Asset Officer",
                     }
                 ],
@@ -250,123 +360,94 @@ def _ensure_company_and_asset_masters():
     return company, cat_to_item, team_name
 
 
-def _ensure_ai_user():
-    email = "paams-ai@xa-a.local"
-    if not frappe.db.exists("User", email):
-        frappe.get_doc(
-            {
-                "doctype": "User",
-                "email": email,
-                "first_name": "PAAMS AI Agent",
-                "enabled": 1,
-                "send_welcome_email": 0,
-                "new_password": "paams_ai_readonly_123",
-                "roles": [{"role": "PAAMS AI"}],
-            }
-        ).insert(ignore_permissions=True)
-
-
-def run():
-    """Idempotently seed a full, realistic UBND Xã A dataset across all 4 phases."""
+def run(site_key: str | None = None):
+    """Idempotently seed a full, realistic dataset for the current site's xã across all 4 phases."""
+    cfg = load_cfg(site_key)
     frappe.set_user("Administrator")
     today = nowdate()
+    geo = Geo(cfg)
+    leaf_locs = cfg["thon_loc"]
+    INFRA = gen_infra(cfg)
 
-    # 1. Locations & AI user & Asset masters
-    for name, is_group, parent in LOCATIONS:
-        lat, lon, geojson_str = _location_geo_spec(name)
+    # 1. Locations, users, Company & Asset masters
+    lat, lon, geojson_str = geo.root()
+    specs = [(cfg["root_loc"], 1, None, lat, lon, geojson_str)]
+    for t in leaf_locs:
+        la, lo, gj = geo.thon(t)
+        specs.append((t, 0, cfg["root_loc"], la, lo, gj))
+    for name, is_group, parent, la, lo, gj in specs:
         if not frappe.db.exists("Location", name):
             frappe.get_doc(
                 {
-                    "doctype": "Location",
-                    "location_name": name,
-                    "is_group": is_group,
-                    "parent_location": parent,
-                    "latitude": lat,
-                    "longitude": lon,
-                    "location": geojson_str,
+                    "doctype": "Location", "location_name": name, "is_group": is_group,
+                    "parent_location": parent, "latitude": la, "longitude": lo, "location": gj,
                 }
             ).insert(ignore_permissions=True)
-        else:
-            existing_geo = frappe.db.get_value("Location", name, "location")
-            if not existing_geo:
-                frappe.db.set_value(
-                    "Location",
-                    name,
-                    {"latitude": lat, "longitude": lon, "location": geojson_str},
-                )
 
-    _ensure_ai_user()
-    company, cat_to_item, team_name = _ensure_company_and_asset_masters()
+    csvc_email = _ensure_users(cfg)
+    _ensure_ai_user(cfg)
+    company, cat_to_item, team_name = _ensure_company_and_asset_masters(cfg, csvc_email)
 
-    # Sample private contract image & PDF
+    ascii_ubnd = cfg["ascii_ubnd"]
+    slug = cfg["key"]
     contract_img_url = _ensure_sample_private_file(
-        "hop-dong-dat-5-xa-a-mau.png",
+        f"hop-dong-dat-5-{slug}-mau.png",
         _make_contract_image_bytes(
-            "Ben thue: Ho gia dinh ca nhan tai UBND Xa A",
+            f"Ben thue: Ho gia dinh ca nhan tai {ascii_ubnd}",
             "Thoi han thue <= 10 nam | Chu ky CPI 05 nam (ND 103/2024)",
+            ascii_ubnd,
         ),
     )
     contract_pdf_url = _ensure_sample_private_file(
-        "ban-scan-hop-dong-xa-a-2026.txt",
-        b"UBND XA A - BAN SCAN HOP DONG THUE DAT CONG ICH 5% NAM 2026 (LUU PRIVATE + SHA-256).\n",
+        f"ban-scan-hop-dong-{slug}-2026.txt",
+        f"{ascii_ubnd} - BAN SCAN HOP DONG THUE DAT CONG ICH 5% NAM 2026 (LUU PRIVATE + SHA-256).\n".encode("utf-8"),
     )
 
-    # 2. Seed 20 PAAMS Lessees
+    # 2. Seed PAAMS Lessees
+    lessees_data = gen_people(cfg, N_LESSEES)
     lessees: list[str] = []
-    for ho_ten, cccd, sdt, dia_chi, loc, spouse in LESSEES_DATA:
+    for ho_ten, cccd, sdt, dia_chi, loc, spouse in lessees_data:
         existing = frappe.db.get_value("PAAMS Lessee", {"cccd": cccd}, "name")
         if existing:
             lessees.append(existing)
         else:
             doc = frappe.get_doc(
                 {
-                    "doctype": "PAAMS Lessee",
-                    "ho_ten": ho_ten,
-                    "cccd": cccd,
-                    "sdt": sdt,
-                    "dia_chi_thuong_tru": dia_chi,
-                    "dia_ban": loc,
-                    "is_local_individual": 1,
-                    "spouse_cccd": spouse,
+                    "doctype": "PAAMS Lessee", "ho_ten": ho_ten, "cccd": cccd, "sdt": sdt,
+                    "dia_chi_thuong_tru": dia_chi, "dia_ban": loc, "is_local_individual": 1, "spouse_cccd": spouse,
                 }
             ).insert(ignore_permissions=True)
             lessees.append(doc.name)
 
-    # 3. Seed 40 PAAMS Land Parcels across 4 hamlets
-    leaf_locs = ["Thon 1", "Thon 2", "Thon 3", "Thon 4"]
+    # 3. Seed PAAMS Land Parcels across all thôn (irregular sizes, polygons inside thôn cells)
+    prng = random.Random(f"{cfg['key']}-parcels")
     land_types = ["Đất trồng lúa", "Đất nông nghiệp khác", "Đất nuôi trồng thủy sản"]
+    land_weights = [6, 3, 1]
     parcels: list[str] = []
-    loc_slot_counter: dict[str, int] = {k: 0 for k in leaf_locs}
-    for idx in range(1, 41):
-        to_bd = f"{((idx - 1) // 5) + 1:02d}"
-        so_thua = f"{100 + idx}"
-        loc = leaf_locs[(idx - 1) % 4]
-        slot = loc_slot_counter[loc]
-        loc_slot_counter[loc] += 1
-        loai = land_types[(idx - 1) % 3]
-        area = 600 + ((idx * 173) % 3800)
-        parcel_geo = _parcel_geojson(loc, slot, to_bd, so_thua)
+    n_thon = len(leaf_locs)
+    for idx in range(1, N_PARCELS + 1):
+        to_bd = f"{prng.randint(1, 38):02d}"
+        so_thua = f"{prng.randint(12, 489)}"
+        loc = leaf_locs[(idx - 1) % n_thon]
+        loai = prng.choices(land_types, weights=land_weights)[0]
+        area = int(prng.lognormvariate(6.9, 0.55))  # lệch phải: nhiều thửa nhỏ ~1.000 m²
+        area = max(250, min(area, 9000))
+        parcel_geo = geo.parcel(loc, to_bd, so_thua)
         existing = frappe.db.exists("PAAMS Land Parcel", {"to_ban_do": to_bd, "so_thua": so_thua, "dia_ban": loc})
         if existing:
-            if not frappe.db.get_value("PAAMS Land Parcel", existing, "geolocation"):
-                frappe.db.set_value("PAAMS Land Parcel", existing, "geolocation", parcel_geo)
             parcels.append(existing)
-        else:
-            p = frappe.get_doc(
-                {
-                    "doctype": "PAAMS Land Parcel",
-                    "to_ban_do": to_bd,
-                    "so_thua": so_thua,
-                    "dia_ban": loc,
-                    "unit_type": "Phuong" if idx == 38 else "Xa",
-                    "dien_tich": area,
-                    "loai_dat": loai,
-                    "is_rice_land": 1 if loai == "Đất trồng lúa" else 0,
-                    "legal_status": "Origin_Unverified" if idx in (34, 35, 36) else "Active_5Percent_Fund",
-                    "geolocation": parcel_geo,
-                }
-            ).insert(ignore_permissions=True)
-            parcels.append(p.name)
+            continue
+        p = frappe.get_doc(
+            {
+                "doctype": "PAAMS Land Parcel", "to_ban_do": to_bd, "so_thua": so_thua, "dia_ban": loc,
+                "unit_type": "Phuong" if idx == 38 else "Xa", "dien_tich": area, "loai_dat": loai,
+                "is_rice_land": 1 if loai == "Đất trồng lúa" else 0,
+                "legal_status": "Origin_Unverified" if idx in (34, 35, 36) else "Active_5Percent_Fund",
+                "geolocation": parcel_geo,
+            }
+        ).insert(ignore_permissions=True)
+        parcels.append(p.name)
+    assert len(parcels) == N_PARCELS, "parcel (to_ban_do, so_thua, dia_ban) collision; change seed"
 
     # Make 3 vacant parcels look idle > 120 days for scan_idle_land
     for idle_p in parcels[26:29]:
@@ -375,6 +456,8 @@ def run():
             (add_days(today, -125), idle_p),
         )
 
+    conv_thon = frappe.db.get_value("PAAMS Land Parcel", parcels[39], "dia_ban")
+    conv_name = f"{conv_thon.replace('Thôn', 'Nhà văn hóa Thôn', 1)} (Chuyển đổi đất 5%)"
     # 4. Seed 6 PAAMS Land Status Changes (including pre-2014, post-2014, expired_unreturned, Asset Conversion)
     status_change_specs = [
         (parcels[33], "Encroached_Pre2014", 0, 0, "Rà soát hồ sơ lịch sử phát hiện hộ dân canh tác trước 01/07/2014."),
@@ -382,7 +465,7 @@ def run():
         (parcels[36], "Encroached_Post2014", 0, 0, "Phát hiện lấn chiếm ranh giới sau 01/07/2014 qua kiểm tra thực địa."),
         (parcels[37], "Encroached_Post2014", 0, 0, "Tự ý dựng lán trại sai mục đích trên đất công ích 5%."),
         (parcels[38], "Expired_Unreturned", 0, 0, "Hợp đồng cũ hết hạn nhưng người thuê chưa bàn giao mặt bằng sạch."),
-        (parcels[39], "Vacant_Clean", 1, 320, "Chuyển đổi 320 m² đất công ích xây dựng Nhà văn hóa Thôn 3 theo QĐ UBND xã."),
+        (parcels[39], "Vacant_Clean", 1, 320, f"Chuyển đổi 320 m² đất công ích xây dựng {conv_name} theo QĐ UBND xã."),
     ]
     for p_name, new_st, conv, conv_area, reason in status_change_specs:
         if frappe.db.exists("PAAMS Land Status Change", {"thua_dat": p_name, "docstatus": 1}):
@@ -395,7 +478,7 @@ def run():
                 "hien_trang_moi": new_st,
                 "chuyen_sang_cong_trinh": conv,
                 "dien_tich_chuyen_doi": conv_area if conv else 0,
-                "ten_cong_trinh_moi": "Nhà văn hóa Thôn 3 (Chuyển đổi đất 5%)" if conv else "",
+                "ten_cong_trinh_moi": conv_name if conv else "",
                 "ly_do": reason,
                 "bien_ban": contract_pdf_url,
             }
@@ -506,7 +589,7 @@ def run():
             leases.append(existing)
             continue
 
-        lessee_info = LESSEES_DATA[i % len(LESSEES_DATA)]
+        lessee_info = lessees_data[i % len(lessees_data)]
         is_cpi_long = i in (20, 21, 22)
         is_closed = i in (23, 24)
         end_date = add_days(today, offset)
@@ -688,37 +771,35 @@ def run():
             else:
                 v.submit()
 
-    # 9. Seed Module 2: 6 Infrastructure Assets + 30 Equipment Assets
+    # 9. Seed Module 2: infrastructure assets + equipment (≈ N_EQUIPMENT_TARGET_TOTAL_ASSETS total)
     infra_assets = []
-    for name, cat, loc, floor_area, rooms, year, cond, val in INFRA_SPECS:
+    for name, cat, loc, floor_area, rooms, year, cond, val in INFRA:
         existing = frappe.db.get_value("Asset", {"asset_name": name}, "name")
         if existing:
             infra_assets.append(existing)
             continue
         a = frappe.get_doc(
             {
-                "doctype": "Asset",
-                "asset_name": name,
-                "company": company,
-                "item_code": cat_to_item[cat],
-                "asset_category": cat,
-                "location": loc,
-                "is_existing_asset": 1,
-                "calculate_depreciation": 0,
-                "gross_purchase_amount": val,
-                "purchase_date": f"{year}-01-15",
-                "available_for_use_date": f"{year}-02-01",
+                "doctype": "Asset", "asset_name": name, "company": company, "item_code": cat_to_item[cat],
+                "asset_category": cat, "location": loc, "is_existing_asset": 1, "calculate_depreciation": 0,
+                "gross_purchase_amount": val, "purchase_date": f"{year}-01-15", "available_for_use_date": f"{year}-02-01",
                 "paams_loai": "Cong_trinh",
                 "paams_loai_cong_trinh": "Trường học" if "Trường" in cat else cat,
-                "paams_dien_tich_san": floor_area,
-                "paams_so_phong": rooms,
-                "paams_nam_su_dung": year,
+                "paams_dien_tich_san": floor_area, "paams_so_phong": rooms, "paams_nam_su_dung": year,
                 "paams_muc_xuong_cap": cond,
-                "paams_source_land_parcel": parcels[39] if "Thôn 3" in name else None,
             }
         ).insert(ignore_permissions=True)
         a.submit()
         infra_assets.append(a.name)
+
+    # Công trình hình thành từ chuyển đổi đất 5% (BR-L13): Asset do Land Status Change tự sinh, bổ sung thông số
+    conv_asset = frappe.db.get_value("Asset", {"paams_source_land_parcel": parcels[39]}, "name")
+    if conv_asset:
+        frappe.db.set_value(
+            "Asset", conv_asset,
+            {"gross_purchase_amount": 2_200_000_000, "paams_so_phong": 4, "paams_muc_xuong_cap": "Tốt", "paams_nam_su_dung": 2026},
+        )
+        infra_assets.append(conv_asset)
 
     equip_types = [
         ("Máy tính bộ Dell OptiPlex", "Máy tính", 14500000),
@@ -727,32 +808,26 @@ def run():
         ("Bộ bàn ghế tiếp công dân", "Bàn ghế", 6500000),
         ("Bộ âm thanh hội trường", "Âm thanh", 24000000),
     ]
+    erng = random.Random(f"{cfg['key']}-equip")
+    n_equip = max(10, N_EQUIPMENT_TARGET_TOTAL_ASSETS - len(infra_assets))
     equip_assets = []
-    for idx in range(1, 31):
+    for idx in range(1, n_equip + 1):
         base_name, cat, val = equip_types[(idx - 1) % len(equip_types)]
-        serial = f"PAAMS-XA-2026-{idx:03d}"
+        serial = f"PAAMS-{cfg['abbr']}-2026-{idx:03d}"
         existing = frappe.db.get_value("Asset", {"paams_serial_no": serial}, "name")
         if existing:
             equip_assets.append(existing)
             continue
-        loc = leaf_locs[(idx - 1) % 4]
+        loc = erng.choice(leaf_locs)
+        year = erng.choice([2019, 2021, 2022, 2023, 2024])
         a = frappe.get_doc(
             {
-                "doctype": "Asset",
-                "asset_name": f"{base_name} #{idx:02d}",
-                "company": company,
-                "item_code": cat_to_item[cat],
-                "asset_category": cat,
-                "location": loc,
-                "is_existing_asset": 1,
-                "calculate_depreciation": 0,
-                "gross_purchase_amount": val,
-                "purchase_date": "2024-03-10",
-                "available_for_use_date": "2024-03-15",
-                "paams_loai": "Thiet_bi",
-                "paams_nam_su_dung": 2024,
-                "paams_serial_no": serial,
-                "paams_tinh_trang_su_dung": "Hư hỏng" if idx in (7, 19) else "Đang sử dụng",
+                "doctype": "Asset", "asset_name": f"{base_name} #{idx:02d}", "company": company,
+                "item_code": cat_to_item[cat], "asset_category": cat, "location": loc, "is_existing_asset": 1,
+                "calculate_depreciation": 0, "gross_purchase_amount": round(val * erng.uniform(0.8, 1.15), -3),
+                "purchase_date": f"{year}-03-10", "available_for_use_date": f"{year}-03-15",
+                "paams_loai": "Thiet_bi", "paams_nam_su_dung": year, "paams_serial_no": serial,
+                "paams_tinh_trang_su_dung": "Hư hỏng" if idx % 11 == 7 else "Đang sử dụng",
             }
         ).insert(ignore_permissions=True)
         a.submit()
@@ -760,7 +835,7 @@ def run():
 
     # 10. Condition Assessments, 6 Maintenance Plans + Logs, 4 Incidents
     for idx, asset_name in enumerate(infra_assets):
-        cond = INFRA_SPECS[idx][6]
+        cond = frappe.db.get_value("Asset", asset_name, "paams_muc_xuong_cap") or "Tốt"
         if not frappe.db.exists("PAAMS Condition Assessment", {"asset": asset_name}):
             frappe.get_doc(
                 {
@@ -773,24 +848,24 @@ def run():
             ).insert(ignore_permissions=True)
 
         if not frappe.db.exists("Asset Maintenance", {"asset_name": asset_name}):
-            due_offset = [-8, 5, 12, -3, 10, 25][idx]
+            due_offset = [-8, 5, 12, -3, 10, 25][idx % 6]
             am = frappe.get_doc(
                 {
                     "doctype": "Asset Maintenance",
                     "asset_name": asset_name,
                     "company": company,
                     "maintenance_team": team_name,
-                    "paams_chi_phi_du_kien": 75000000 if idx in (0, 3) else 18000000,
+                    "paams_chi_phi_du_kien": 75000000 if idx % 5 in (0, 3) else 18000000,
                     "asset_maintenance_tasks": [
                         {
-                            "maintenance_task": f"Bảo trì định kỳ mái & hệ thống điện {INFRA_SPECS[idx][0]}",
+                            "maintenance_task": f"Bảo trì định kỳ mái & hệ thống điện {frappe.db.get_value('Asset', asset_name, 'asset_name')}",
                             "maintenance_type": "Preventive Maintenance",
                             "maintenance_status": "Planned",
                             "periodicity": "Half-yearly",
                             "start_date": add_days(today, due_offset - 180),
                             "end_date": add_days(today, 365),
                             "next_due_date": add_days(today, due_offset),
-                            "assign_to": "csvc@xa-a.local" if frappe.db.exists("User", "csvc@xa-a.local") else "Administrator",
+                            "assign_to": csvc_email,
                         }
                     ],
                 }
@@ -808,8 +883,12 @@ def run():
                 )
 
     incident_specs = [
-        (infra_assets[0], "Cao", "Can_Sua", "Mái tôn hội trường Nhà văn hóa Thôn 1 bị tốc 20m² sau gió lốc."),
-        (infra_assets[3], "Cao", "Can_Sua", "Hệ thống cấp nước Trạm y tế Xã A rò rỉ nghiêm trọng."),
+        (infra_assets[4], "Cao", "Can_Sua", "Mái tôn hội trường nhà văn hóa bị tốc 20m² sau gió lốc."),
+        (infra_assets[5], "Trung_Binh", "Cho_Xac_Minh", "Tường nhà văn hóa nứt chân móng sau mùa mưa lũ."),
+        (infra_assets[6], "Thap", "Khong_Can_Sua", "Hệ thống đèn hội trường chập chờn, đã thay bóng."),
+        (infra_assets[3], "Cao", "Can_Sua", f"Hệ thống cấp nước {frappe.db.get_value('Asset', infra_assets[3], 'asset_name')} rò rỉ nghiêm trọng."),
+        (equip_assets[2], "Trung_Binh", "Cho_Xac_Minh", "Máy chiếu hội trường mờ hình, nghi hỏng bóng đèn."),
+        (equip_assets[9], "Thap", "Khong_Can_Sua", "Bàn ghế tiếp công dân lỏng ốc, đã siết lại."),
         (equip_assets[6], "Trung_Binh", "Cho_Xac_Minh", "Máy in Laser phòng một cửa báo lỗi kẹt giấy liên tục."),
         (equip_assets[18], "Thap", "Khong_Can_Sua", "Loa micro hết pin, đã thay pin hoạt động bình thường."),
     ]
@@ -849,7 +928,7 @@ def run():
 
     # 12. Seed 8 PAAMS Documents (real private files + SHA-256) & verify integrity
     for idx in range(1, 9):
-        so_hieu = f"TL-UBND-XA-A-2026-{idx:02d}"
+        so_hieu = f"TL-UBND-{cfg['abbr']}-2026-{idx:02d}"
         if not frappe.db.exists("PAAMS Document", {"so_hieu": so_hieu}):
             frappe.get_doc(
                 {
@@ -857,7 +936,7 @@ def run():
                     "loai_tai_lieu": ["Quyet_Dinh", "Hop_Dong", "Bien_Ban", "Phuong_An"][idx % 4],
                     "so_hieu": so_hieu,
                     "ngay_ban_hanh": add_days(today, -idx * 5),
-                    "dia_ban": leaf_locs[(idx - 1) % 4],
+                    "dia_ban": leaf_locs[(idx - 1) % n_thon],
                     "file": contract_img_url if idx % 2 == 0 else contract_pdf_url,
                     "lien_ket": [
                         {"loai_ho_so": "PAAMS Land Parcel", "ho_so": parcels[idx - 1]},
@@ -878,32 +957,43 @@ def run():
                     source_name=first_doc,
                     text=text,
                     page=page_no,
-                    location="Thon 1",
+                    location=leaf_locs[0],
                 )
 
-    search_chunks(query="thời hạn cho thuê đất công ích 5 phần trăm tối đa 10 năm", location="Thon 1", min_score=0.1)
-    search_chunks(query="mức phạt nhân đôi tại phường cho điều 8 10 13 và trần 250 triệu", location="Thon 1", min_score=0.1)
-    search_chunks(query="nội dung không tồn tại CCCD 048090001234 SĐT 0912345678", location="Thon 1", min_score=0.99)
+    search_chunks(query="thời hạn cho thuê đất công ích 5 phần trăm tối đa 10 năm", location=leaf_locs[0], min_score=0.1)
+    search_chunks(query="mức phạt nhân đôi tại phường cho điều 8 10 13 và trần 250 triệu", location=leaf_locs[0], min_score=0.1)
+    search_chunks(query="nội dung không tồn tại CCCD 048090001234 SĐT 0912345678", location=leaf_locs[0], min_score=0.99)
 
-    for u in ("diachinh@xa-a.local", "csvc@xa-a.local", "lanhdao@xa-a.local"):
+    for u in (f"diachinh@{cfg['domain']}.local", csvc_email, f"lanhdao@{cfg['domain']}.local"):
         if frappe.db.exists("User", u):
             generate_digest_for_user(u, today=today)
 
     # 14. Immutable Audit Log milestone
-    if not frappe.db.exists("PAAMS Audit Log", {"action": "FULL_XA_A_DEMO_SEED"}):
+    if not frappe.db.exists("PAAMS Audit Log", {"action": f"DEMO_SEED_{cfg['abbr']}"}):
         frappe.get_doc(
             {
                 "doctype": "PAAMS Audit Log",
                 "actor": "Administrator",
-                "action": "FULL_XA_A_DEMO_SEED",
+                "action": f"DEMO_SEED_{cfg['abbr']}",
                 "details": (
-                    f"Seeded full UBND Xa A dataset: {len(parcels)} parcels, {len(lessees)} lessees, "
+                    f"Seeded full {cfg['ten_ubnd']} dataset: {len(parcels)} parcels, {len(lessees)} lessees, "
                     f"{len(leases)} leases, {len(auctions)} auctions, {len(infra_assets)} infra, {len(equip_assets)} equipment."
                 ),
             }
         ).insert(ignore_permissions=True)
 
     frappe.db.commit()
+
+    # Kho tri thức pháp lý (RAG): không nạp thì chatbot từ chối mọi câu hỏi pháp lý
+    try:
+        from paams.ai.rag import ingest_legal_corpus
+
+        rag = ingest_legal_corpus()
+        frappe.db.commit()
+        print(f"[RAG] {rag}")
+    except Exception as exc:  # gateway/embedding lỗi không được làm hỏng seed
+        print(f"[RAG] bỏ qua nạp kho pháp lý: {type(exc).__name__}: {exc}")
+
     print(
         f"[FULL DEMO SEED OK] Parcels={len(parcels)}, Lessees={len(lessees)}, Leases={len(leases)}, "
         f"Auctions={len(auctions)}, Infra={len(infra_assets)}, Equipment={len(equip_assets)}"

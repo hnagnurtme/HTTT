@@ -256,6 +256,15 @@ def ask(
                         val = targs.get(id_key)
                         if val and str(val).strip().upper() not in allowed_ctx_upper:
                             targs.pop(id_key, None)
+                    # LLM nhỏ hay trả giá trị rác ("{}", "null") hoặc tên địa bàn không tồn tại: bỏ để không lọc ra 0 kết quả
+                    for arg_key, arg_val in list(targs.items()):
+                        if isinstance(arg_val, str) and arg_val.strip().lower() in ("", "{}", "[]", "null", "none"):
+                            targs.pop(arg_key, None)
+                    if targs.get("location") and not frappe.db.exists("Location", targs["location"]):
+                        targs.pop("location", None)
+                    # Planner nhỏ hay bỏ trống `query`: tra cứu văn bản luôn dùng câu hỏi (đã che PII) làm truy vấn
+                    if tc["name"] == "search_internal_knowledge" and not (targs.get("query") or "").strip():
+                        targs["query"] = masked_q_only
                     if tc["name"] == "get_land_parcel_overview" and not any(
                         targs.get(k) for k in ("parcel_id", "to_ban_do", "so_thua")
                     ):

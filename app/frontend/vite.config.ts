@@ -7,6 +7,9 @@ import tailwindcss from '@tailwindcss/vite';
 
 const rootDir = process.cwd();
 const frappeOrigin = process.env.VITE_FRAPPE_PROXY_TARGET ?? 'http://localhost:8080';
+// Multi-site: giữ nguyên Host của trình duyệt (vd nam-phuoc.localhost) để nginx/Frappe chọn đúng site.
+// Đặt VITE_PROXY_CHANGE_ORIGIN=true khi trỏ thẳng vào 1 site cố định.
+const changeOrigin = process.env.VITE_PROXY_CHANGE_ORIGIN === 'true';
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -24,11 +27,11 @@ export default defineConfig({
     host: true,
     port: 5174,
     proxy: {
-      '/api': { target: frappeOrigin, changeOrigin: true },
-      '/assets': { target: frappeOrigin, changeOrigin: true },
-      '/files': { target: frappeOrigin, changeOrigin: true },
-      '/private': { target: frappeOrigin, changeOrigin: true },
-      '/socket.io': { target: frappeOrigin, changeOrigin: true, ws: true },
+      '/api': { target: frappeOrigin, changeOrigin },
+      '/assets': { target: frappeOrigin, changeOrigin },
+      '/files': { target: frappeOrigin, changeOrigin },
+      '/private': { target: frappeOrigin, changeOrigin },
+      '/socket.io': { target: frappeOrigin, changeOrigin, ws: true },
     },
   },
   test: {
