@@ -44,12 +44,15 @@ class TestPhase3Extensions(FrappeTestCase):
         if frappe.db.db_type != "postgres":
             return
 
+        # Test tự tạo địa bàn, không phụ thuộc dữ liệu seed của xã nào
+        if not frappe.db.exists("Location", "Thon 1"):
+            frappe.get_doc({"doctype": "Location", "location_name": "Thon 1", "is_group": 0}).insert(ignore_permissions=True)
         doc = frappe.get_doc(
             {
                 "doctype": "PAAMS Document",
                 "loai_tai_lieu": "Quyet_Dinh",
                 "so_hieu": "QĐ-RAG-TEST-2026",
-                "dia_ban": "Thon 1" if frappe.db.exists("Location", "Thon 1") else None,
+                "dia_ban": "Thon 1",
             }
         ).insert(ignore_permissions=True)
 

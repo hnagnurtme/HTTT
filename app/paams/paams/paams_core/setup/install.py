@@ -449,7 +449,7 @@ def ensure_workflows():
                 "action": "Kích hoạt kế hoạch",
                 "next_state": "Đã duyệt",
                 "allowed": "PAAMS Asset Officer",
-                "condition": "(doc.paams_chi_phi_du_kien or 0) <= (frappe.db.get_value('PAAMS Settings', None, 'big_plan_threshold') or 50000000)",
+                "condition": "float(doc.paams_chi_phi_du_kien or 0) <= float(frappe.db.get_value('PAAMS Settings', None, 'big_plan_threshold') or 50000000)",
             },
             {
                 "state": "Dự thảo",

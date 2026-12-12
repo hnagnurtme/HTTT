@@ -1,0 +1,25 @@
+{
+  "key": "nam-phuoc",
+  "site": "nam-phuoc.localhost",
+  "ten_xa": "Nam Phước",
+  "ten_ubnd": "UBND Xã Nam Phước",
+  "abbr": "NP",
+  "center": {"lat": 15.830404, "lon": 108.257515},
+  "verified": false,
+  "nguon": [
+    "https://vi.wikipedia.org/wiki/Nam_Ph%C6%B0%E1%BB%9Bc (17 thôn từ 29/6/2026, tọa độ, trường, trạm y tế) [CẦN KIỂM]",
+    "NQ 1659/NQ-UBTVQH15 ngày 16/6/2025: xã lập từ TT Nam Phước + xã Duy Phước + xã Duy Vinh [CẦN KIỂM]"
+  ],
+  "thon": [
+    "Bình An", "Câu Lâu", "Châu Hiệp", "Duy Phước", "Duy Vinh", "Hà Nam",
+    "Lang Châu", "Long Xuyên 1", "Long Xuyên 2", "Mỹ Hòa", "Mỹ Xuyên",
+    "Phước Xuyên", "Trà Đông", "Triều Châu", "Vĩnh Nam", "Xuyên Đông", "Xuyên Tây"
+  ],
+  "cong_trinh": [
+    {"ten": "Trường Mầm non Nam Phước", "loai": "Trường mầm non", "thon": "Phước Xuyên", "dien_tich": 640, "phong": 12, "nam": 2012, "xuong_cap": "Xuống cấp nhẹ", "gia": 4200000000},
+    {"ten": "Trường Tiểu học Nam Phước", "loai": "Trường tiểu học", "thon": "Long Xuyên 2", "dien_tich": 1100, "phong": 20, "nam": 2009, "xuong_cap": "Tốt", "gia": 7200000000},
+    {"ten": "Trường THCS Nam Phước", "loai": "Trường tiểu học", "thon": "Mỹ Hòa", "dien_tich": 1250, "phong": 22, "nam": 2006, "xuong_cap": "Xuống cấp nhẹ", "gia": 8100000000},
+    {"ten": "Trạm Y tế xã Nam Phước", "loai": "Trạm y tế", "thon": "Triều Châu", "dien_tich": 420, "phong": 10, "nam": 2014, "xuong_cap": "Xuống cấp nghiêm trọng", "gia": 3500000000}
+  ],
+  "so_thon_co_nha_van_hoa": 8
+}
