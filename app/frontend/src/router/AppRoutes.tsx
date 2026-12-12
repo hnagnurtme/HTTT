@@ -9,6 +9,9 @@ const LoginPage = lazy(() => import('@/features/auth/pages/LoginPage'));
 const HomePage = lazy(() => import('@/features/home/pages/HomePage'));
 const LandParcelsPage = lazy(() => import('@/features/land/pages/LandParcelsPage'));
 const LocationsPage = lazy(() => import('@/features/locations/pages/LocationsPage'));
+const EquipmentPage = lazy(() => import('@/features/equipment/EquipmentPage'));
+const MaintenanceLogsPage = lazy(() => import('@/features/maintenance/MaintenanceLogsPage'));
+const ReviewTasksPage = lazy(() => import('@/features/review-tasks/ReviewTasksPage'));
 const AiChatPage = lazy(() => import('@/features/ai/pages/AiChatPage'));
 const GatewayStatusBar = lazy(() =>
   import('@/features/ai/components/GatewayStatusBar').then(({ GatewayStatusBar }) => ({ default: GatewayStatusBar })),
@@ -244,13 +247,7 @@ export function AppRoutes() {
               path="/equipment"
               element={
                 <RequireRole allowed={['PAAMS Asset Officer', 'PAAMS Land Officer', 'PAAMS Leader']}>
-                  <DocTypeListPage
-                    doctype="Asset"
-                    title="Thiết bị, dụng cụ & Tem QR"
-                    pinnedFields={['asset_name', 'asset_category', 'location', 'paams_serial_no', 'paams_nguoi_giu']}
-                    baseFilters={[['paams_loai', '=', 'Thiet_bi']]}
-                    createDefaults={{ paams_loai: 'Thiet_bi', is_existing_asset: 1, calculate_depreciation: 0 }}
-                  />
+                  <EquipmentPage />
                 </RequireRole>
               }
             />
@@ -271,12 +268,7 @@ export function AppRoutes() {
               path="/maintenance-logs"
               element={
                 <RequireRole allowed={['PAAMS Asset Officer', 'PAAMS Leader']}>
-                  <DocTypeListPage
-                    doctype="Asset Maintenance Log"
-                    title="Đợt bảo trì & Nghiệm thu"
-                    pinnedFields={['asset_name', 'task_name', 'maintenance_status', 'due_date']}
-                    locationField="__none__"
-                  />
+                  <MaintenanceLogsPage />
                 </RequireRole>
               }
             />
@@ -327,13 +319,7 @@ export function AppRoutes() {
             <Route
               path="/review-tasks"
               element={
-                <DocTypeListPage
-                  doctype="PAAMS Review Task"
-                  title="Việc cần xử lý (Rà soát tự động)"
-                  description="Danh sách việc rà soát hạn hợp đồng (90/60/30/quá hạn), lịch bảo trì (≤ 15 ngày/trễ hạn) và kiểm kê định kỳ."
-                  pinnedFields={['task_type', 'level', 'status', 'due_date', 'reference_name', 'assigned_to']}
-                  locationField="dia_ban"
-                />
+                <ReviewTasksPage />
               }
             />
             <Route
@@ -444,7 +430,7 @@ export function AppRoutes() {
                     doctype="PAAMS Audit Log"
                     title="Nhật ký kiểm toán bất biến"
                     description="Truy vết mọi thao tác trọng yếu (chống sửa/xóa ở tầng PostgreSQL Trigger)."
-                    pinnedFields={['event_type', 'actor', 'reference_doctype', 'reference_name', 'event_time']}
+                    pinnedFields={['event_time', 'actor', 'action', 'target_doctype', 'target_name']}
                     locationField="__none__"
                   />
                 </RequireRole>

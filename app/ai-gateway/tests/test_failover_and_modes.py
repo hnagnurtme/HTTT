@@ -262,6 +262,30 @@ class TestFailoverAndModes(unittest.TestCase):
             self.assertEqual(served2, "groq:openai/gpt-oss-120b")
             self.assertTrue(any(t.startswith("skip:gemini:gemini-3.6-flash:cooldown_") for t in trace2))
 
+    def test_local_embedding_option_only_applies_when_configured_and_on_premise(self):
+        # Mặc định (không đặt biến local): on_premise vẫn từ chối embedding cloud như cũ
+        router = _fresh_router(PAAMS_LOCAL_EMBEDDING_PROVIDER="")
+        with self.assertRaises(Exception) as ctx:
+            router.embed("xin chào", requested_mode="on_premise")
+        self.assertIn("Cloud embedding disabled", str(ctx.exception))
+
+        # Đặt ollama:bge-m3: on_premise dùng Ollama cục bộ, cloud_hybrid vẫn dùng Gemini mặc định
+        with patch.dict(os.environ, {"PAAMS_LOCAL_EMBEDDING_PROVIDER": "ollama:bge-m3"}, clear=False):
+            router = _fresh_router(PAAMS_LOCAL_EMBEDDING_PROVIDER="ollama:bge-m3")
+            self.assertEqual(router.embedding_spec("on_premise"), "ollama:bge-m3")
+            self.assertEqual(router.embedding_spec("cloud_hybrid"), "gemini:gemini-embedding-001")
+            seen = {}
+
+            def fake_ollama_embed(text, model="bge-m3", dim=1024, timeout_s=10):
+                seen["model"] = model
+                seen["dim"] = dim
+                return [0.0] * dim
+
+            router.providers["ollama"].embed = fake_ollama_embed
+            vec, version = router.embed("xin chào", requested_mode="on_premise")
+            self.assertEqual((len(vec), version, seen["model"], seen["dim"]), (1024, "bge-m3", "bge-m3", 1024))
+            self.assertEqual(router.get_health("on_premise")["embedding_provider"], "ollama:bge-m3")
+
 
 if __name__ == "__main__":
     unittest.main()

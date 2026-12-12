@@ -2,10 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { Add, CloudDownload, Earth, Edit, FitToScreen, List, Location, Search, TrashCan } from '@carbon/icons-react';
+import { Add, CloudDownload, Earth, Edit, FitToScreen, List, ListBulleted, Location, Search, TrashCan } from '@carbon/icons-react';
 import { extractFrappeError } from '@/api/doctype.api';
 import { gisApi, type MapLocationRecord } from '@/api/gis.api';
 import { Checkbox } from '@/components/ui/checkbox';
+import { LocationsTreeView } from '../LocationsTreeView';
 import { DocTypeFormModal } from '@/features/doctype/components/DocTypeFormModal';
 import { useDocList, useDocMutations, useDocTypeMeta } from '@/features/doctype/hooks/useDocType';
 import { notify } from '@/lib/notify';
@@ -314,7 +315,7 @@ function VnAdminSyncModal({
 
 export function LocationsPage() {
   const qc = useQueryClient();
-  const [viewMode, setViewMode] = useState<'list' | 'map'>('list');
+  const [viewMode, setViewMode] = useState<'tree' | 'list' | 'map'>('tree');
   const [searchText, setSearchText] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedName, setSelectedName] = useState<string | null>(null);
@@ -354,6 +355,29 @@ export function LocationsPage() {
     setSelectedName(name);
     setModalOpen(true);
   };
+
+  const rowActions = (row: MapLocationRecord) => (
+    <RowActions
+      actions={[
+        { label: 'Sửa & vẽ đường bao', icon: Edit, onClick: () => openEdit(row.name) },
+        {
+          label: 'Xóa địa bàn',
+          icon: TrashCan,
+          tone: 'danger',
+          confirm: {
+            title: `Xóa địa bàn "${row.location_name}"?`,
+            description: 'Chỉ xóa được địa bàn không còn địa bàn con hoặc hồ sơ liên kết.',
+            confirmLabel: 'Xóa',
+          },
+          onClick: () =>
+            deleteMutation.mutate(row.name, {
+              onSuccess: () => notify.success(`Đã xóa địa bàn ${row.location_name}.`),
+              onError: (err) => notify.error(extractFrappeError(err)),
+            }),
+        },
+      ]}
+    />
+  );
 
   const columns: TableColumn<MapLocationRecord>[] = [
     {
@@ -461,6 +485,15 @@ export function LocationsPage() {
               onChange={(v) => setViewMode(v)}
               options={[
                 {
+                  value: 'tree',
+                  label: (
+                    <span className="inline-flex items-center gap-1.5">
+                      <ListBulleted size={15} aria-hidden />
+                      Cây Xã → Thôn
+                    </span>
+                  ),
+                },
+                {
                   value: 'list',
                   label: (
                     <span className="inline-flex items-center gap-1.5">
@@ -525,6 +558,24 @@ export function LocationsPage() {
 
       {viewMode === 'map' ? (
         <LocationsMapView locations={filteredLocations} onSelectLocation={openEdit} />
+      ) : viewMode === 'tree' ? (
+        <Card>
+          <TableToolbar
+            search={
+              <Input
+                icon={<Search size={15} aria-hidden />}
+                placeholder="Tìm tên địa bàn..."
+                value={searchText}
+                onChange={(e) => setSearchText(e.target.value)}
+              />
+            }
+          />
+          {listQuery.isPending ? (
+            <div className="p-6 text-center text-caption text-muted-foreground">Đang tải cây địa bàn...</div>
+          ) : (
+            <LocationsTreeView locations={allLocations} query={searchText} onEdit={openEdit} renderActions={rowActions} />
+          )}
+        </Card>
       ) : (
         <Card>
           <TableToolbar

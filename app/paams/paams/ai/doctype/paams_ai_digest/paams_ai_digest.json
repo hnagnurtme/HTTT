@@ -44,7 +44,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Nguồn sinh",
-   "options": "AI\nTemplate",
+   "options": "AI\nTemplate\nRule_Engine",
    "reqd": 1
   },
   {

@@ -436,9 +436,25 @@ class FailoverRouter:
 
         raise ProviderUnavailableError(f"All providers failed in mode={mode}: {trace}")
 
+    @staticmethod
+    def embedding_spec(mode: str) -> str:
+        """Chọn nhà cung cấp embedding theo chế độ triển khai.
+
+        Mặc định không đổi: PAAMS_EMBEDDING_PROVIDER (gemini:gemini-embedding-001). Chỉ khi đặt
+        PAAMS_LOCAL_EMBEDDING_PROVIDER (ví dụ ollama:bge-m3) thì chế độ on_premise dùng mô hình cục bộ,
+        dữ liệu không rời mạng nội bộ. Cột paams_chunk.embedding là vector(1024): bge-m3 dense cho 1024 chiều
+        [CẦN KIỂM bằng lần gọi thật; provider tự từ chối nếu số chiều khác 1024]. Vector của hai mô hình khác
+        nhau không so sánh được nên truy vấn lọc theo model_version và cần nạp lại kho khi đổi mô hình.
+        """
+        default = os.environ.get("PAAMS_EMBEDDING_PROVIDER", "gemini:gemini-embedding-001")
+        local = os.environ.get("PAAMS_LOCAL_EMBEDDING_PROVIDER", "").strip()
+        if mode == "on_premise" and local.startswith("ollama:"):
+            return local
+        return default
+
     def embed(self, text: str, requested_mode: str | None = None, embedding_provider: str | None = None) -> tuple[list[float], str]:
         mode = self.resolve_mode(requested_mode)
-        spec = embedding_provider or os.environ.get("PAAMS_EMBEDDING_PROVIDER", "gemini:gemini-embedding-001")
+        spec = embedding_provider or self.embedding_spec(mode)
         if mode == "on_premise" and not spec.startswith("ollama:"):
             raise ProviderUnavailableError("Cloud embedding disabled in on_premise mode")
 
@@ -503,8 +519,8 @@ class FailoverRouter:
             "lock_on_premise": self.lock_on_premise,
             "embedding_provider": (
                 "postgresql:tsvector_fts"
-                if mode == "on_premise" and not os.environ.get("PAAMS_EMBEDDING_PROVIDER", "").startswith("ollama:")
-                else os.environ.get("PAAMS_EMBEDDING_PROVIDER", "gemini:gemini-embedding-001")
+                if mode == "on_premise" and not self.embedding_spec(mode).startswith("ollama:")
+                else self.embedding_spec(mode)
             ),
             "tiers": tiers,
         }

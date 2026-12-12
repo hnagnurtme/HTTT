@@ -1,11 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import {
   coerceFieldValue,
+  fromDatetimeLocalValue,
+  hasStatusBadge,
+  hasViolationFinding,
+  isLeaseOverdue,
+  isReadOnlyChildTable,
+  toDatetimeLocalValue,
   getEditableFormSections,
   getStatusBadge,
   getVisibleListFields,
   isFieldVisible,
   parseSelectOptions,
+  resolveFieldDefault,
 } from './schema-helpers';
 import type { FrappeDocTypeMeta } from '@/types/frappe.types';
 
@@ -80,5 +87,109 @@ describe('coerceFieldValue', () => {
   });
   it('leaves other field types untouched', () => {
     expect(coerceFieldValue('Data', '0')).toBe('0');
+  });
+});
+
+describe('resolveFieldDefault', () => {
+  it('resolves __user to the signed-in user id', () => {
+    expect(resolveFieldDefault('__user', 'csvc@nam-phuoc.local')).toBe('csvc@nam-phuoc.local');
+    expect(resolveFieldDefault('__user', undefined)).toBe('');
+  });
+  it('resolves Today to an ISO date and passes other values through', () => {
+    expect(resolveFieldDefault('Today')).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(resolveFieldDefault('Cao')).toBe('Cao');
+  });
+});
+
+describe('coerceChildRows', () => {
+  it('coerces cells by child field type and tolerates non-array input', async () => {
+    const { coerceChildRows } = await import('./schema-helpers');
+    const fields = [
+      { fieldname: 'gia', fieldtype: 'Currency' },
+      { fieldname: 'ok', fieldtype: 'Check' },
+    ] as import('@/types/frappe.types').FrappeDocField[];
+    expect(coerceChildRows(fields, [{ gia: '1,500', ok: true, name: 'x' }])).toEqual([{ gia: 1500, ok: 1, name: 'x' }]);
+    expect(coerceChildRows(fields, undefined)).toEqual([]);
+  });
+});
+
+describe('isImmutableLogDoctype', () => {
+  it('flags audit and AI footprint logs only', async () => {
+    const { isImmutableLogDoctype } = await import('./schema-helpers');
+    expect(isImmutableLogDoctype('PAAMS Audit Log')).toBe(true);
+    expect(isImmutableLogDoctype('PAAMS AI Footprint')).toBe(true);
+    expect(isImmutableLogDoctype('PAAMS Land Lease')).toBe(false);
+  });
+});
+
+describe('getStatusBadge: workflow_state (P3-1) and non-submittable (P3-8)', () => {
+  it('prefers workflow_state over docstatus', () => {
+    expect(getStatusBadge(1, undefined, { workflowState: 'Hiệu lực' })).toEqual({ label: 'Hiệu lực', tone: 'ok' });
+    expect(getStatusBadge(0, undefined, { workflowState: 'Chờ duyệt ký' }).tone).toBe('warn');
+    expect(getStatusBadge(0, undefined, { workflowState: 'Chờ duyệt thanh lý' }).tone).toBe('warn');
+    expect(getStatusBadge(0, undefined, { workflowState: 'Chờ Lãnh đạo duyệt' }).tone).toBe('warn');
+    expect(getStatusBadge(0, undefined, { workflowState: 'Dự thảo' }).tone).toBe('neutral');
+    expect(getStatusBadge(1, undefined, { workflowState: 'Hết hạn' }).tone).toBe('warn');
+    expect(getStatusBadge(1, undefined, { workflowState: 'Thanh lý' }).tone).toBe('crit');
+    expect(getStatusBadge(1, undefined, { workflowState: 'Lưu trữ' }).tone).toBe('off');
+    expect(getStatusBadge(1, undefined, { workflowState: 'Đã duyệt' }).tone).toBe('ok');
+  });
+
+  it('keeps docstatus behaviour without workflow_state', () => {
+    expect(getStatusBadge(0).label).toBe('Dự thảo');
+    expect(getStatusBadge(1).label).toBe('Đã duyệt');
+  });
+
+  it('does not call a non-submittable record a draft', () => {
+    const info = getStatusBadge(0, undefined, { isSubmittable: false });
+    expect(info.label).not.toBe('Dự thảo');
+  });
+
+  it('hasStatusBadge: only submittable or status/workflow_state doctypes', () => {
+    const base = { name: 'X', fields: [] } as FrappeDocTypeMeta;
+    expect(hasStatusBadge(base)).toBe(false);
+    expect(hasStatusBadge({ ...base, is_submittable: 1 })).toBe(true);
+    expect(
+      hasStatusBadge({ ...base, fields: [{ fieldname: 'workflow_state', label: 'S', fieldtype: 'Link' }] }),
+    ).toBe(true);
+  });
+});
+
+describe('isLeaseOverdue (P2-4)', () => {
+  const lease = 'PAAMS Land Lease';
+  it('flags Hiệu lực leases past ngay_het_han', () => {
+    expect(isLeaseOverdue(lease, { workflow_state: 'Hiệu lực', ngay_het_han: '2026-01-01' }, '2026-12-13')).toBe(true);
+  });
+  it('does not flag future, other states or other doctypes', () => {
+    expect(isLeaseOverdue(lease, { workflow_state: 'Hiệu lực', ngay_het_han: '2027-01-01' }, '2026-12-13')).toBe(false);
+    expect(isLeaseOverdue(lease, { workflow_state: 'Hiệu lực', ngay_het_han: '2026-12-13' }, '2026-12-13')).toBe(false);
+    expect(isLeaseOverdue(lease, { workflow_state: 'Thanh lý', ngay_het_han: '2026-01-01' }, '2026-12-13')).toBe(false);
+    expect(isLeaseOverdue('Asset', { workflow_state: 'Hiệu lực', ngay_het_han: '2026-01-01' }, '2026-12-13')).toBe(false);
+  });
+});
+
+describe('Datetime and violation helpers', () => {
+  it('converts Frappe datetimes for datetime-local inputs and back', () => {
+    expect(toDatetimeLocalValue('2026-12-08 12:42:00.123456')).toBe('2026-12-08T12:42:00');
+    expect(fromDatetimeLocalValue('2026-12-08T12:42')).toBe('2026-12-08 12:42:00');
+    expect(coerceFieldValue('Datetime', '2026-12-08T12:42')).toBe('2026-12-08 12:42:00');
+    expect(coerceFieldValue('Datetime', '2026-12-08 12:42:00.5')).toBe('2026-12-08 12:42:00.5');
+    expect(toDatetimeLocalValue('')).toBe('');
+  });
+  it("resolves the 'Now' default", () => {
+    expect(String(resolveFieldDefault('Now'))).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/);
+  });
+  it('hasViolationFinding ignores Khong/empty', () => {
+    expect(hasViolationFinding('Lan_Chiem')).toBe(true);
+    expect(hasViolationFinding('Khong')).toBe(false);
+    expect(hasViolationFinding('')).toBe(false);
+    expect(hasViolationFinding(undefined)).toBe(false);
+  });
+});
+
+describe('isReadOnlyChildTable (P2-7)', () => {
+  it('User.roles is view-only', () => {
+    expect(isReadOnlyChildTable('User', 'roles')).toBe(true);
+    expect(isReadOnlyChildTable('PAAMS Land Parcel', 'roles')).toBe(false);
   });
 });

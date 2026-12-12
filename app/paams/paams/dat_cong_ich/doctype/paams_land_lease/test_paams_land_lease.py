@@ -121,3 +121,74 @@ class TestPAAMSLandLease(FrappeTestCase):
         )
         with self.assertRaises(frappe.ValidationError):
             lease2.insert(ignore_permissions=True)
+
+
+class TestLeaseSubmitSeparationOfDuty(FrappeTestCase):
+    """Cán bộ địa chính không được tự duyệt (Submit) hợp đồng; Lãnh đạo thì được."""
+
+    OFFICER = "sod-officer@test.local"
+    LEADER = "sod-leader@test.local"
+
+    def setUp(self):
+        frappe.flags.skip_auction_link = True
+        for email, role in ((self.OFFICER, "PAAMS Land Officer"), (self.LEADER, "PAAMS Leader")):
+            if not frappe.db.exists("User", email):
+                frappe.get_doc(
+                    {
+                        "doctype": "User",
+                        "email": email,
+                        "first_name": email.split("@")[0],
+                        "enabled": 1,
+                        "send_welcome_email": 0,
+                        "roles": [{"role": role}],
+                    }
+                ).insert(ignore_permissions=True)
+
+    def tearDown(self):
+        frappe.flags.skip_auction_link = False
+        frappe.set_user("Administrator")
+
+    def _draft_lease(self, so_thua):
+        loc = _ensure_test_location()
+        parcel = frappe.get_doc(
+            {
+                "doctype": "PAAMS Land Parcel",
+                "to_ban_do": "97",
+                "so_thua": so_thua,
+                "dia_ban": loc,
+                "dien_tich": 1000,
+                "loai_dat": "Đất trồng lúa",
+            }
+        ).insert(ignore_permissions=True)
+        return frappe.get_doc(
+            {
+                "doctype": "PAAMS Land Lease",
+                "thua_dat": parcel.name,
+                "ben_thue": "Nguyen Van B",
+                "is_local_individual": 1,
+                "ngay_bat_dau": "2026-01-01",
+                "ngay_het_han": "2031-01-01",
+                "gia_thue_nam": 5000000,
+                "rent_schedule": [
+                    {
+                        "ky_thu": "2026",
+                        "han_nop": "2026-03-31",
+                        "so_tien_phai_nop": 5000000,
+                        "trang_thai": "Da_Nop",
+                        "so_bien_lai_nsnn": "BL-SOD-001",
+                    }
+                ],
+            }
+        ).insert(ignore_permissions=True)
+
+    def test_land_officer_cannot_submit_lease(self):
+        lease = self._draft_lease("301")
+        frappe.set_user(self.OFFICER)
+        with self.assertRaisesRegex(frappe.PermissionError, "Chỉ Lãnh đạo UBND"):
+            lease.submit()
+
+    def test_leader_can_submit_lease(self):
+        lease = self._draft_lease("302")
+        frappe.set_user(self.LEADER)
+        lease.submit()
+        self.assertEqual(lease.docstatus, 1)

@@ -32,6 +32,11 @@
   "so_loi_phai_nop",
   "tham_quyen",
   "trang_thai_chap_hanh",
+  "section_province",
+  "ngay_chuyen_ho_so_tinh",
+  "nguoi_chuyen_ho_so_tinh",
+  "so_cong_van_trinh_tinh",
+  "ghi_chu_trinh_tinh",
   "so_bien_lai_nop_phat",
   "bien_ban_vphc",
   "amended_from"
@@ -239,11 +244,44 @@
    "fieldtype": "Currency",
    "label": "Số lợi phải nộp NSNN sau khấu trừ",
    "read_only": 1
+  },
+  {
+   "fieldname": "section_province",
+   "fieldtype": "Section Break",
+   "label": "Hồ sơ trình Chủ tịch UBND tỉnh (vượt thẩm quyền cấp xã)",
+   "depends_on": "eval:doc.tham_quyen=='Escalate_To_Provincial_Chairman'"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "ngay_chuyen_ho_so_tinh",
+   "fieldtype": "Date",
+   "label": "Ngày chuyển hồ sơ lên tỉnh",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "nguoi_chuyen_ho_so_tinh",
+   "fieldtype": "Link",
+   "label": "Người lập hồ sơ trình tỉnh",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "so_cong_van_trinh_tinh",
+   "fieldtype": "Data",
+   "label": "Số công văn trình tỉnh"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "ghi_chu_trinh_tinh",
+   "fieldtype": "Small Text",
+   "label": "Ghi chú hồ sơ trình tỉnh"
   }
  ],
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-08 12:45:00.000000",
+ "modified": "2026-12-13 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Dat Cong Ich",
  "name": "PAAMS Land Violation",

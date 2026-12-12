@@ -41,7 +41,9 @@ def score_task(task: dict) -> float:
 
 def _call_ai_gateway(gateway_url: str, model: str, payload: dict, timeout_s: int) -> dict:
     headers = {"Content-Type": "application/json"}
-    token = frappe.conf.get("paams_ai_gateway_token")
+    import os
+
+    token = (frappe.conf.get("paams_ai_gateway_token") or os.environ.get("PAAMS_GATEWAY_TOKEN") or "").strip()
     if token:
         headers["X-Paams-Token"] = token
     req = urllib.request.Request(
@@ -108,7 +110,11 @@ def generate_digest_for_user(user: str, today=None) -> str | None:
     valid_ids = {t["name"] for t in ranked}
 
     settings = frappe.get_single("PAAMS Settings") if frappe.db.exists("DocType", "PAAMS Settings") else frappe._dict()
-    gateway_url = (settings.get("ai_gateway_url") or "").strip()
+    # Dùng cùng cách phân giải URL với chatbot (PAAMS Settings, rồi env PAAMS_AI_GATEWAY_URL) và luôn gọi /v1/digest
+    from paams.ai.rag import resolve_gateway_base_url
+
+    base_url = resolve_gateway_base_url()
+    gateway_url = f"{base_url}/v1/digest" if base_url else ""
     model_name = (settings.get("ai_model_name") or "").strip()
     timeout_s = int(settings.get("ai_timeout_s") or 15)
 
@@ -161,7 +167,10 @@ def generate_digest_for_user(user: str, today=None) -> str | None:
                         }
                     )
             if validated_items and resp.get("tom_tat"):
-                source = "AI"
+                # /v1/digest hiện ghép câu theo quy tắc, không gọi LLM: chỉ nhãn "AI" khi gateway báo model đã dùng
+                llm_model = str(resp.get("served_by_model") or "").strip()
+                source = "AI" if llm_model else "Rule_Engine"
+                model_name = llm_model or "ai-gateway-rule-based"
                 noi_dung = unmask_pii(str(resp["tom_tat"]), token_map)
                 digest_items = validated_items
             else:
@@ -176,7 +185,7 @@ def generate_digest_for_user(user: str, today=None) -> str | None:
             "nguoi_nhan": user,
             "ngay_gui": ref_date,
             "source": source,
-            "model": model_name if source == "AI" else "deterministic-template",
+            "model": model_name if source != "Template" else "deterministic-template",
             "prompt_version": "digest_v1",
             "latency_ms": latency_ms,
             "gateway_request_id": gateway_request_id,
@@ -193,17 +202,17 @@ def generate_digest_for_user(user: str, today=None) -> str | None:
             "type": "Alert",
             "document_type": "PAAMS AI Digest",
             "document_name": digest.name,
-            "subject": f"[{source}] Bản nhắc rà soát ngày {ref_date} ({len(digest_items)} việc ưu tiên)",
+            "subject": f"[{ {'AI': 'AI', 'Rule_Engine': 'Quy tắc', 'Template': 'Mẫu'}.get(source, source) }] Bản nhắc rà soát ngày {ref_date} ({len(digest_items)} việc ưu tiên)",
         }
     ).insert(ignore_permissions=True)
 
     record_footprint(
         operation_type="Digest",
-        status="Success" if source == "AI" else "Fallback",
+        status="Success" if source in ("AI", "Rule_Engine") else "Fallback",
         source=source,
         target_doctype="PAAMS AI Digest",
         target_name=digest.name,
-        model=model_name if source == "AI" else "deterministic-template",
+        model=model_name if source != "Template" else "deterministic-template",
         prompt_version="digest_v1",
         gateway_request_id=gateway_request_id,
         latency_ms=latency_ms,

@@ -4,7 +4,13 @@ import urllib.request
 
 import frappe
 from paams.paams_core.rent import classify_rent_row
-from paams.paams_core.permissions import count_permitted, get_list_all, require_paams_user
+from paams.paams_core.permissions import (
+    count_permitted,
+    count_permitted_or_zero,
+    get_list_all,
+    get_list_all_or_empty,
+    require_paams_user,
+)
 from frappe.utils import cint, date_diff, getdate, nowdate
 
 VN_ADMIN_API_BASE = "https://provinces.open-api.vn/api/v2"
@@ -17,15 +23,59 @@ def get_csrf_token() -> str:
 
 
 @frappe.whitelist()
+def get_workflow_actions(doctype: str, name: str) -> dict:
+    """Trạng thái workflow hiện tại và các hành động người dùng hiện tại được phép thực hiện.
+
+    `has_workflow = False` khi DocType không có Workflow đang bật (giao diện dùng nút Submit chung)."""
+    from frappe.model.workflow import get_transitions, get_workflow_name
+
+    require_paams_user()
+    doc = frappe.get_doc(doctype, name)
+    doc.check_permission("read")
+    workflow_name = get_workflow_name(doctype)
+    if not workflow_name:
+        return {"has_workflow": False, "state": None, "actions": []}
+    state_field = frappe.db.get_value("Workflow", workflow_name, "workflow_state_field")
+    seen, actions = set(), []
+    for t in get_transitions(doc):
+        if t.action in seen:
+            continue
+        seen.add(t.action)
+        actions.append({"action": t.action, "next_state": t.next_state})
+    return {
+        "has_workflow": True,
+        "workflow": workflow_name,
+        "state": doc.get(state_field),
+        "actions": actions,
+    }
+
+
+@frappe.whitelist(methods=["POST"])
+def apply_workflow_action(doctype: str, name: str, action: str) -> dict:
+    """Áp dụng một hành động workflow. Frappe kiểm quyền theo transition (vai trò + điều kiện)."""
+    from frappe.model.workflow import apply_workflow, get_workflow_name
+
+    require_paams_user()
+    if not get_workflow_name(doctype):
+        frappe.throw("DocType này không có quy trình phê duyệt (Workflow).")
+    doc = frappe.get_doc(doctype, name)
+    doc.check_permission("read")
+    updated = apply_workflow(doc, action)
+    state_field = frappe.db.get_value("Workflow", get_workflow_name(doctype), "workflow_state_field")
+    return {"name": updated.name, "state": updated.get(state_field), "docstatus": updated.docstatus}
+
+
+@frappe.whitelist()
 def get_dashboard_summary(location: str | None = None) -> dict:
     """Return rich executive KPI, finance, breakdown, and action-queue summary for PAAMS HomePage."""
     require_paams_user()
+    frappe.flags.paams_restricted_doctypes = []
     loc_filter = {"dia_ban": location} if location else {}
     asset_loc_filter = {"location": location} if location else {}
     today = getdate(nowdate())
 
     # 1. Land Parcels breakdown & by_location
-    parcels = get_list_all(
+    parcels = get_list_all_or_empty(
         "PAAMS Land Parcel",
         filters=loc_filter,
         fields=["name", "dia_ban", "dien_tich", "dien_tich_con_lai", "legal_status", "physical_status"],
@@ -65,7 +115,7 @@ def get_dashboard_summary(location: str | None = None) -> dict:
     lease_filters = {**loc_filter, "docstatus": 1}
     if frappe.db.has_column("PAAMS Land Lease", "workflow_state"):
         lease_filters["workflow_state"] = "Hiệu lực"
-    leases = get_list_all(
+    leases = get_list_all_or_empty(
         "PAAMS Land Lease",
         filters=lease_filters,
         fields=["name", "ngay_het_han"],
@@ -89,7 +139,7 @@ def get_dashboard_summary(location: str | None = None) -> dict:
             expiry_buckets["safe"] += 1
 
     # 3. Finance: Rent collection NSNN & Maintenance cost & Violations
-    all_submitted_leases = get_list_all(
+    all_submitted_leases = get_list_all_or_empty(
         "PAAMS Land Lease", filters={**loc_filter, "docstatus": 1}, pluck="name"
     )
     rent_paid = 0.0
@@ -124,7 +174,7 @@ def get_dashboard_summary(location: str | None = None) -> dict:
         asset_fields.append("paams_loai")
     if has_cond:
         asset_fields.append("paams_muc_xuong_cap")
-    assets = get_list_all("Asset", filters={**asset_loc_filter, "docstatus": ["<", 2]}, fields=asset_fields)
+    assets = get_list_all_or_empty("Asset", filters={**asset_loc_filter, "docstatus": ["<", 2]}, fields=asset_fields)
     asset_total = len(assets)
     infra_count = 0
     equip_count = 0
@@ -144,9 +194,9 @@ def get_dashboard_summary(location: str | None = None) -> dict:
 
     maint_filters: dict = {"docstatus": ["<", 2]}
     if location:
-        loc_assets = get_list_all("Asset", filters={"location": location}, pluck="name")
+        loc_assets = get_list_all_or_empty("Asset", filters={"location": location}, pluck="name")
         maint_filters["asset_name"] = ["in", loc_assets or ["__none__"]]
-    maint_logs = get_list_all(
+    maint_logs = get_list_all_or_empty(
         "Asset Maintenance Log",
         filters=maint_filters,
         fields=["maintenance_status", "due_date", "paams_chi_phi"],
@@ -166,14 +216,14 @@ def get_dashboard_summary(location: str | None = None) -> dict:
             maint_status["planned"] += 1
 
     open_incidents = (
-        count_permitted(
+        count_permitted_or_zero(
             "PAAMS Incident", {**asset_loc_filter, "ket_luan": ["in", ["Cho_Xac_Minh", "Can_Sua"]]}
         )
         if frappe.db.exists("DocType", "PAAMS Incident")
         else 0
     )
     violations_open = (
-        count_permitted(
+        count_permitted_or_zero(
             "PAAMS Land Violation",
             {**loc_filter, "docstatus": ["<", 2], "trang_thai_chap_hanh": ["in", ["Chua_Nop_Phat", "Chuyen_Tinh"]]},
         )
@@ -181,7 +231,7 @@ def get_dashboard_summary(location: str | None = None) -> dict:
         else 0
     )
     violations_escalated = (
-        count_permitted(
+        count_permitted_or_zero(
             "PAAMS Land Violation",
             {
                 **loc_filter,
@@ -195,34 +245,34 @@ def get_dashboard_summary(location: str | None = None) -> dict:
     )
 
     # 5. Review tasks, Urgent queue, Campaigns & AI Digest
-    open_tasks = count_permitted("PAAMS Review Task", {**loc_filter, "status": ["in", ["Mo", "Dang_Xu_Ly"]]})
-    urgent_tasks = count_permitted(
+    open_tasks = count_permitted_or_zero("PAAMS Review Task", {**loc_filter, "status": ["in", ["Mo", "Dang_Xu_Ly"]]})
+    urgent_tasks = count_permitted_or_zero(
         "PAAMS Review Task",
         {**loc_filter, "status": ["in", ["Mo", "Dang_Xu_Ly"]], "level": ["in", ["Qua_Han", "Tre_Han", "Khan_Cap"]]},
     )
-    urgent_queue = get_list_all(
+    urgent_queue = get_list_all_or_empty(
         "PAAMS Review Task",
         filters={**loc_filter, "status": ["in", ["Mo", "Dang_Xu_Ly"]]},
         fields=["name", "task_type", "level", "due_date", "reference_doctype", "reference_name", "dia_ban", "notes"],
         order_by="due_date asc",
         limit_page_length=6,
     )
-    active_campaigns = count_permitted("PAAMS Inventory Campaign", {**loc_filter, "trang_thai": "Dang_Ra_Soat"})
-    latest_campaigns = get_list_all(
+    active_campaigns = count_permitted_or_zero("PAAMS Inventory Campaign", {**loc_filter, "trang_thai": "Dang_Ra_Soat"})
+    latest_campaigns = get_list_all_or_empty(
         "PAAMS Inventory Campaign",
         filters=loc_filter,
         fields=["name", "ky", "dia_ban", "trang_thai", "ty_le_hoan_thanh", "so_sai_lech"],
         order_by="ngay_lap desc",
         limit_page_length=4,
     )
-    recent_digests = count_permitted("PAAMS AI Digest")
-    latest_digests = get_list_all(
+    recent_digests = count_permitted_or_zero("PAAMS AI Digest")
+    latest_digests = get_list_all_or_empty(
         "PAAMS AI Digest",
         fields=["name", "ngay_gui", "source", "model", "nguoi_nhan"],
         order_by="ngay_gui desc, creation desc",
         limit_page_length=1,
     )
-    documents_count = count_permitted("PAAMS Document", loc_filter)
+    documents_count = count_permitted_or_zero("PAAMS Document", loc_filter)
 
     return {
         "land": {
@@ -265,6 +315,8 @@ def get_dashboard_summary(location: str | None = None) -> dict:
             "latest_campaigns": latest_campaigns,
             "latest_digest": latest_digests[0] if latest_digests else None,
         },
+        # DocType mà người dùng không có quyền đọc: khối KPI tương ứng chỉ trả 0, không làm hỏng cả trang.
+        "restricted_doctypes": list(frappe.flags.paams_restricted_doctypes),
     }
 
 
@@ -607,4 +659,38 @@ def get_land_parcel_detail(parcel_name: str) -> dict:
         "inspections": inspections,
         "violations": violations,
         "auctions": auctions,
+    }
+
+
+@frappe.whitelist()
+def get_overdue_leases(names: str | list | None = None) -> dict:
+    """P2-4: cờ "Quá hạn" cho hợp đồng thuê đất, KHÔNG đổi trạng thái hợp đồng.
+
+    Hợp đồng đang Hiệu lực mà ngay_het_han < hôm nay là quá hạn. Trạng thái chỉ đổi bằng thao tác nghiệp vụ
+    (Đánh dấu Hết hạn / Thanh lý). Chỉ trả hợp đồng người dùng được đọc. `names` (JSON list hoặc list) giới hạn
+    phạm vi, ví dụ các dòng đang hiện trong danh sách.
+
+    Trả {"today": ..., "overdue": {<name>: {"is_overdue": 1, "days_overdue": n, "ngay_het_han": ...}}}.
+    Frontend: gọi một lần cho trang danh sách rồi tra theo name; hợp đồng không có trong `overdue` là chưa quá hạn.
+    """
+    require_paams_user()
+    today = getdate(nowdate())
+    filters: dict = {"docstatus": 1, "ngay_het_han": ["<", today]}
+    if frappe.db.has_column("PAAMS Land Lease", "workflow_state"):
+        filters["workflow_state"] = "Hiệu lực"
+    if isinstance(names, str):
+        names = json.loads(names) if names.strip().startswith("[") else [n for n in names.split(",") if n]
+    if names:
+        filters["name"] = ["in", names]
+    rows = get_list_all_or_empty("PAAMS Land Lease", filters=filters, fields=["name", "ngay_het_han"])
+    return {
+        "today": str(today),
+        "overdue": {
+            r.name: {
+                "is_overdue": 1,
+                "days_overdue": date_diff(today, getdate(r.ngay_het_han)),
+                "ngay_het_han": str(r.ngay_het_han),
+            }
+            for r in rows
+        },
     }

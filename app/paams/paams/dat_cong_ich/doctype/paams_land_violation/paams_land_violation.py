@@ -81,6 +81,23 @@ class PAAMSLandViolation(Document):
         else:
             self.tham_quyen = "Chu_Tich_Cap_Xa"
 
+    def before_save(self):
+        self._guard_provincial_state()
+
+    def before_update_after_submit(self):
+        self._guard_provincial_state()
+
+    def _guard_provincial_state(self):
+        """Chuyen_Tinh chỉ đặt được qua prepare_provincial_submission (kiểm thẩm quyền, ghi ngày và người lập)."""
+        if self.flags.via_provincial_submission:
+            return
+        if self.trang_thai_chap_hanh == "Chuyen_Tinh" and self.has_value_changed("trang_thai_chap_hanh"):
+            frappe.throw(
+                "Trạng thái 'Chuyển tỉnh' chỉ được đặt bằng thao tác 'Lập hồ sơ trình tỉnh' "
+                "(chỉ áp dụng khi mức phạt vượt thẩm quyền cấp xã).",
+                frappe.ValidationError,
+            )
+
     def before_submit(self):
         # BR-L01: Chặn ban hành QĐ xử phạt/cưỡng chế trên thửa chưa xác minh nguồn gốc hoặc lấn chiếm trước 01/07/2014
         if self.thua_dat:
@@ -111,5 +128,61 @@ class PAAMSLandViolation(Document):
         ):
             frappe.throw(
                 "Mức phạt đề xuất vượt trần thẩm quyền cấp xã/phường (250 triệu cá nhân / 500 triệu tổ chức). "
-                "Chủ tịch UBND cấp xã không được ban hành QĐ xử phạt — bắt buộc chuyển hồ sơ lên Chủ tịch UBND cấp tỉnh."
+                "Chủ tịch UBND cấp xã không được ban hành QĐ xử phạt — bắt buộc chuyển hồ sơ lên Chủ tịch UBND cấp tỉnh "
+                "(dùng thao tác 'Lập hồ sơ trình tỉnh')."
             )
+
+
+@frappe.whitelist(methods=["POST"])
+def prepare_provincial_submission(name: str, so_cong_van: str | None = None, ghi_chu: str | None = None) -> dict:
+    """Lập hồ sơ trình Chủ tịch UBND tỉnh cho vi phạm có mức phạt vượt trần cấp xã (BR-L15).
+
+    Đặt trang_thai_chap_hanh = Chuyen_Tinh, ghi ngày và người lập, trả về bộ thông tin hồ sơ để in/đính kèm.
+    Không tính lại mức phạt, không sinh khung phạt theo bậc diện tích: bảng khung phạt cần dữ liệu pháp lý đã
+    xác nhận [CẦN KIỂM] nên chưa đưa vào hệ thống.
+    """
+    doc = frappe.get_doc("PAAMS Land Violation", name)
+    doc.check_permission("write")
+    if doc.docstatus != 0:
+        frappe.throw("Chỉ lập hồ sơ trình tỉnh cho vi phạm còn ở trạng thái Dự thảo.")
+    if cint(doc.is_force_majeure):
+        frappe.throw("Vi phạm thuộc diện bất khả kháng được miễn phạt (K.9 Đ.81), không có hồ sơ trình tỉnh.")
+    doc.run_method("validate")  # tính lại tham_quyen theo dữ liệu hiện tại
+    if doc.tham_quyen != "Escalate_To_Provincial_Chairman":
+        frappe.throw(
+            "Mức phạt đề xuất nằm trong thẩm quyền Chủ tịch UBND cấp xã nên không cần trình tỉnh."
+        )
+    if not doc.bien_ban_vphc:
+        frappe.throw("Cần đính kèm biên bản vi phạm hành chính (bien_ban_vphc) trước khi lập hồ sơ trình tỉnh.")
+
+    doc.trang_thai_chap_hanh = "Chuyen_Tinh"
+    doc.ngay_chuyen_ho_so_tinh = nowdate()
+    doc.nguoi_chuyen_ho_so_tinh = frappe.session.user
+    if so_cong_van:
+        doc.so_cong_van_trinh_tinh = so_cong_van
+    if ghi_chu:
+        doc.ghi_chu_trinh_tinh = ghi_chu
+    doc.flags.via_provincial_submission = True
+    doc.save()
+
+    cap = flt(get_value("COMMUNE_FINE_CAP_ORG" if doc.loai_chu_the == "To_Chuc" else "COMMUNE_FINE_CAP_IND", default=0))
+    return {
+        "name": doc.name,
+        "trang_thai_chap_hanh": doc.trang_thai_chap_hanh,
+        "ngay_chuyen_ho_so_tinh": str(doc.ngay_chuyen_ho_so_tinh),
+        "ho_so": {
+            "thua_dat": doc.thua_dat,
+            "dia_ban": doc.dia_ban,
+            "nhom_vi_pham": doc.nhom_vi_pham,
+            "loai_chu_the": doc.loai_chu_the,
+            "doi_tuong": doc.doi_tuong,
+            "dien_tich_vi_pham_m2": doc.dien_tich_vi_pham_m2,
+            "muc_phat_co_ban": doc.muc_phat_co_ban,
+            "he_so_dia_ban": doc.he_so_dia_ban,
+            "he_so_chu_the": doc.he_so_chu_the,
+            "muc_phat_de_xuat": doc.muc_phat_de_xuat,
+            "tran_tham_quyen_cap_xa": cap,
+            "bien_ban_vphc": doc.bien_ban_vphc,
+        },
+        "luu_y": "Khung phạt theo bậc diện tích chưa được số hóa: cần dữ liệu pháp lý đã xác nhận [CẦN KIỂM].",
+    }

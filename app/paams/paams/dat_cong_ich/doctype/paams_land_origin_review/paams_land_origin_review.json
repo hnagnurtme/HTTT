@@ -40,7 +40,7 @@
  "owner": "Administrator",
  "permissions": [
   {"cancel": 1, "create": 1, "delete": 1, "read": 1, "role": "PAAMS Admin", "submit": 1, "write": 1},
-  {"create": 1, "read": 1, "role": "PAAMS Land Officer", "submit": 1, "write": 1},
+  {"create": 1, "read": 1, "role": "PAAMS Land Officer", "write": 1},
   {"read": 1, "role": "PAAMS Leader", "submit": 1, "write": 1},
   {"read": 1, "role": "PAAMS AI"}
  ],

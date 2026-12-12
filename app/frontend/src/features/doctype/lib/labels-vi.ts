@@ -161,6 +161,9 @@ export const ENUM_LABEL_VI: Record<string, string> = {
   Hoi_Dong_Cap_Xa: 'Hội đồng đấu giá cấp xã',
   Thanh_Cong: 'Thành công',
   Khong_Thanh: 'Không thành',
+  Khong_Co_Nguoi_Hoac_1_Nguoi_DK: 'Không có người hoặc chỉ 1 người đăng ký',
+  Chi_1_Nguoi_Du_Hoac_Tra_Gia: 'Chỉ 1 người đủ điều kiện hoặc trả giá',
+  Rut_Gia_Hoac_Ly_Do_Khac: 'Rút giá hoặc lý do khác',
   Bo_Coc: 'Bỏ cọc (tịch thu & cấm ĐG)',
   // Origin / Inspection / Handover / Recovery / Violation
   Du_DK_Cap_So_Giam_Quy: 'Đủ ĐK cấp sổ (giảm quỹ 5%)',
@@ -276,6 +279,9 @@ export const ENUM_LABEL_VI: Record<string, string> = {
   Phuong_An: 'Phương án',
   Bao_Cao: 'Báo cáo',
   Hop_Le: 'Hợp lệ (SHA-256)',
+  Chua_Co_Hash: 'Chưa có mã băm',
+  Assistant: 'Trợ lý AI',
+  User: 'Người dùng',
   Thieu_File: 'Thiếu tệp',
   // ERPNext Statuses
   Draft: 'Dự thảo',
