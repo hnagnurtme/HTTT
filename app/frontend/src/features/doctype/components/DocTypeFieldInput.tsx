@@ -10,12 +10,30 @@ import {
   getDisplayOptionLabel,
   splitFieldLabelAndNote,
 } from '@/features/doctype/lib/labels-vi';
+import { looksLikeHtml, sanitizeRichText } from '@/features/doctype/lib/rich-text';
 import { parseSelectOptions, toDatetimeLocalValue, toPrimitiveString } from '@/features/doctype/lib/schema-helpers';
 import { GeoBoundaryEditor } from '@/shared/map';
 import { Badge, Button, Field, IconButton, Input, Select, Textarea } from '@/shared/ui';
 import type { FrappeDocField } from '@/types/frappe.types';
 
 const EMPTY_SELECT = '__EMPTY__';
+
+function RichTextView({ html, className }: { html: string; className?: string }) {
+  return (
+    <div
+      className={[
+        'rounded-well border border-border bg-muted/30 px-3 py-2 text-body leading-relaxed',
+        '[&_p]:my-1 [&_ul]:my-1 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:my-1 [&_ol]:list-decimal [&_ol]:pl-5',
+        '[&_li]:my-0.5 [&_strong]:font-semibold [&_a]:underline',
+        className,
+      ]
+        .filter(Boolean)
+        .join(' ')}
+      // HTML qua sanitizeRichText (allowlist thẻ, bỏ mọi thuộc tính trừ href an toàn).
+      dangerouslySetInnerHTML={{ __html: sanitizeRichText(html) }}
+    />
+  );
+}
 
 function LinkInput({
   targetDoctype,
@@ -312,11 +330,30 @@ export function DocTypeFieldInput({
           );
         }
 
+        if (field.fieldtype === 'Text Editor') {
+          const isHtml = looksLikeHtml(stringVal);
+          return (
+            <div className="md:col-span-2">
+              <Field label={labelNode} error={errorMsg}>
+                {!disabled && (
+                  <Textarea
+                    value={stringVal}
+                    onChange={(e) => rhf.onChange(e.target.value)}
+                    rows={isHtml ? 4 : 3}
+                  />
+                )}
+                {(disabled || isHtml) && stringVal && (
+                  <RichTextView html={stringVal} className={disabled ? undefined : 'mt-2'} />
+                )}
+              </Field>
+            </div>
+          );
+        }
+
         if (
           field.fieldtype === 'Text' ||
           field.fieldtype === 'Small Text' ||
-          field.fieldtype === 'Long Text' ||
-          field.fieldtype === 'Text Editor'
+          field.fieldtype === 'Long Text'
         ) {
           return (
             <Field label={labelNode} error={errorMsg}>
