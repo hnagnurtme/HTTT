@@ -15,32 +15,38 @@ Môi trường: `http://nam-phuoc.localhost:5174/#/login` (và `duy-xuyen.localh
 | `csvc@nam-phuoc.local` | Công trình, thiết bị, bảo trì, sự cố. **Chỉ thấy Thôn Hà Nam** |
 | `quantri@nam-phuoc.local` | Quản trị, bảng giá, hệ số K |
 
-### 0.2 KHÔNG làm khi demo (đã thấy lỗi thật)
+### 0.2 Lưu ý khi demo (cập nhật 2026-12-13, sau đợt sửa lỗi)
 
-1. **Không bấm "Phê duyệt / Kích hoạt" trên hợp đồng Dự thảo bằng `diachinh@`.** Hợp đồng thành `Hiệu lực` ngay, không qua Lãnh đạo (A1, ảnh 46). Đây là lỗ hổng tách quyền.
-2. **Không mở `/home` bằng `diachinh@` hay `csvc@`.** Khung đỏ "Không tải được số liệu điều hành", mọi KPI về 0 (D, B). Chỉ dùng `lanhdao@` hoặc `quantri@`.
-3. **Không bấm Tạo mới ở `/asset-movements` và `/maintenance-plans`.** Form thiếu bảng con, lưu báo lỗi (B). Chỉ mở danh sách và giải thích.
-4. **Không dùng câu RAG pháp lý làm ca thành công.** Model `qwen3:1.7b` diễn đạt sai ý dù trích dẫn đúng (C).
-5. **Không chạy form đấu giá "Thành công".** Form không có bảng người tham gia (A1, A2). Dùng ca "Không thành" và ca bị chặn.
-6. **Không bấm Xóa/Sửa ở `/audit-logs` và `/ai-footprint`.** Nút vẫn hiện, chưa ai chứng kiến trigger DB chặn.
-7. **Ô "Người đánh giá" / "Người báo cáo" mặc định `__user`** làm lưu lỗi. Nếu tạo mới ở `/condition-assessments`, `/incidents`: xóa ô đó trước khi lưu (B).
+Bản ghi lỗi gốc (A1, A2, B, C, D) đã được xử lý như bảng dưới. Cột "Đã kiểm" cho biết đã bấm thật trên giao diện hay chỉ có test.
+
+| # | Điểm cũ | Hiện tại | Đã kiểm |
+|---|---|---|---|
+| 1 | Địa chính bấm "Phê duyệt / Kích hoạt" làm hợp đồng thành `Hiệu lực` | Đã sửa. Hợp đồng có nút workflow; Địa chính chỉ thấy "Trình duyệt ký", Lãnh đạo mới có "Phê duyệt & Ký HĐ". Backend cũng chặn. **Có thể demo live** | Bấm thật trên `HD-2026-0027` (Dự thảo → Chờ duyệt ký → Hiệu lực) |
+| 2 | `/home` lỗi với `diachinh@`, `csvc@` | Đã sửa. Trang mở được, ô nào không đủ quyền thì trả 0 kèm danh sách `restricted_doctypes` | Mở thật không lỗi; số KPI mới đọc qua API |
+| 3 | Tạo mới ở `/asset-movements`, `/maintenance-plans` | **Chưa chắc.** Bảng `assets` đã có trình nhập dòng; kế hoạch bảo trì không có bảng công việc trên form. **Vẫn không bấm Tạo mới**, chỉ mở danh sách | Chưa thử lưu thật |
+| 4 | Câu RAG pháp lý bằng `qwen3:1.7b` | **Chưa đổi.** Giới hạn của model nhỏ. Không dùng làm ca thành công | Không áp dụng |
+| 5 | Form đấu giá "Thành công" | Form đã có bảng người tham gia. **Chưa tạo ca thành công qua form**, nên vẫn ưu tiên ca "Không thành" và ca bị chặn | Mới thấy ô nhập dòng; chưa lưu |
+| 6 | Sửa/Xóa ở `/audit-logs`, `/ai-footprint` | Đã sửa. Nút Tạo/Sửa/Xóa đã ẩn, form chỉ đọc. Trigger DB chặn `UPDATE`/`DELETE` đã được test xác nhận | Test backend; chưa mở màn bằng `quantri@` |
+| 7 | `__user` ở "Người đánh giá" / "Người báo cáo" | Đã sửa cho form, không cần xóa ô nữa | Chỉ có test đơn vị; chưa tạo thử `/condition-assessments`, `/incidents` |
+
+**Còn nên tránh:** điểm 3, 4, 5 và Tạo mới ở các form chưa kiểm (điểm 7).
 
 ### 0.3 KHÔNG khẳng định khi trả lời hội đồng
 
 | Câu nên tránh | Vì sao | Nói thay bằng |
 |---|---|---|
-| "Nhật ký không sửa/xóa được ở tầng CSDL" | Trigger có trong mã (`install.py`), chưa xác nhận có trong DB site, UI còn nút Xóa | "Thiết kế có trigger chặn; nhóm đang kiểm chứng trên site" |
+| "Nhật ký không sửa/xóa được ở tầng CSDL" | Đã xác nhận trigger có trong DB site: `UPDATE`/`DELETE` bị chặn, UI đã ẩn nút | Có thể nói, kèm "đã kiểm trên site `nam-phuoc`" (chưa kiểm site `duy-xuyen`) |
 | "Dữ liệu không rời mạng nội bộ" | `/settings` đang `On-Premise` nhưng model embedding là `gemini-embedding-001` | "Chế độ chat là Ollama nội bộ; embedding cần cấu hình lại để khép kín" |
 | "Hệ thống chặn ở backend" cho phân quyền menu/route | `RequireRole` chặn ở React. Quyền thật ở Frappe, bằng chứng gián tiếp là các lỗi `does not have doctype access` | Tách rõ hai tầng |
 | "Hai xã có dữ liệu khác nhau" | Hai site dùng cùng khuôn seed (60 thửa, 21 HĐ). Chỉ khác tên thôn, diện tích, vài số | "Dữ liệu mô phỏng cùng khuôn; chứng cứ DB riêng là `HD-2026-0001` tồn tại ở cả hai với địa bàn khác" |
-| Quy trình hợp đồng "có nút Trình ký, Duyệt" | UI không có nút; phải chọn tay "Trạng thái phê duyệt" | Dùng ảnh workflow, nói thẳng đây là việc cần hoàn thiện UI |
+| Quy trình hợp đồng "có nút Trình ký, Duyệt" | Đã có nút và đã bấm thật. Chỉ chưa thử nhánh "Trả lại sửa" | Có thể nói và demo live; không nói đã thử đủ mọi nhánh |
 | Ngưỡng/hệ số pháp lý "đã chuẩn" | Docs Phase 7 ghi chưa có chuyên gia pháp lý xác nhận | "Mô phỏng theo luật, cần xác nhận pháp lý" |
 | Tên "Tạ Văn Khải / CCCD 048083001019" | Là ví dụ trong `app/docs/08`, không khớp dữ liệu thật | Dùng `THUA-00030`, người thuê Lâm Xuân Hùng, HĐ `HD-2026-0019`, 10.300.000 đ/năm |
 
 ### 0.4 Trước giờ demo (15 phút)
 
-- [ ] Mở `/home` bằng `lanhdao@`, **ghi lại số liệu hiện tại**. Agent đã tạo bản ghi `DEMO-` nên số đã đổi (A1 thấy 66 thửa, 26 hợp đồng so với 60/21 lúc đầu). Đừng đọc số trong kịch bản mà không nhìn màn.
-- [ ] Quyết định dọn bản ghi `DEMO-` hay giữ (mục 6). Dọn cần Hủy (Cancel) trước khi xóa, mất thời gian, dễ lỗi. Gợi ý: **giữ**, và nói rõ trong demo đó là dữ liệu thử.
+- [ ] Mở `/home` bằng `lanhdao@`, **ghi lại số liệu hiện tại**. Các bản ghi `DEMO-` do agent tạo trước đó đã được xóa (2026-12-13); hiện chỉ còn bộ dữ liệu workflow `DEMO-WF` (xem mục 6). Số liệu có thể lệch kịch bản vài đơn vị: đọc theo màn, đừng đọc theo văn bản.
+- [ ] Quyết định giữ hay xóa bộ `DEMO-WF` (mục 6). Giữ thì nói rõ đó là dữ liệu thử.
 - [ ] Mở sẵn 4 cửa sổ riêng (hoặc profile) cho 4 tài khoản, để không phải đăng nhập lại giữa chừng.
 - [ ] Mở sẵn `duy-xuyen.localhost:5174` với `lanhdao@duy-xuyen.local`.
 - [ ] Kiểm AI Gateway còn chạy (hỏi thử `THUA-00030` bằng `lanhdao@`).
@@ -82,7 +88,7 @@ Nói theo 4 nấc trong `app/docs/09-demo-plan-and-subagents.md` mục 8.1: nỗ
 ### Bước 3. Quỹ đất lõi (6 phút) `diachinh@`
 1. `/land-parcels` (1,5′): danh sách (Địa chính chỉ thấy Bình An). Tạo thửa mẫu hoặc **nhập trùng tờ/thửa** để thấy chặn ngay. Hiện trạng ô bị khóa. *Script:* "Hệ thống tự cấp mã THUA, đặt đất ở trạng thái sạch và khóa không cho cấp sổ đỏ. Muốn đổi hiện trạng phải lập phiếu biến động có lý do."
 2. `/land-status` (1,5′): thử đổi hiện trạng thửa đang có hợp đồng hiệu lực → chặn. Phiếu nháp chưa làm đất đổi gì; chỉ khi kích hoạt mới đổi và tự mở hồ sơ xác minh nguồn gốc (ảnh 17, 21).
-3. `/land-leases` (3′): **dùng ảnh, không làm live** cho đoạn workflow vì UI không có nút. Ảnh 24 (thiếu đấu giá bị chặn), 27–29 (Dự thảo → Chờ duyệt ký → Hiệu lực), 30–31 (hiệu lực bị khóa), 33 (chỉ trường phụ lục CPI còn sửa được), 34 (nhảy cóc sang thanh lý bị chặn). Ảnh thanh lý còn nợ kỳ thu: tra mục 4 của `a1/README.md`. Live được: lỗi thiếu đấu giá, mở `HD-2026-0026` đang `Hiệu lực`.
+3. `/land-leases` (3′): **có thể làm live** đoạn workflow (UI đã có nút; xem mục 8). Ảnh dưới đây là dự phòng. Ảnh 24 (thiếu đấu giá bị chặn), 27–29 (Dự thảo → Chờ duyệt ký → Hiệu lực), 30–31 (hiệu lực bị khóa), 33 (chỉ trường phụ lục CPI còn sửa được), 34 (nhảy cóc sang thanh lý bị chặn). Ảnh thanh lý còn nợ kỳ thu: tra mục 4 của `a1/README.md`. Live được: lỗi thiếu đấu giá, mở `HD-2026-0026` đang `Hiệu lực`.
    *Script:* "Ba bước: dự thảo, chờ duyệt ký, hiệu lực. Có hiệu lực xong thửa tự chuyển Đang cho thuê, hợp đồng khóa, chỉ còn trường phụ lục CPI sửa được. Thanh lý khi còn kỳ thu chưa nộp thì bị chặn."
    *Thành thật:* "Nút Trình ký/Duyệt trên giao diện còn thiếu, đang là việc cần hoàn thiện."
 - HTTT: chứng từ đã duyệt bất biến (`docstatus`), 1 thửa 1 hợp đồng hiệu lực, pháp lý tách hiện trạng.
@@ -165,21 +171,24 @@ Gom từ 5 README, xếp theo mức nghiêm trọng:
 
 ## 5. Bản rút gọn 20 phút
 
-Giữ: bước 0 (1′), 1 (2′), 2 (1,5′), 3 chỉ `/land-leases` bằng ảnh (3′), 4 chỉ **xử phạt** (2′), 5 (2′), 6 chỉ **sự cố → bảo trì** (3′), 8 chỉ `/ai-chat` + ca chặn + `/ai-footprint` (3′), 10 (2′). Bỏ: kiểm kê, tài liệu, cô lập site (chỉ nói miệng).
+Giữ: bước 0 (1′), 1 (2′), 2 (1,5′), 3 chỉ `/land-leases` (3′, live hoặc ảnh dự phòng), 4 chỉ **xử phạt** (2′), 5 (2′), 6 chỉ **sự cố → bảo trì** (3′), 8 chỉ `/ai-chat` + ca chặn + `/ai-footprint` (3′), 10 (2′). Bỏ: kiểm kê, tài liệu, cô lập site (chỉ nói miệng).
 
-## 6. Bản ghi `DEMO-` đã tạo (nếu cần dọn)
+## 6. Bản ghi `DEMO-` (cập nhật 2026-12-13)
 
-Bản ghi đã Submit phải **Hủy (Cancel)** trước khi xóa, bằng Admin. Chi tiết thứ tự dọn ở cuối từng README.
+Các bản ghi `DEMO-` do 5 agent tạo trước đó (A1, A2, B, C, D) **đã được xóa** khỏi site `nam-phuoc.localhost` ngày 2026-12-13, kèm bản sao lưu trước khi xóa. Dữ liệu seed gốc còn nguyên. Ảnh chụp và README trong `a1`, `a2`, `b`, `c`, `d` vẫn nhắc tới các mã cũ (ví dụ `HD-2026-0026`): chỉ dùng làm ảnh dự phòng, không mở lại các mã đó trên site.
 
-| Agent | Bản ghi |
+Nhật ký kiểm toán và dấu vết AI không xóa được (trigger DB chặn), nên còn lại các dòng nhắc tới mã đã xóa.
+
+Bộ dữ liệu dựng riêng để bấm workflow Dự thảo → Hiệu lực, tất cả ở Thôn Bình An, tiền tố `DEMO-WF`:
+
+| Loại | Bản ghi |
 |---|---|
-| A1 | Thửa `THUA-00125..127` (126 là gõ nhầm); người thuê `NT-2026-00031..32`; `BD-2026-0007` (Submit); `XM-2026-0004` (tự sinh); `DG-2026-0007..10` (Submit); `HD-2026-0026`, `HD-2026-0027` (Hiệu lực); `BGD-2026-0003` (Submit) |
-| A2 | Thửa `THUA-00121..124`; `DG-2026-0006` (Submit); `BG-2026-00004`; `HSK-2026-0018`; `XM-2026-0005` (Submit); `KT-2026-0004`; `TH-2026-0003` (Submit, thửa 124 giảm 600 → 400 m²); `VP-2026-0005` (Submit), `VP-2026-0006..07` (Dự thảo) |
-| B | Asset `ACC-ASS-2026-00051` (công trình), `00052` (thiết bị, đã thanh lý); `DGCS-2026-0014`; Asset Maintenance `ACC-ASS-2026-00051` (**không** có tiền tố DEMO); Log `ACC-AML-2026-00016..18`; `SC-2026-0009`; tự sinh `RT-2026-00054`, Notification Log `sv120gqo05` |
-| C | Đã **đổi trạng thái** việc seed: `RT-2026-00005` → Đã xong, `RT-2026-00001` → Bỏ qua. Tạo `TL-2026-0009` (+ ảnh), 5 footprint `AIFP-000034..38`, 5 phiên chat. Có thể còn File record dư từ PDF giả bị từ chối `[CẦN KIỂM]` |
-| D | Không tạo gì |
+| Thửa | `THUA-00128` (nay `Leased`) |
+| Người thuê | `NT-2026-00032`, `NT-2026-00033` |
+| Đấu giá | `DG-2026-0006` (thành công, đã submit, 2 người tham gia) |
+| Hợp đồng | `HD-2026-0027` (đã đi hết chuỗi, đang `Hiệu lực`) |
 
-Lưu ý: footprint là bản ghi bất biến, **không dọn được** (cũng là lý do nên giữ, không dọn).
+Muốn demo lại chuỗi từ Dự thảo thì cần một hợp đồng nháp mới trên thửa trống có đấu giá thành công; hợp đồng `HD-2026-0027` đã ở `Hiệu lực`. Muốn dọn bộ này: Hủy hợp đồng và phiên đấu giá trước, rồi xóa hợp đồng, đấu giá, người thuê, thửa theo thứ tự đó.
 
 ## 7. Ảnh dự phòng (mở khi màn không tải)
 
